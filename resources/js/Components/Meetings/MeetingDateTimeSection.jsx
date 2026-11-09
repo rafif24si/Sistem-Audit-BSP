@@ -70,6 +70,11 @@ export default function MeetingDateTimeSection({ data, setData, errors }) {
                         <option value="Biasa">Biasa</option>
                         <option value="Rahasia">Rahasia</option>
                     </select>
+                    <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
+                        {data.confidentiality === 'Biasa' && 'Terbuka. Dapat diakses oleh seluruh departemen yang terkait.'}
+                        {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Direksi, Manager SPI, dan Auditor Khusus (dicetak dengan watermark RAHASIA).'}
+                        {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Hanya dapat diakses oleh tim SPI dan peserta yang terdaftar pada undangan ini.'}
+                    </p>
                 </div>
                 <div>
                     <InputLabel htmlFor="status" value="Status Rapat" />

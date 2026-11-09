@@ -6,9 +6,11 @@ use App\Models\Meeting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class MeetingUpdatedMail extends Mailable
 {
@@ -59,6 +61,13 @@ class MeetingUpdatedMail extends Mailable
      */
     public function attachments(): array
     {
+        if ($this->meeting->attachment_path && Storage::disk('local')->exists($this->meeting->attachment_path)) {
+            return [
+                Attachment::fromStorageDisk('local', $this->meeting->attachment_path)
+                    ->as(basename($this->meeting->attachment_path)),
+            ];
+        }
+
         return [];
     }
 }
