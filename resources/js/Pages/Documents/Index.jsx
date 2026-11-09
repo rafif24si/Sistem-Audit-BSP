@@ -6,14 +6,14 @@ import Pagination from '@/Components/Pagination';
 import DocumentModal from '@/Components/Documents/DocumentModal';
 import { Plus, Search, Download, Edit, Trash2, FileText, Filter, AlertTriangle } from 'lucide-react';
 
-export default function Index({ documents, departments, filters }) {
+export default function Index({ documents, departments, documentTypes = [], filters }) {
     const { user } = usePage().props.auth;
     const isSuperAdmin = user?.role === 'super_admin';
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedDoc, setSelectedDoc] = useState(null);
     const [search, setSearch] = useState(filters.search || '');
     const [deptFilter, setDeptFilter] = useState(filters.department_id || '');
-    const [typeFilter, setTypeFilter] = useState(filters.document_type || '');
+    const [typeFilter, setTypeFilter] = useState(filters.document_type_id || filters.document_type || '');
 
     const activeTab = filters.tab || 'active';
 
@@ -24,7 +24,7 @@ export default function Index({ documents, departments, filters }) {
                 tab: activeTab,
                 search: newFilters.search !== undefined ? newFilters.search : search,
                 department_id: newFilters.department_id !== undefined ? newFilters.department_id : deptFilter,
-                document_type: newFilters.document_type !== undefined ? newFilters.document_type : typeFilter,
+                document_type_id: newFilters.document_type_id !== undefined ? newFilters.document_type_id : typeFilter,
             },
             { preserveState: true, replace: true }
         );
@@ -121,14 +121,13 @@ export default function Index({ documents, departments, filters }) {
                     <div>
                         <select
                             value={typeFilter}
-                            onChange={(e) => { setTypeFilter(e.target.value); handleFilterChange({ document_type: e.target.value }); }}
+                            onChange={(e) => { setTypeFilter(e.target.value); handleFilterChange({ document_type_id: e.target.value }); }}
                             className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
                         >
-                            <option value="">Semua Tipe (SOP/WI/MAN/FORM)</option>
-                            <option value="SOP">SOP</option>
-                            <option value="MAN">MAN</option>
-                            <option value="WI">WI</option>
-                            <option value="FORM">FORM</option>
+                            <option value="">Semua Tipe Dokumen</option>
+                            {documentTypes.map((t) => (
+                                <option key={t.id} value={t.id}>{t.code} - {t.name}</option>
+                            ))}
                         </select>
                     </div>
                 </div>
@@ -200,7 +199,9 @@ export default function Index({ documents, departments, filters }) {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <span className="font-semibold text-gray-700">{doc.department?.code}</span>
-                                            <span className="ms-1.5 text-xs text-gray-500">({doc.document_type})</span>
+                                            <span className="ms-1.5 text-xs text-gray-500">
+                                                ({doc.document_type?.code || doc.document_type || '-'})
+                                            </span>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <StatusBadge status={doc.confidentiality} type="confidentiality" />
@@ -223,6 +224,7 @@ export default function Index({ documents, departments, filters }) {
                 onClose={() => setIsModalOpen(false)}
                 document={selectedDoc}
                 departments={departments}
+                documentTypes={documentTypes}
             />
         </AuthenticatedLayout>
     );

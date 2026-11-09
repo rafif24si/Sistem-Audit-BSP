@@ -5,7 +5,7 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import { X, Sparkles } from 'lucide-react';
 
-export default function DocumentModal({ isOpen, onClose, document = null, departments = [] }) {
+export default function DocumentModal({ isOpen, onClose, document = null, departments = [], documentTypes = [] }) {
     const isEdit = !!document;
 
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -13,7 +13,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
         document_number: '',
         title: '',
         department_id: departments[0]?.id || '',
-        document_type: 'SOP',
+        document_type_id: documentTypes[0]?.id || '',
         effective_date: new Date().toISOString().split('T')[0],
         expired_date: '',
         control_status: 'TERKENDALI',
@@ -28,7 +28,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                 document_number: document.document_number || '',
                 title: document.title || '',
                 department_id: document.department_id || departments[0]?.id || '',
-                document_type: document.document_type || 'SOP',
+                document_type_id: document.document_type_id || documentTypes[0]?.id || '',
                 effective_date: document.effective_date ? document.effective_date.substring(0, 10) : '',
                 expired_date: document.expired_date ? document.expired_date.substring(0, 10) : '',
                 control_status: document.control_status || 'TERKENDALI',
@@ -37,24 +37,30 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
             });
         } else {
             reset();
+            setData({
+                _method: 'POST', document_number: '', title: '',
+                department_id: departments[0]?.id || '',
+                document_type_id: documentTypes[0]?.id || '',
+                effective_date: new Date().toISOString().split('T')[0],
+                expired_date: '', control_status: 'TERKENDALI',
+                confidentiality: 'Terbatas', file: null,
+            });
         }
-    }, [document, isOpen]);
+    }, [document, isOpen, documentTypes]);
 
     if (!isOpen) return null;
 
     const handleAutoGenerateNumber = async () => {
-        if (!data.department_id) return;
+        if (!data.department_id || !data.document_type_id) return;
         try {
             const res = await fetch(
                 route('documents.generate-number', {
                     department_id: data.department_id,
-                    document_type: data.document_type,
+                    document_type_id: data.document_type_id,
                 })
             );
             const result = await res.json();
-            if (result.document_number) {
-                setData('document_number', result.document_number);
-            }
+            if (result.document_number) setData('document_number', result.document_number);
         } catch (err) {
             console.error(err);
         }
@@ -63,12 +69,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
     const submit = (e) => {
         e.preventDefault();
         const url = isEdit ? route('documents.update', document.id) : route('documents.store');
-        post(url, {
-            onSuccess: () => {
-                reset();
-                onClose();
-            },
-        });
+        post(url, { onSuccess: () => { reset(); onClose(); } });
     };
 
     return (
@@ -99,21 +100,20 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                             </select>
                             <InputError message={errors.department_id} className="mt-1" />
                         </div>
-
                         <div>
-                            <InputLabel htmlFor="document_type" value="Tipe Dokumen" />
+                            <InputLabel htmlFor="document_type_id" value="Tipe Dokumen" />
                             <select
-                                id="document_type"
-                                value={data.document_type}
-                                onChange={(e) => setData('document_type', e.target.value)}
+                                id="document_type_id"
+                                value={data.document_type_id}
+                                onChange={(e) => setData('document_type_id', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
+                                required
                             >
-                                <option value="SOP">SOP (Standar Operasional Prosedur)</option>
-                                <option value="MAN">MAN (Manual)</option>
-                                <option value="WI">WI (Work Instruction)</option>
-                                <option value="FORM">FORM (Formulir)</option>
+                                {documentTypes.map((t) => (
+                                    <option key={t.id} value={t.id}>{t.code} - {t.name}</option>
+                                ))}
                             </select>
-                            <InputError message={errors.document_type} className="mt-1" />
+                            <InputError message={errors.document_type_id} className="mt-1" />
                         </div>
                     </div>
 
@@ -178,10 +178,9 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                                 onChange={(e) => setData('confidentiality', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             >
-                                <option value="Biasa">Biasa</option>
-                                <option value="Terbatas">Terbatas</option>
-                                <option value="Rahasia">Rahasia</option>
-                                <option value="Sangat Rahasia">Sangat Rahasia</option>
+                                {['Biasa', 'Terbatas', 'Rahasia', 'Sangat Rahasia'].map((c) => (
+                                    <option key={c} value={c}>{c}</option>
+                                ))}
                             </select>
                             <InputError message={errors.confidentiality} className="mt-1" />
                         </div>

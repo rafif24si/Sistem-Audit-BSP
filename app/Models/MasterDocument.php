@@ -15,7 +15,7 @@ class MasterDocument extends Model
         'document_number',
         'title',
         'department_id',
-        'document_type',
+        'document_type_id',
         'version',
         'effective_date',
         'expired_date',
@@ -31,6 +31,11 @@ class MasterDocument extends Model
             'effective_date' => 'date',
             'expired_date' => 'date',
         ];
+    }
+
+    public function documentType(): BelongsTo
+    {
+        return $this->belongsTo(DocumentType::class, 'document_type_id')->withTrashed();
     }
 
     public function department(): BelongsTo

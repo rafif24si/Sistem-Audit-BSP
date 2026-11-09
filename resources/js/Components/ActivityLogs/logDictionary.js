@@ -36,6 +36,7 @@ export const FIELD_LABELS = {
 
     // Dokumen Master SOP
     document_number: 'Nomor Dokumen',
+    document_type_id: 'Tipe Dokumen Master',
     category: 'Kategori Dokumen',
     version: 'Versi Dokumen',
     effective_date: 'Tanggal Berlaku',

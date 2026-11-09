@@ -49,6 +49,7 @@
   - **Master Platform Rapat:** Platform virtual online (Zoom, Meet, Webex) yang bersifat dinamis.
   - **Master Jenis Rapat & Kategori KPI.**
   - **Master Periode KPI:** Daftar Tahun capaian (misal: 2024, 2025, 2026).
+  - **Master Tipe Dokumen:** Kategori pedoman/dokumen (misal: SOP, WI, Manual, Formulir, Surat Keputusan).
 - **Dashboard Utama:** Menampilkan ringkasan statistik (Dokumen Terkendali, Surat Eksternal Butuh Follow-Up, Jadwal Rapat).
 - **Log Aktivitas & Audit Trail Canggih:** 
   - Merekam setiap mutasi data (Siapa, Apa, Kapan).

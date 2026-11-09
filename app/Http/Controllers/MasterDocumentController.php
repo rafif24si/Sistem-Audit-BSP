@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MasterDocumentRequest;
 use App\Models\Department;
+use App\Models\DocumentType;
 use App\Models\MasterDocument;
 use App\Services\ActivityLogger;
 use App\Services\DocumentNumberService;
@@ -27,10 +28,10 @@ class MasterDocumentController extends Controller
         $tab = $request->input('tab', 'active');
         $search = $request->input('search');
         $departmentId = $request->input('department_id');
-        $documentType = $request->input('document_type');
+        $documentTypeId = $request->input('document_type_id') ?? $request->input('document_type');
         $confidentiality = $request->input('confidentiality');
 
-        $query = MasterDocument::with(['department', 'creator']);
+        $query = MasterDocument::with(['department', 'creator', 'documentType']);
 
         if ($tab === 'expired') {
             $query->where('control_status', 'KADALUARSA');
@@ -49,8 +50,12 @@ class MasterDocumentController extends Controller
             $query->where('department_id', $departmentId);
         }
 
-        if ($documentType) {
-            $query->where('document_type', $documentType);
+        if ($documentTypeId) {
+            if (is_numeric($documentTypeId)) {
+                $query->where('document_type_id', $documentTypeId);
+            } else {
+                $query->whereHas('documentType', fn ($q) => $q->where('code', $documentTypeId));
+            }
         }
 
         if ($confidentiality) {
@@ -58,15 +63,17 @@ class MasterDocumentController extends Controller
         }
 
         $documents = $query->latest('effective_date')->paginate(10)->withQueryString();
+        $documentTypes = DocumentType::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']);
 
         return Inertia::render('Documents/Index', [
             'documents' => $documents,
             'departments' => Department::orderBy('name')->get(['id', 'code', 'name']),
+            'documentTypes' => $documentTypes,
             'filters' => [
                 'tab' => $tab,
                 'search' => $search,
                 'department_id' => $departmentId,
-                'document_type' => $documentType,
+                'document_type_id' => $documentTypeId,
                 'confidentiality' => $confidentiality,
             ],
         ]);
@@ -78,7 +85,7 @@ class MasterDocumentController extends Controller
     public function generateNumber(Request $request)
     {
         $deptId = (int) $request->input('department_id');
-        $type = (string) $request->input('document_type', 'SOP');
+        $type = $request->input('document_type_id') ?? $request->input('document_type', 'SOP');
 
         $number = DocumentNumberService::generateMasterDocumentNumber($deptId, $type);
 
@@ -126,7 +133,8 @@ class MasterDocumentController extends Controller
 
         // Clean document code for filename
         $safeCode = Str::slug($data['document_number']);
-        $safeType = strtolower($data['document_type']);
+        $docType = DocumentType::find($data['document_type_id']);
+        $safeType = $docType ? strtolower($docType->code) : 'doc';
         $safeVer = Str::slug($data['version']);
         $extension = $file->getClientOriginalExtension();
         $fileName = "{$safeCode}_{$safeType}_v{$safeVer}.{$extension}";
@@ -182,7 +190,8 @@ class MasterDocumentController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $safeCode = Str::slug($data['document_number']);
-            $safeType = strtolower($data['document_type']);
+            $docType = DocumentType::find($data['document_type_id'] ?? $document->document_type_id);
+            $safeType = $docType ? strtolower($docType->code) : 'doc';
             $safeVer = Str::slug($data['version']);
             $extension = $file->getClientOriginalExtension();
             $fileName = "{$safeCode}_{$safeType}_v{$safeVer}.{$extension}";
@@ -192,7 +201,7 @@ class MasterDocumentController extends Controller
         }
 
         $fieldsToTrack = [
-            'document_number', 'title', 'department_id', 'document_type',
+            'document_number', 'title', 'department_id', 'document_type_id',
             'version', 'effective_date', 'expired_date', 'control_status',
             'confidentiality',
         ];

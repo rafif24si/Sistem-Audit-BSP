@@ -82,6 +82,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('meeting-platforms', \App\Http\Controllers\MeetingPlatformController::class)->except(['create', 'show', 'edit']);
         Route::resource('employees', \App\Http\Controllers\EmployeeController::class)->except(['create', 'show', 'edit']);
         Route::resource('kpi-periods', \App\Http\Controllers\KpiPeriodController::class)->except(['create', 'show', 'edit']);
+        Route::resource('document-types', \App\Http\Controllers\DocumentTypeController::class)->except(['create', 'show', 'edit']);
     });
 });
 

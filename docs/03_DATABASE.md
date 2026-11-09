@@ -168,3 +168,14 @@
 *(Revisi pada Tabel 8. `kpis`)*: 
 - Hapus kolom `period` (varchar).
 - Tambahkan kolom `kpi_period_id`: foreignId (`kpi_periods.id`) untuk mengambil tahun secara dinamis.
+
+## 14. Tabel `document_types` (Data Master Tipe Dokumen)
+- `id`: bigint unsigned, PK
+- `code`: varchar(50), unique (Contoh: "SOP", "WI", "MAN", "FORM")
+- `name`: varchar(255) (Contoh: "Standar Operasional Prosedur")
+- `is_active`: boolean, default: true
+- `timestamps` & `softDeletes`
+
+*(Revisi pada Tabel 3. `master_documents`)*: 
+- Hapus kolom `type` (varchar/enum).
+- Tambahkan kolom `document_type_id`: foreignId (`document_types.id`).

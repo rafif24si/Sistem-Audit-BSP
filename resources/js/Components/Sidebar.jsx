@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard, FileText, Mail, Send, CheckSquare, Calendar, History,
-    Users, Building2, DoorClosed, Video, Target, UserCheck, CalendarRange,
+    Users, Building2, DoorClosed, Video, Target, UserCheck, CalendarRange, Layers,
     Settings, ChevronDown, ShieldCheck, X, Search
 } from 'lucide-react';
 
@@ -26,6 +26,7 @@ export default function Sidebar({ isOpen, onClose }) {
         { name: 'Hak Akses & PJS', href: route('permissions.index'), icon: ShieldCheck, active: url.startsWith('/permissions') },
         { name: 'Data Master Departemen', href: route('departments.index'), icon: Building2, active: url.startsWith('/departments') },
         { name: 'Data Master Pegawai', href: route('employees.index'), icon: UserCheck, active: url.startsWith('/employees') },
+        { name: 'Data Master Tipe Dokumen', href: route('document-types.index'), icon: Layers, active: url.startsWith('/document-types') },
         { name: 'Data Master Jenis Rapat', href: route('meeting-types.index'), icon: Calendar, active: url.startsWith('/meeting-types') },
         { name: 'Data Master Ruang Rapat', href: route('meeting-rooms.index'), icon: DoorClosed, active: url.startsWith('/meeting-rooms') },
         { name: 'Data Master Platform Rapat', href: route('meeting-platforms.index'), icon: Video, active: url.startsWith('/meeting-platforms') },
