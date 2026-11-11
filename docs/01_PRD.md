@@ -36,7 +36,7 @@
 - **Manajemen Pengguna & Visualisasi:** Super Admin dapat mengelola akun (`/users`). Pengguna yang dinonaktifkan tetap tampil di tabel demi menjaga riwayat data, namun diberikan penanda visual yang jelas (misal: baris/teks berwarna merah atau redup).
 - **Antarmuka & Navigasi Cerdas:**
   - **Search Menu:** Sidebar dilengkapi fitur pencarian menu agar pengguna dapat menemukan halaman dengan cepat.
-  - - **Badge & Dropdown Notifikasi Interaktif:** Terdapat indikator angka (badge) notifikasi belum dibaca di Topbar. 
+  - **Badge & Dropdown Notifikasi Interaktif:** Terdapat indikator angka (badge) notifikasi belum dibaca di Topbar. 
     - **Itemized & Actionable:** Dropdown tidak boleh hanya menampilkan ringkasan angka (misal: "2 Surat Masuk"). Notifikasi harus dirinci per item dokumen/rapat secara spesifik (Contoh: "Surat 045/SPI/.. membutuhkan Disposisi", "Jadwal Rapat Entry Meeting diubah").
     - **Clickable:** Setiap item notifikasi dapat diklik dan akan mengarahkan pengguna langsung ke tautan (URL) dokumen atau rapat yang bersangkutan.
     - **Visual Unread/Read:** Item notifikasi yang belum dibaca memiliki perbedaan visual (misal: *background* warna berbeda atau teks tebal) dibandingkan yang sudah dibaca. Dilengkapi tombol "Tandai Semua Dibaca" (*Mark all as read*).
@@ -82,9 +82,9 @@
   - **Dukungan Tamu Eksternal:** Fitur *Dynamic Tag Email* (ketik bebas) tetap dipertahankan HANYA untuk menambahkan tamu luar/eksternal yang tidak ada di Master Pegawai.
   - **Siklus Status Rapat:** Otomatis berstatus `Terjadwal` saat dibuat, dan harus diubah menjadi `Selesai` setelah rapat usai. Field "Berlangsung" ditiadakan.
 - **E-Notulen (Pencatatan Hasil Rapat & Unduh PDF Resmi):**
-  - Form notulen HANYA BISA diakses/diinput setelah rapat berstatus `Selesai`.
+  - **Struktur Form E-Notulen Terpisah:** Pengisian notulen dipecah menjadi 6 *text-area* terpisah agar terstruktur: (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat. Form HANYA BISA diakses/diinput setelah rapat berstatus `Selesai`.
   - **Keamanan Rapat (Kerahasiaan):** Menggunakan tingkat kerahasiaan `Biasa`, `Terbatas (Bawaan SPI)`, dan `Rahasia`.
-  - **Unduh PDF Ber-Kop Surat:** Fitur cetak E-Notulen resmi ber-kop perusahaan PT Bumi Siak Pusako secara rapi (mencakup logo, identitas BUMD, dan alamat kantor).
+  - **Unduh PDF Ber-Kop Surat Komisaris:** Fitur cetak E-Notulen resmi ber-kop khusus "KOMISARIS PT. BUMI SIAK PUSAKO" (Logo SKK Migas di kiri, Logo PT BSP di kanan). Menggunakan font standar korporasi formal (Times New Roman / Arial) yang rapi, dengan layout 6 poin notulen, dan dilengkapi blok tanda tangan ganda untuk Komisaris dan Direktur di bagian penutup.
 
 ### Modul 4: Pencatatan Indikator Kinerja Kunci (KPI) Fleksibel
 - **Pencatatan Target & Realisasi KPI SPI:** Memungkinkan Manager SPI mencatat dan mengevaluasi target indikator kinerja (merujuk sistem KPI perusahaan).

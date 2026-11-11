@@ -107,3 +107,8 @@ Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execut
 - [x] Perbarui antarmuka Global: Tambahkan input **Search Menu** di `Sidebar.jsx` dan **Badge Notifikasi** interaktif di `Topbar.jsx`.
 - [x] Integrasikan form peserta rapat (`MeetingInviteesSection.jsx` atau `MeetingModal.jsx`) dengan Master Data Pegawai. Ubah *dropdown* "Pilih Cepat Pengguna" yang sebelumnya mengambil dari tabel `users`, kini mengambil data dari tabel `employees`. Pastikan saat nama pegawai dipilih, emailnya otomatis masuk ke dalam *chip/tag* daftar undangan. Pertahankan juga fitur input email manual untuk tamu luar.
 - [x] Buat Manajemen Data Master untuk **Tipe Dokumen (`document_types`)** (Migration, Model, Controller, CRUD UI) dan ubah relasi di tabel `master_documents`. Terapkan dropdown dinamis ini pada form Tambah Dokumen.
+
+## Fase 16: Refactor Struktur E-Notulen dan Template PDF Komisaris
+- [x] Buat file migration untuk mengubah struktur penyimpanan notulen di tabel `meetings` (tambahkan 6 kolom teks terpisah atau kolom JSON terstruktur untuk menampung 6 poin notulen: `minutes_attendees`, `minutes_basis`, `minutes_opening`, `minutes_directions`, `minutes_responses`, `minutes_decisions`).
+- [x] Rombak form UI `Pages/Meetings/Show.jsx` (atau komponen E-Notulen terkait) menjadi 6 input *textarea* terpisah sesuai struktur baru.
+- [x] Rombak total template `resources/views/pdf/notulen.blade.php` agar menggunakan Kop Surat Komisaris (dua logo kiri-kanan), styling font formal, layout 6 poin notulen berurutan, dan dua kolom tanda tangan di bawah (Heriyanto - Komisaris, Robi Junipa - Direktur).

@@ -13,6 +13,7 @@ class Meeting extends Model
 
     protected $fillable = [
         'title',
+        'sub_agenda',
         'meeting_type',
         'meeting_mode',
         'platform',
@@ -24,6 +25,12 @@ class Meeting extends Model
         'invitees',
         'discussion_points',
         'decisions',
+        'minutes_attendees',
+        'minutes_basis',
+        'minutes_opening',
+        'minutes_directions',
+        'minutes_responses',
+        'minutes_decisions',
         'confidentiality',
         'status',
         'attachment_path',

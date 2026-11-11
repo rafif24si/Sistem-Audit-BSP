@@ -2,18 +2,23 @@ import { useState } from 'react';
 import { useForm, Link, Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StatusBadge from '@/Components/StatusBadge';
-import InputLabel from '@/Components/InputLabel';
-import InputError from '@/Components/InputError';
 import MeetingInfoSidebar from '@/Components/Meetings/MeetingInfoSidebar';
-import { ArrowLeft, FileDown, Save, CheckCircle2, Lock } from 'lucide-react';
+import ExecutiveNotulenForm from '@/Components/Meetings/ExecutiveNotulenForm';
+import ExecutiveNotulenView from '@/Components/Meetings/ExecutiveNotulenView';
+import { ArrowLeft, FileDown, CheckCircle2, Lock } from 'lucide-react';
 
 export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
     const inviteesList = Array.isArray(meeting.invitees) ? meeting.invitees : [];
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
     const { data, setData, patch, processing, errors } = useForm({
-        discussion_points: meeting.discussion_points || '',
-        decisions: meeting.decisions || '',
+        sub_agenda: meeting.sub_agenda || '',
+        minutes_attendees: meeting.minutes_attendees || 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
+        minutes_basis: meeting.minutes_basis || '',
+        minutes_opening: meeting.minutes_opening || '',
+        minutes_directions: meeting.minutes_directions || meeting.discussion_points || '',
+        minutes_responses: meeting.minutes_responses || '',
+        minutes_decisions: meeting.minutes_decisions || meeting.decisions || '',
         status: meeting.status === 'Selesai' ? 'Selesai' : meeting.status,
     });
 
@@ -76,8 +81,8 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                 <div className="lg:col-span-2">
                     <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
                         <div className="border-b border-gray-100 pb-4 mb-6">
-                            <h3 className="text-lg font-bold text-gray-900">Catatan E-Notulen Digital</h3>
-                            <p className="text-xs text-gray-500 mt-0.5">Hasil resmi musyawarah audit dan butir tindak lanjut keputusan rapat</p>
+                            <h3 className="text-lg font-bold text-gray-900">Catatan E-Notulen Digital (Level Eksekutif)</h3>
+                            <p className="text-xs text-gray-500 mt-0.5">Hasil resmi musyawarah 6 poin notulen Dewan Komisaris, Direksi, dan Pengawas SPI</p>
                         </div>
 
                         {!isSelesai ? (
@@ -106,88 +111,17 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                                         </div>
                                     )}
                                 </div>
-
-                                {(meeting.discussion_points || meeting.decisions) && (
-                                    <div className="space-y-4 pt-4 border-t border-gray-100 opacity-60">
-                                        <div>
-                                            <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">Draf Poin Pembahasan:</h4>
-                                            <div className="rounded-xl bg-slate-50 p-4 text-xs text-gray-700 whitespace-pre-line border border-slate-200">
-                                                {meeting.discussion_points}
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
                             </div>
                         ) : canEditNotulen ? (
-                            <form onSubmit={submit} className="space-y-6">
-                                <div>
-                                    <InputLabel htmlFor="discussion_points" value="Poin-Poin Pembahasan Rapat (Notulen)" />
-                                    <p className="text-[11px] text-gray-400 mb-1.5">Rangkuman jalannya diskusi, tanggapan auditee, dan fakta temuan audit yang dibahas.</p>
-                                    <textarea
-                                        id="discussion_points"
-                                        rows={8}
-                                        value={data.discussion_points}
-                                        placeholder="Tuliskan butir-butir pembahasan rapat di sini..."
-                                        className="w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 text-sm leading-relaxed"
-                                        onChange={(e) => setData('discussion_points', e.target.value)}
-                                        required
-                                    />
-                                    <InputError message={errors.discussion_points} className="mt-1" />
-                                </div>
-
-                                <div>
-                                    <InputLabel htmlFor="decisions" value="Hasil Keputusan & Tindak Lanjut Rapat" />
-                                    <p className="text-[11px] text-gray-400 mb-1.5">Kesepakatan final, komitmen batas waktu penyerahan data, atau rekomendasi perbaikan.</p>
-                                    <textarea
-                                        id="decisions"
-                                        rows={6}
-                                        value={data.decisions}
-                                        placeholder="Tuliskan kesimpulan dan butir keputusan final di sini..."
-                                        className="w-full rounded-xl border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 text-sm leading-relaxed"
-                                        onChange={(e) => setData('decisions', e.target.value)}
-                                        required
-                                    />
-                                    <InputError message={errors.decisions} className="mt-1" />
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-4 border-t border-gray-100">
-                                    <div className="flex items-center space-x-2">
-                                        <InputLabel htmlFor="status" value="Status Rapat:" className="whitespace-nowrap" />
-                                        <select
-                                            id="status"
-                                            value={data.status}
-                                            onChange={(e) => setData('status', e.target.value)}
-                                            className="rounded-lg border-gray-300 text-xs shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
-                                        >
-                                            <option value="Selesai">Selesai (Finalkan Notulen)</option>
-                                            <option value="Dibatalkan">Dibatalkan</option>
-                                        </select>
-                                    </div>
-                                    <button
-                                        type="submit"
-                                        disabled={processing}
-                                        className="inline-flex items-center justify-center rounded-lg bg-[#194f2b] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20] disabled:opacity-75 transition"
-                                    >
-                                        <Save className="h-4 w-4 me-2" />
-                                        {processing ? 'Menyimpan Notulen...' : 'Simpan E-Notulen'}
-                                    </button>
-                                </div>
-                            </form>
+                            <ExecutiveNotulenForm
+                                data={data}
+                                setData={setData}
+                                errors={errors}
+                                processing={processing}
+                                onSubmit={submit}
+                            />
                         ) : (
-                            <div className="space-y-6">
-                                <div>
-                                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Poin-Poin Pembahasan:</h4>
-                                    <div className="rounded-xl bg-slate-50 p-4 text-sm text-gray-800 whitespace-pre-line leading-relaxed border border-slate-200">
-                                        {meeting.discussion_points || <span className="text-gray-400 italic">Belum ada catatan pembahasan yang diisi oleh tim audit.</span>}
-                                    </div>
-                                </div>
-                                <div>
-                                    <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">Hasil Keputusan & Tindak Lanjut:</h4>
-                                    <div className="rounded-xl bg-emerald-50/50 p-4 text-sm text-gray-800 whitespace-pre-line leading-relaxed border border-emerald-200">
-                                        {meeting.decisions || <span className="text-gray-400 italic">Belum ada keputusan final yang dicatat.</span>}
-                                    </div>
-                                </div>
-                            </div>
+                            <ExecutiveNotulenView meeting={meeting} />
                         )}
                     </div>
                 </div>

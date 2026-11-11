@@ -287,20 +287,41 @@ class MeetingController extends Controller
             abort(403, 'Akses Ditolak: Pengisian E-Notulen hanya diperbolehkan apabila status rapat telah Selesai.');
         }
 
-        $oldValues = $meeting->only(['discussion_points', 'decisions', 'status']);
+        $trackedFields = [
+            'sub_agenda',
+            'minutes_attendees',
+            'minutes_basis',
+            'minutes_opening',
+            'minutes_directions',
+            'minutes_responses',
+            'minutes_decisions',
+            'discussion_points',
+            'decisions',
+            'status',
+        ];
+        $oldValues = $meeting->only($trackedFields);
         $data = $request->validated();
+
+        // Sinkronisasi discussion_points dan decisions untuk kompatibilitas data lama
+        if (isset($data['minutes_directions']) && empty($data['discussion_points'])) {
+            $data['discussion_points'] = $data['minutes_directions'];
+        }
+        if (isset($data['minutes_decisions']) && empty($data['decisions'])) {
+            $data['decisions'] = $data['minutes_decisions'];
+        }
+
         $meeting->update($data);
-        $newValues = $meeting->only(['discussion_points', 'decisions', 'status']);
+        $newValues = $meeting->only($trackedFields);
 
         ActivityLogger::logChange(
             'UPDATE_NOTULEN',
-            "Mencatat E-Notulen hasil rapat: {$meeting->title} (Status: {$data['status']})",
+            "Mencatat E-Notulen hasil rapat (6 Poin Eksekutif): {$meeting->title} (Status: {$data['status']})",
             $oldValues,
             $newValues
         );
 
         return redirect()->back()
-            ->with('success', 'E-Notulen dan butir keputusan rapat berhasil disimpan.');
+            ->with('success', 'E-Notulen (6 Poin Eksekutif) dan keputusan rapat berhasil disimpan.');
     }
 
     /**
@@ -399,8 +420,14 @@ class MeetingController extends Controller
 
         $meeting->load(['creator.department']);
 
-        $logoPath = public_path('images/logo.png');
-        $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
+        $bspLogoPath = public_path('images/Logo_BSP_TOk-removebg-preview.png');
+        if (! file_exists($bspLogoPath)) {
+            $bspLogoPath = public_path('images/logo.png');
+        }
+        $bspLogoBase64 = file_exists($bspLogoPath) ? base64_encode(file_get_contents($bspLogoPath)) : null;
+
+        $skkLogoPath = public_path('images/skkmigas.png');
+        $skkLogoBase64 = file_exists($skkLogoPath) ? base64_encode(file_get_contents($skkLogoPath)) : null;
 
         ActivityLogger::log(
             'EXPORT_MEETING_PDF',
@@ -418,7 +445,9 @@ class MeetingController extends Controller
 
         $pdf = Pdf::loadView('pdf.notulen', [
             'meeting' => $meeting,
-            'logoBase64' => $logoBase64,
+            'bspLogoBase64' => $bspLogoBase64,
+            'skkLogoBase64' => $skkLogoBase64,
+            'logoBase64' => $bspLogoBase64, // fallback if referenced
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download($fileName);

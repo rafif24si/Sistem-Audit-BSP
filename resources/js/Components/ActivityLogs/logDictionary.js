@@ -20,6 +20,7 @@ export const FIELD_LABELS = {
 
     // Rapat (Meetings)
     title: 'Agenda / Judul Rapat',
+    sub_agenda: 'Sub Agenda Rapat',
     meeting_type: 'Jenis Rapat',
     meeting_mode: 'Mode Pelaksanaan Rapat',
     platform: 'Platform Rapat Online',
@@ -32,6 +33,12 @@ export const FIELD_LABELS = {
     invitees: 'Daftar Peserta / Undangan',
     location: 'Lokasi Rapat',
     meeting_link: 'Tautan Rapat Online',
+    minutes_attendees: 'Poin 1: Peserta Rapat',
+    minutes_basis: 'Poin 2: Dasar Pelaksanaan Rapat',
+    minutes_opening: 'Poin 3: Pembukaan Rapat',
+    minutes_directions: 'Poin 4: Arahan Direktur/GM & Paparan Manajer',
+    minutes_responses: 'Poin 5: Tanggapan & Arahan Dewan Komisaris',
+    minutes_decisions: 'Poin 6: Keputusan Rapat',
     minutes_of_meeting: 'Ringkasan Notulen Rapat',
 
     // Dokumen Master SOP
