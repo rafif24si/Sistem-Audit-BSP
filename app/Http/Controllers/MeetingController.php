@@ -407,8 +407,14 @@ class MeetingController extends Controller
             "Mengunduh risalah notulen PDF resmi: {$meeting->title}"
         );
 
-        $safeTitle = Str::slug($meeting->title);
-        $fileName = "notulen_{$safeTitle}_" . date('Ymd_His') . ".pdf";
+        $rawTitle = trim($meeting->title ?: 'Notulen Rapat');
+        // Bersihkan karakter yang tidak valid untuk nama file (Windows / Linux)
+        $cleanTitle = trim(preg_replace('~[\\\\/:*?"<>|]~', ' ', $rawTitle));
+        $cleanTitle = preg_replace('/\s+/', ' ', $cleanTitle);
+        if (empty($cleanTitle)) {
+            $cleanTitle = 'Notulen Rapat ' . $meeting->id;
+        }
+        $fileName = "{$cleanTitle}.pdf";
 
         $pdf = Pdf::loadView('pdf.notulen', [
             'meeting' => $meeting,

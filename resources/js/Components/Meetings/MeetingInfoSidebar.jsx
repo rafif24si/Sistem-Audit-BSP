@@ -1,4 +1,5 @@
 import { Calendar, MapPin, Video, Users, Download, Shield, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { formatDate, formatTime } from '@/Utils/dateHelper';
 
 export default function MeetingInfoSidebar({ meeting, inviteesList }) {
     return (
@@ -13,9 +14,9 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                     <div className="flex items-center">
                         <Calendar className="h-4 w-4 me-2 text-gray-400 shrink-0" />
                         <span>
-                            {meeting.meeting_date_start}
-                            {meeting.meeting_date_end && meeting.meeting_date_end !== meeting.meeting_date_start ? ` s/d ${meeting.meeting_date_end}` : ''}
-                            &nbsp;({meeting.start_time} - {meeting.end_time || 'Selesai'} WIB)
+                            {formatDate(meeting.meeting_date_start)}
+                            {meeting.meeting_date_end && meeting.meeting_date_end !== meeting.meeting_date_start ? ` s/d ${formatDate(meeting.meeting_date_end)}` : ''}
+                            &nbsp;({formatTime(meeting.start_time)} - {meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB)
                         </span>
                     </div>
                     <div className="flex items-start">

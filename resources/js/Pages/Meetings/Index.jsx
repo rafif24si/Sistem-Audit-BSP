@@ -4,6 +4,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import StatusBadge from '@/Components/StatusBadge';
 import Pagination from '@/Components/Pagination';
 import MeetingModal from '@/Components/Meetings/MeetingModal';
+import { formatDate, formatTime } from '@/Utils/dateHelper';
 import { Plus, Search, Calendar, MapPin, Video, Users, FileText, Download, Edit, Trash2 } from 'lucide-react';
 
 export default function Index({ meetings, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [], availableYears = [], filters }) {
@@ -182,10 +183,10 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-600">
                                                 <div className="font-semibold text-gray-800">
-                                                    {m.meeting_date_start ? new Date(m.meeting_date_start).toLocaleDateString('id-ID') : '-'}
-                                                    {m.meeting_date_end && m.meeting_date_end !== m.meeting_date_start ? ` s/d ${new Date(m.meeting_date_end).toLocaleDateString('id-ID')}` : ''}
+                                                    {formatDate(m.meeting_date_start)}
+                                                    {m.meeting_date_end && m.meeting_date_end !== m.meeting_date_start ? ` s/d ${formatDate(m.meeting_date_end)}` : ''}
                                                 </div>
-                                                <div className="mt-0.5 text-gray-500">{m.start_time} - {m.end_time || 'Selesai'} WIB</div>
+                                                <div className="mt-0.5 text-gray-500">{formatTime(m.start_time)} - {m.end_time ? formatTime(m.end_time) : 'Selesai'} WIB</div>
                                             </td>
                                             <td className="px-6 py-4 text-xs">
                                                 <div className="flex items-center space-x-1.5 mb-1">

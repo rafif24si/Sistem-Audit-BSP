@@ -1,0 +1,43 @@
+/**
+ * Date and time formatting utility functions for SPI PT BSP system.
+ */
+
+/**
+ * Format a date string (ISO or standard) to dd-mm-yyyy.
+ * Example: '2026-11-10T00:00:00.000000Z' -> '10-11-2026'
+ *
+ * @param {string|Date|null} dateStr
+ * @returns {string}
+ */
+export const formatDate = (dateStr) => {
+    if (!dateStr) return '-';
+    const cleanStr = String(dateStr).trim();
+
+    // Check if ISO date format starting with YYYY-MM-DD
+    if (/^\d{4}-\d{2}-\d{2}/.test(cleanStr)) {
+        const parts = cleanStr.substring(0, 10).split('-');
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+
+    return `${day}-${month}-${year}`;
+};
+
+/**
+ * Format a time string to HH:mm (strip seconds).
+ * Example: '09:00:00' -> '09:00'
+ *
+ * @param {string|null} timeStr
+ * @returns {string}
+ */
+export const formatTime = (timeStr) => {
+    if (!timeStr) return '';
+    return String(timeStr).substring(0, 5);
+};
+
