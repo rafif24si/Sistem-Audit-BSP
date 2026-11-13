@@ -9,6 +9,8 @@ export default function Pagination({ links }) {
                 {links[0]?.url ? (
                     <Link
                         href={links[0].url}
+                        preserveScroll
+                        preserveState
                         className="relative inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                     >
                         Sebelumnya
@@ -21,6 +23,8 @@ export default function Pagination({ links }) {
                 {links[links.length - 1]?.url ? (
                     <Link
                         href={links[links.length - 1].url}
+                        preserveScroll
+                        preserveState
                         className="relative ms-3 inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
                     >
                         Selanjutnya
@@ -57,6 +61,8 @@ export default function Pagination({ links }) {
                             <Link
                                 key={idx}
                                 href={link.url}
+                                preserveScroll
+                                preserveState
                                 dangerouslySetInnerHTML={{ __html: link.label }}
                                 className={`relative inline-flex items-center px-3.5 py-2 text-sm font-semibold ring-1 ring-inset ring-gray-300 focus:outline-offset-0 transition-colors ${roundedClass} ${
                                     link.active

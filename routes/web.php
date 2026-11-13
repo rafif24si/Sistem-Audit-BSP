@@ -58,6 +58,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/meetings/{meeting}/pdf', [\App\Http\Controllers\MeetingController::class, 'exportPdf'])->name('meetings.pdf');
     
     // Pencatatan Indikator Kinerja (KPI) Fleksibel
+    Route::get('/kpis', [\App\Http\Controllers\KpiController::class, 'index'])->name('kpis.index');
+    Route::get('/kpis/report-summary/pdf', [\App\Http\Controllers\KpiController::class, 'exportPdfSummary'])->name('kpis.report_summary.pdf');
     Route::post('/kpis', [\App\Http\Controllers\KpiController::class, 'store'])->name('kpis.store');
     Route::put('/kpis/{kpi}', [\App\Http\Controllers\KpiController::class, 'update'])->name('kpis.update');
     Route::post('/kpis/{kpi}/progress', [\App\Http\Controllers\KpiController::class, 'updateProgress'])->name('kpis.update-progress');
@@ -83,6 +85,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('employees', \App\Http\Controllers\EmployeeController::class)->except(['create', 'show', 'edit']);
         Route::resource('kpi-periods', \App\Http\Controllers\KpiPeriodController::class)->except(['create', 'show', 'edit']);
         Route::resource('document-types', \App\Http\Controllers\DocumentTypeController::class)->except(['create', 'show', 'edit']);
+        Route::resource('disposition-instructions', \App\Http\Controllers\DispositionInstructionController::class)->except(['create', 'show', 'edit']);
     });
 });
 

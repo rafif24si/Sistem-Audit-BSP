@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\UserRequest;
 use App\Models\Department;
+use App\Models\Employee;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -28,7 +29,7 @@ class UserController extends Controller
         $role = $request->input('role');
         $departmentId = $request->input('department_id');
 
-        $query = User::withTrashed()->with('department');
+        $query = User::withTrashed()->with(['department', 'employee.department']);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -47,10 +48,12 @@ class UserController extends Controller
 
         $users = $query->latest()->paginate(10)->withQueryString();
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
+        $employees = Employee::with('department')->orderBy('name')->get(['id', 'name', 'email', 'department_id', 'position']);
 
         return Inertia::render('Users/Index', [
             'users' => $users,
             'departments' => $departments,
+            'employees' => $employees,
             'filters' => [
                 'search' => $search,
                 'role' => $role,
@@ -70,6 +73,13 @@ class UserController extends Controller
 
         $data = $request->validated();
         $data['password'] = Hash::make($data['password']);
+
+        if (!empty($data['employee_id'])) {
+            $emp = Employee::find($data['employee_id']);
+            if ($emp && empty($data['department_id'])) {
+                $data['department_id'] = $emp->department_id;
+            }
+        }
 
         $user = User::create($data);
 
@@ -92,12 +102,20 @@ class UserController extends Controller
         }
 
         $oldValues = [
+            'employee_id' => $user->employee_id,
             'name' => $user->name,
             'role' => $user->role,
             'department_id' => $user->department_id,
         ];
 
         $data = $request->validated();
+
+        if (!empty($data['employee_id'])) {
+            $emp = Employee::find($data['employee_id']);
+            if ($emp && empty($data['department_id'])) {
+                $data['department_id'] = $emp->department_id;
+            }
+        }
 
         if (!empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
@@ -108,6 +126,7 @@ class UserController extends Controller
         $user->update($data);
 
         $newValues = [
+            'employee_id' => $user->employee_id,
             'name' => $user->name,
             'role' => $user->role,
             'department_id' => $user->department_id,

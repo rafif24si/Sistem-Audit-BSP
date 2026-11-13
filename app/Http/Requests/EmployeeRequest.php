@@ -36,6 +36,7 @@ class EmployeeRequest extends FormRequest
                     ->whereNull('deleted_at'),
             ],
             'department_id' => ['nullable', 'exists:departments,id'],
+            'position' => ['nullable', 'string', 'max:255'],
         ];
     }
 

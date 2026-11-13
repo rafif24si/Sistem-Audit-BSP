@@ -88,6 +88,7 @@ export default function Index({ employees, departments = [], filters }) {
                             <tr>
                                 <th className="px-6 py-3.5 text-center w-28">Aksi</th>
                                 <th className="px-6 py-3.5">Nama Pegawai</th>
+                                <th className="px-6 py-3.5">Jabatan / Posisi</th>
                                 <th className="px-6 py-3.5">Email Perusahaan</th>
                                 <th className="px-6 py-3.5">Departemen</th>
                                 <th className="px-6 py-3.5">Terdaftar</th>
@@ -96,7 +97,7 @@ export default function Index({ employees, departments = [], filters }) {
                         <tbody className="divide-y divide-gray-100 bg-white">
                             {employees.data.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="py-12 text-center text-gray-400">
+                                    <td colSpan="6" className="py-12 text-center text-gray-400">
                                         <Users className="mx-auto h-8 w-8 text-gray-300 mb-2" />
                                         Belum ada data pegawai tercatat
                                     </td>
@@ -124,6 +125,11 @@ export default function Index({ employees, departments = [], filters }) {
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="font-semibold text-gray-900">{emp.name}</div>
+                                        </td>
+                                        <td className="px-6 py-4 whitespace-nowrap">
+                                            <div className="text-xs font-medium text-gray-700">
+                                                {emp.position || <span className="text-gray-400 italic">Belum diset</span>}
+                                            </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="text-xs text-gray-600 font-mono flex items-center gap-1.5">

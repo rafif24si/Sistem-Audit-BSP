@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DispositionCompletionRequest;
 use App\Http\Requests\DispositionRequest;
 use App\Models\Disposition;
+use App\Models\DispositionInstruction;
 use App\Models\Letter;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -40,9 +41,17 @@ class DispositionController extends Controller
         if ($year) {
             $query->where(function ($q) use ($year) {
                 $q->whereHas('letter', function ($lq) use ($year) {
-                    $lq->whereYear('letter_date', $year);
+                    $lq->where('letter_number', 'like', "%/{$year}")
+                       ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
+                       ->orWhere(function ($fallback) use ($year) {
+                           $fallback->where('letter_number', 'not like', '%/%')
+                                    ->whereYear('letter_date', $year);
+                       });
                 })
-                ->orWhereYear('due_date', $year);
+                ->orWhere(function ($fallback) use ($year) {
+                    $fallback->whereDoesntHave('letter')
+                             ->whereYear('due_date', $year);
+                });
             });
         }
 
@@ -90,13 +99,13 @@ class DispositionController extends Controller
             $query->where('status', $status);
         }
 
-        $dispositions = $query->latest('due_date')->paginate(10)->withQueryString();
+        $dispositions = $query->orderByDesc('due_date')->orderByDesc('id')->paginate(10)->withQueryString();
 
-        // Get letters that can receive dispositions (incoming letters or letters without complete disposition)
-        $incomingLetters = Letter::where('direction', 'incoming')
-            ->latest('letter_date')
-            ->limit(30)
-            ->get(['id', 'letter_number', 'subject', 'sender', 'letter_date']);
+        // Get letters that can receive dispositions (both internal and external, incoming and outgoing)
+        $incomingLetters = Letter::orderByDesc('letter_date')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get(['id', 'letter_number', 'subject', 'sender', 'scope', 'direction', 'letter_date']);
 
         // Get potential disposition recipients
         $staffUsers = User::with('department')
@@ -104,33 +113,53 @@ class DispositionController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'role', 'department_id']);
 
-        // Pluck distinct available years from associated letters and due date (not created_at)
-        $letterYears = Letter::whereHas('dispositions')
-            ->whereNotNull('letter_date')
-            ->selectRaw('YEAR(letter_date) as year')
-            ->distinct()
-            ->pluck('year');
+        // Pluck distinct available years from the last 4 digits of associated letter numbers
+        $dispQuery = Disposition::with('letter');
+        if ($user->role === 'auditee' || $tab === 'received') {
+            $dispQuery->where('to_user_id', $user->id);
+        } elseif ($tab === 'given' && $user->role !== 'super_admin') {
+            if ($user->role === 'manager_spi' || $user->is_pjs_active) {
+                $dispQuery->where(function ($q) use ($user) {
+                    $q->where('from_user_id', $user->id)
+                        ->orWhereHas('sender', function ($sq) {
+                            $sq->withTrashed()->where('role', 'manager_spi');
+                        });
+                });
+            } else {
+                $dispQuery->where('from_user_id', $user->id);
+            }
+        }
 
-        $dueYears = Disposition::whereNotNull('due_date')
-            ->selectRaw('YEAR(due_date) as year')
-            ->distinct()
-            ->pluck('year');
-
-        $availableYears = $letterYears->merge($dueYears)
-            ->map(fn ($y) => (int) $y)
+        $availableYears = $dispQuery->get()
+            ->map(function ($disp) {
+                $num = $disp->letter?->letter_number;
+                if ($num && preg_match('~/(\d{4})\s*$~', trim($num), $m)) {
+                    return (int) $m[1];
+                }
+                if ($disp->letter?->letter_date) {
+                    return (int) Carbon::parse($disp->letter->letter_date)->year;
+                }
+                if ($disp->due_date) {
+                    return (int) Carbon::parse($disp->due_date)->year;
+                }
+                return null;
+            })
+            ->filter()
             ->unique()
             ->sortDesc()
             ->values()
             ->toArray();
 
-        if (empty($availableYears)) {
-            $availableYears = [(int) date('Y')];
-        }
+        $dispositionInstructions = DispositionInstruction::where('is_active', true)
+            ->orderBy('order_index')
+            ->orderBy('name')
+            ->get(['id', 'name', 'description']);
 
         return Inertia::render('Dispositions/Index', [
             'dispositions' => $dispositions,
             'incomingLetters' => $incomingLetters,
             'staffUsers' => $staffUsers,
+            'dispositionInstructions' => $dispositionInstructions,
             'availableYears' => $availableYears,
             'filters' => [
                 'tab' => $tab,

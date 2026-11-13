@@ -112,3 +112,30 @@ Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execut
 - [x] Buat file migration untuk mengubah struktur penyimpanan notulen di tabel `meetings` (tambahkan 6 kolom teks terpisah atau kolom JSON terstruktur untuk menampung 6 poin notulen: `minutes_attendees`, `minutes_basis`, `minutes_opening`, `minutes_directions`, `minutes_responses`, `minutes_decisions`).
 - [x] Rombak form UI `Pages/Meetings/Show.jsx` (atau komponen E-Notulen terkait) menjadi 6 input *textarea* terpisah sesuai struktur baru.
 - [x] Rombak total template `resources/views/pdf/notulen.blade.php` agar menggunakan Kop Surat Komisaris (dua logo kiri-kanan), styling font formal, layout 6 poin notulen berurutan, dan dua kolom tanda tangan di bawah (Heriyanto - Komisaris, Robi Junipa - Direktur).
+
+## Fase 17: Perbaikan Bug Logika Tanggal, Ekspor PDF Report Summary KPI, Visualisasi Grafik Dashboard & Relasi Pegawai-Pengguna
+- [x] **Perbaikan Bug Logika Tanggal & Dinamisasi Rentang Filter Tahun:**
+  - Audit dan perbaiki seluruh query filter, pengurutan, dan pembacaan tanggal pada `LetterController` (Surat Internal & Eksternal), `DispositionController` (Lembar Disposisi), dan `MeetingController` (Manajemen Rapat). Pastikan sistem memfilter berdasarkan kolom tanggal dokumen/kegiatan aktual (`letter_date`, `due_date`, `meeting_date_start`), BUKAN `created_at` (waktu data dibuat).
+  - Hapus pembatasan tahun statis/hardcode (seperti limit `2021-2026`) pada *dropdown* Filter Tahun di backend maupun frontend. Tarik daftar tahun secara dinamis menggunakan `SELECT DISTINCT YEAR(...)` dari seluruh data yang ada di database agar arsip surat atau rapat di tahun berapa pun (misal tahun 2000 atau lainnya) tetap muncul dan terbaca ketika diedit maupun difilter.
+- [x] **Fitur Ekspor Report Summary KPI ke Format PDF:**
+  - Buat method `exportPdfSummary` (beserta route-nya, misal `GET /kpis/report-summary/pdf`) pada `KpiController` menggunakan `barryvdh/laravel-dompdf`.
+  - Buat template Blade `resources/views/pdf/kpi_summary.blade.php` yang terformat rapi dan siap cetak (dilengkapi kop surat/header resmi, ringkasan metrik, dan tabel realisasi KPI sesuai periode/tahun yang dipilih).
+  - Tambahkan tombol **"Unduh PDF"** pada modal/tampilan Report Summary KPI agar laporan dapat dicetak atau dibagikan sebagai lampiran meeting kepada pihak yang tidak memiliki akses ke sistem.
+- [x] **Pemisahan Menu Target KPI & Optimalisasi Dashboard untuk Visualisasi Statistik (Chart):**
+  - Pindahkan modul/komponen Target & Progres KPI dari halaman `Dashboard.jsx` menjadi halaman dan menu tersendiri di `Sidebar.jsx` (misal: menu **"Target & Capaian KPI"** dengan route `/kpis` dan halaman `Pages/Kpis/Index.jsx`).
+  - Rombak `DashboardController` dan `Pages/Dashboard.jsx` agar difokuskan sepenuhnya untuk menampilkan visualisasi grafik (*Pie Chart*, *Donut Chart*, dan *Bar Chart*) yang representatif dan interaktif:
+    1. Grafik pergerakan surat masuk dan surat keluar (Internal & Eksternal) per bulan/tanggal.
+    2. Grafik distribusi surat per departemen/divisi (dilengkapi *tooltip* jumlah dan persentase saat di-*hover*).
+    3. Tambahkan filter interaktif (berdasarkan Tahun, Bulan, atau Departemen) di halaman Dashboard untuk menyaring data grafik secara dinamis.
+- [x] **Penataan Arsitektur Relasi Data Master Pegawai (`employees`) & Akun Pengguna (`users`):**
+  - Buat migration untuk menambahkan kolom `position` (jabatan, varchar nullable) pada tabel `employees`, dan menambahkan kolom `employee_id` (foreignId ke `employees.id`, nullable) pada tabel `users`.
+  - Buat relasi Eloquent antara `User` dan `Employee` (`belongsTo` / `hasOne`). Pastikan atribut Departemen (`department_id`) dan Jabatan (`position`) melekat penuh pada tabel `employees`.
+  - Perbarui `EmployeeModal.jsx` agar Super Admin dapat mengelola Jabatan (`position`) dan Departemen pegawai.
+  - Perbarui `UserModal.jsx` dan `UserController` agar saat membuat/mengedit akun pengguna (`users`), Super Admin cukup memilih pegawai dari Master Pegawai (`employees`), dan sistem fokus menyimpan kredensial login (email, password, role). Pastikan saat pengguna login (`HandleInertiaRequests` / Auth), sistem melakukan join/relasi ke tabel `employees` untuk memanggil profil nama, departemen, dan jabatannya secara otomatis (serta menjaga kompatibilitas filter departemen untuk role `auditee`).
+- [x] **Verifikasi Pagination & Build:** Pastikan fitur *pagination* pada tabel-tabel (khususnya pada halaman Log Aktivitas `/activity-logs` dan daftar lainnya) berfungsi dengan normal ketika berpindah halaman, jalankan migrasi serta seeder sinkronisasi data, dan pastikan `npm run build` berjalan sukses tanpa error.
+- [x] **Data Master Instruksi Disposisi (`disposition_instructions`):**
+  - Buat migration `2026_11_13_000029_create_disposition_instructions_table.php` untuk membuat tabel data master `disposition_instructions` dan mengubah kolom `instruction` di tabel `dispositions` dari enum menjadi string(100) serta menyemai 6 instruksi baku awal.
+  - Buat Model `DispositionInstruction`, Form Request `DispositionInstructionRequest`, dan Controller `DispositionInstructionController` dengan pencatatan `activity_logs`.
+  - Daftarkan route resource `/disposition-instructions` dan tautkan menu ke `Sidebar.jsx`.
+  - Buat halaman `Pages/MasterData/DispositionInstructions/Index.jsx` dan modal `Components/MasterData/DispositionInstructionModal.jsx` (keduanya $\le 250$ baris).
+  - Hubungkan data master instruksi disposisi secara dinamis ke form penerbitan disposisi di `DispositionModal.jsx` melalui `DispositionController`.<!--  -->

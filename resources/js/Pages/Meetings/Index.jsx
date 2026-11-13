@@ -15,19 +15,15 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
     const [search, setSearch] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
     const [typeFilter, setTypeFilter] = useState(filters.meeting_type || '');
-    const [yearFilter, setYearFilter] = useState(availableYears.map(String).includes(String(filters.year)) ? filters.year : '');
+    const [yearFilter, setYearFilter] = useState(filters.year || '');
 
     const handleFilterChange = (newFilters = {}) => {
-        router.get(
-            route('meetings.index'),
-            {
-                search: newFilters.search !== undefined ? newFilters.search : search,
-                status: newFilters.status !== undefined ? newFilters.status : statusFilter,
-                meeting_type: newFilters.meeting_type !== undefined ? newFilters.meeting_type : typeFilter,
-                year: newFilters.year !== undefined ? newFilters.year : yearFilter,
-            },
-            { preserveState: true, replace: true }
-        );
+        router.get(route('meetings.index'), {
+            search: newFilters.search !== undefined ? newFilters.search : search,
+            status: newFilters.status !== undefined ? newFilters.status : statusFilter,
+            meeting_type: newFilters.meeting_type !== undefined ? newFilters.meeting_type : typeFilter,
+            year: newFilters.year !== undefined ? newFilters.year : yearFilter,
+        }, { preserveState: true, replace: true });
     };
 
     const handleDelete = (meeting) => {
@@ -233,16 +229,8 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
             </div>
 
             {/* Meeting Modal */}
-            <MeetingModal
-                isOpen={isModalOpen}
-                onClose={() => setIsModalOpen(false)}
-                meeting={selectedMeeting}
-                allUsers={allUsers}
-                meetingTypes={meetingTypes}
-                meetingRooms={meetingRooms}
-                meetingPlatforms={meetingPlatforms}
-                employees={employees}
-            />
+            <MeetingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} meeting={selectedMeeting}
+                allUsers={allUsers} meetingTypes={meetingTypes} meetingRooms={meetingRooms} meetingPlatforms={meetingPlatforms} employees={employees} />
         </AuthenticatedLayout>
     );
 }

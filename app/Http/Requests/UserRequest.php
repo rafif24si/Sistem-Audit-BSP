@@ -34,6 +34,7 @@ class UserRequest extends FormRequest
                 'required',
                 Rule::in(['super_admin', 'manager_spi', 'auditor', 'auditee']),
             ],
+            'employee_id' => ['nullable', 'exists:employees,id'],
             'department_id' => ['nullable', 'exists:departments,id'],
         ];
     }

@@ -1,65 +1,23 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import KpiCard from '@/Components/Dashboard/KpiCard';
-import KpiSection from '@/Components/Dashboard/KpiSection';
+import DashboardFilterBar from '@/Components/Dashboard/DashboardFilterBar';
+import DashboardSummaryCards from '@/Components/Dashboard/DashboardSummaryCards';
+import MonthlyMovementChart from '@/Components/Dashboard/MonthlyMovementChart';
+import DepartmentDistributionChart from '@/Components/Dashboard/DepartmentDistributionChart';
 import MeetingPreviewCard from '@/Components/Dashboard/MeetingPreviewCard';
-import PendingFollowupCard from '@/Components/Dashboard/PendingFollowupCard';
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    ShieldCheck,
-    FileText,
-    CheckSquare,
-    Clock,
-    Calendar,
-    History,
-} from 'lucide-react';
+import { ShieldCheck, History } from 'lucide-react';
 
 export default function Dashboard({
+    filters = {},
+    availableYears = [],
+    departments = [],
     stats = {},
+    monthlyMovements = [],
+    departmentDistribution = [],
     upcomingMeetings = [],
-    pendingFollowups = [],
     recentActivities = [],
-    kpis = [],
-    kpiCategories = [],
-    kpiPeriods = [],
-    selectedPeriodId = null,
 }) {
     const user = usePage().props.auth.user;
-    const canManageKpi = ['super_admin', 'manager_spi'].includes(user?.role);
-
-    const kpiCards = [
-        {
-            title: 'Dokumen Terkendali',
-            count: stats.controlled_documents ?? 0,
-            sub: 'SOP & Manual Aktif',
-            href: route('documents.index'),
-            icon: FileText,
-            iconColor: 'bg-emerald-600 text-white',
-        },
-        {
-            title: 'Disposisi Tertunda',
-            count: stats.pending_dispositions ?? 0,
-            sub: 'Surat Masuk Menunggu Arahan',
-            href: route('dispositions.index'),
-            icon: CheckSquare,
-            iconColor: 'bg-amber-600 text-white',
-        },
-        {
-            title: 'Follow-Up Eksternal',
-            count: stats.pending_followups ?? 0,
-            sub: 'Surat Butuh Tindak Lanjut',
-            href: route('letters.external'),
-            icon: Clock,
-            iconColor: 'bg-rose-600 text-white',
-        },
-        {
-            title: 'Jadwal Rapat Terdekat',
-            count: stats.upcoming_meetings ?? 0,
-            sub: 'Entry / Exit / Rutin',
-            href: route('meetings.index'),
-            icon: Calendar,
-            iconColor: 'bg-blue-600 text-white',
-        },
-    ];
 
     const formatDate = (dateStr) => {
         if (!dateStr) return '-';
@@ -78,13 +36,13 @@ export default function Dashboard({
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                            Dashboard Pengawasan
+                            Dashboard Pengawasan Terpadu
                         </h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Satuan Pengawasan Intern PT Bumi Siak Pusako
+                            Satuan Pengawasan Intern (SPI) PT Bumi Siak Pusako
                         </p>
                     </div>
-                    <div className="inline-flex items-center space-x-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-sm">
+                    <div className="inline-flex items-center space-x-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
                         <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Portal Terintegrasi SPI</span>
                     </div>
@@ -100,81 +58,91 @@ export default function Dashboard({
                         <div className="inline-flex items-center space-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 backdrop-blur-sm mb-3">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>
-                                Role: {user?.role?.replace('_', ' ').toUpperCase()} • {user?.department?.name || 'SPI'}
+                                Role: {user?.role?.replace('_', ' ').toUpperCase()} • {user?.department?.name || user?.employee?.department?.name || 'SPI PT BSP'}
                             </span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
                             Selamat Datang, {user?.name}!
                         </h1>
                         <p className="mt-2 text-sm text-emerald-100/90 leading-relaxed">
-                            Integrasi kendali dokumen SOP baku, disposisi surat, risalah rapat audit, dan jejak pengawasan secara terpusat.
+                            Monitoring statistik persuratan, distribusi departemen, kepatuhan dokumen, dan koordinasi pengawasan internal.
                         </p>
                     </div>
                 </div>
 
-                {/* 4 KPI Stat Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {kpiCards.map((card) => (
-                        <KpiCard key={card.title} {...card} />
-                    ))}
-                </div>
-
-                {/* Flexible KPI Progress Section */}
-                <KpiSection
-                    kpis={kpis}
-                    canManage={canManageKpi}
-                    kpiCategories={kpiCategories}
-                    kpiPeriods={kpiPeriods}
-                    selectedPeriodId={selectedPeriodId}
+                {/* Interactive Filter Bar */}
+                <DashboardFilterBar
+                    filters={filters}
+                    availableYears={availableYears}
+                    departments={departments}
                 />
 
-                {/* Two-Column Section: Upcoming Meetings & Pending Follow-Ups */}
+                {/* 6 Metric Summary Cards */}
+                <DashboardSummaryCards stats={stats} />
+
+                {/* 2-Column Data Visualizations (Bar Chart & Donut Chart) */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <MeetingPreviewCard upcomingMeetings={upcomingMeetings} />
-                    <PendingFollowupCard pendingFollowups={pendingFollowups} />
+                    <MonthlyMovementChart
+                        data={monthlyMovements}
+                        year={filters.year}
+                    />
+                    <DepartmentDistributionChart
+                        data={departmentDistribution}
+                    />
                 </div>
 
-                {/* Audit Trail Activity Feed */}
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
-                    <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                        <div className="flex items-center space-x-2">
-                            <History className="w-4 h-4 text-[#194f2b]" />
-                            <h3 className="font-bold text-gray-900 text-sm">Jejak Audit Terkini (Activity Log)</h3>
-                        </div>
-                        {user?.role === 'super_admin' && (
-                            <Link
-                                href={route('activity-logs.index')}
-                                className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
-                            >
-                                Lihat Semua Log
-                            </Link>
-                        )}
-                    </div>
-                    <div className="mt-3 divide-y divide-gray-100">
-                        {recentActivities.length > 0 ? (
-                            recentActivities.map((act) => (
-                                <div key={act.id} className="py-2.5 flex items-center justify-between text-xs gap-3">
-                                    <div className="flex items-center space-x-3 min-w-0">
-                                        <span className="font-mono text-gray-400 whitespace-nowrap">
-                                            {formatDate(act.created_at)}
-                                        </span>
-                                        <span className="font-semibold text-gray-900 whitespace-nowrap">
-                                            {act.user?.name || 'Sistem'}
-                                        </span>
-                                        <span className="text-gray-600 truncate max-w-md" title={act.description}>
-                                            {act.description}
-                                        </span>
-                                    </div>
-                                    <span className="font-mono text-[11px] text-gray-400 whitespace-nowrap">
-                                        {act.ip_address}
-                                    </span>
+                {/* Two-Column Section: Upcoming Meetings & Activity Log Feed */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <MeetingPreviewCard upcomingMeetings={upcomingMeetings} />
+
+                    {/* Audit Trail Activity Feed */}
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between">
+                        <div>
+                            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+                                <div className="flex items-center space-x-2">
+                                    <History className="w-4 h-4 text-[#194f2b]" />
+                                    <h3 className="font-bold text-gray-900 text-sm">Jejak Audit Terkini</h3>
                                 </div>
-                            ))
-                        ) : (
-                            <div className="py-6 text-center text-gray-400 text-xs">
-                                Belum ada catatan aktivitas sistem terkini.
+                                {user?.role === 'super_admin' && (
+                                    <Link
+                                        href={route('activity-logs.index')}
+                                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                                    >
+                                        Lihat Semua
+                                    </Link>
+                                )}
                             </div>
-                        )}
+                            <div className="mt-3 divide-y divide-gray-100 max-h-64 overflow-y-auto">
+                                {recentActivities.length > 0 ? (
+                                    recentActivities.map((act) => (
+                                        <div key={act.id} className="py-2.5 flex items-center justify-between text-xs gap-3">
+                                            <div className="flex items-center space-x-2.5 min-w-0">
+                                                <span className="font-mono text-gray-400 whitespace-nowrap text-[11px]">
+                                                    {formatDate(act.created_at)}
+                                                </span>
+                                                <span className="font-semibold text-gray-900 whitespace-nowrap">
+                                                    {act.user?.name || 'Sistem'}
+                                                </span>
+                                                <span className="text-gray-600 truncate max-w-xs" title={act.description}>
+                                                    {act.description}
+                                                </span>
+                                            </div>
+                                            <span className="font-mono text-[10px] text-gray-400 whitespace-nowrap">
+                                                {act.ip_address}
+                                            </span>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <div className="py-8 text-center text-gray-400 text-xs italic">
+                                        Belum ada catatan aktivitas sistem terkini.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="mt-3 pt-3 border-t border-gray-100 text-right">
+                            <span className="text-[11px] text-gray-400">Pembaruan realtime sistem SPI</span>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -23,6 +23,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'employee_id',
         'name',
         'email',
         'password',
@@ -46,6 +47,7 @@ class User extends Authenticatable
 
     protected $appends = [
         'is_pjs_active',
+        'position',
     ];
 
     /**
@@ -147,6 +149,25 @@ class User extends Authenticatable
             ]),
             default => false,
         };
+    }
+
+    public function getPositionAttribute(): ?string
+    {
+        return $this->employee?->position;
+    }
+
+    public function getDepartmentIdAttribute($value): ?int
+    {
+        if ($value) {
+            return (int) $value;
+        }
+
+        return $this->employee?->department_id;
+    }
+
+    public function employee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class)->withTrashed();
     }
 
     public function department(): BelongsTo

@@ -1,43 +1,40 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import StatusBadge from '@/Components/StatusBadge';
 import Pagination from '@/Components/Pagination';
 import DispositionModal from '@/Components/Dispositions/DispositionModal';
 import CompleteDispositionModal from '@/Components/Dispositions/CompleteDispositionModal';
-import { Plus, Search, CheckSquare, Edit, Trash2, CheckCircle2 } from 'lucide-react';
+import DispositionDetailModal from '@/Components/Dispositions/DispositionDetailModal';
+import DispositionTableRow from '@/Components/Dispositions/DispositionTableRow';
+import { Plus, Search, CheckSquare } from 'lucide-react';
 
-export default function Index({ dispositions, incomingLetters, staffUsers, availableYears = [], filters }) {
+export default function Index({ dispositions, incomingLetters, staffUsers, dispositionInstructions = [], availableYears = [], filters }) {
     const user = usePage().props.auth.user;
     const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [selectedDisposition, setSelectedDisposition] = useState(null);
+    const [selectedDetailDisposition, setSelectedDetailDisposition] = useState(null);
 
     const [search, setSearch] = useState(filters.search || '');
     const [urgencyFilter, setUrgencyFilter] = useState(filters.urgency || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
-    const [yearFilter, setYearFilter] = useState(availableYears.map(String).includes(String(filters.year)) ? filters.year : '');
+    const [yearFilter, setYearFilter] = useState(filters.year || '');
     const activeTab = filters.tab || (canManage ? 'all' : 'received');
 
     const handleFilterChange = (newFilters = {}) => {
-        router.get(
-            route('dispositions.index'),
-            {
-                tab: activeTab,
-                search: newFilters.search !== undefined ? newFilters.search : search,
-                urgency: newFilters.urgency !== undefined ? newFilters.urgency : urgencyFilter,
-                status: newFilters.status !== undefined ? newFilters.status : statusFilter,
-                year: newFilters.year !== undefined ? newFilters.year : yearFilter,
-            },
-            { preserveState: true, replace: true }
-        );
+        router.get(route('dispositions.index'), {
+            tab: activeTab,
+            search: newFilters.search !== undefined ? newFilters.search : search,
+            urgency: newFilters.urgency !== undefined ? newFilters.urgency : urgencyFilter,
+            status: newFilters.status !== undefined ? newFilters.status : statusFilter,
+            year: newFilters.year !== undefined ? newFilters.year : yearFilter,
+        }, { preserveState: true, replace: true });
     };
 
     const handleDelete = (disp) => {
-        if (confirm('Apakah Anda yakin ingin menghapus lembar disposisi ini?')) {
-            router.delete(route('dispositions.destroy', disp.id));
-        }
+        if (confirm('Apakah Anda yakin ingin menghapus lembar disposisi ini?')) router.delete(route('dispositions.destroy', disp.id));
     };
 
     return (
@@ -139,7 +136,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, avail
                     <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
                         <thead className="bg-slate-50 text-xs uppercase font-semibold text-gray-600">
                             <tr>
-                                <th className="px-6 py-3.5 text-center w-28">Aksi</th>
+                                <th className="px-6 py-3.5 text-center whitespace-nowrap">Aksi</th>
                                 <th className="px-6 py-3.5">Surat Terkait</th>
                                 <th className="px-6 py-3.5">Instruksi & Catatan</th>
                                 <th className="px-6 py-3.5">Pemberi & Penerima</th>
@@ -156,71 +153,18 @@ export default function Index({ dispositions, incomingLetters, staffUsers, avail
                                     </td>
                                 </tr>
                             ) : (
-                                dispositions.data.map((disp) => {
-                                    const isRecipient = user?.id === disp.to_user_id;
-                                    const isSender = (user?.id === disp.from_user_id || user?.role === 'super_admin') && canManage;
-
-                                    return (
-                                        <tr key={disp.id} className="hover:bg-slate-50/80 transition-colors">
-                                            <td className="px-6 py-4 whitespace-nowrap text-center">
-                                                <div className="inline-flex items-center space-x-1.5">
-                                                    {(isRecipient || isSender) && (
-                                                        <button
-                                                            onClick={() => { setSelectedDisposition(disp); setIsCompleteModalOpen(true); }}
-                                                            className="inline-flex items-center px-2 py-1 text-xs font-semibold text-emerald-700 bg-emerald-50 rounded-lg hover:bg-emerald-100"
-                                                            title="Laporkan Tindak Lanjut"
-                                                        >
-                                                            <CheckCircle2 className="h-3.5 w-3.5 me-1" />
-                                                            Tindak Lanjut
-                                                        </button>
-                                                    )}
-                                                    {isSender && (
-                                                        <>
-                                                            <button
-                                                                onClick={() => { setSelectedDisposition(disp); setIsCreateModalOpen(true); }}
-                                                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
-                                                                title="Ubah Disposisi"
-                                                            >
-                                                                <Edit className="h-4 w-4" />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleDelete(disp)}
-                                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                                                                title="Hapus Disposisi"
-                                                            >
-                                                                <Trash2 className="h-4 w-4" />
-                                                            </button>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="font-mono font-medium text-xs text-emerald-950">{disp.letter?.letter_number}</div>
-                                                <div className="font-semibold text-gray-900 text-xs max-w-xs mt-0.5 line-clamp-2">{disp.letter?.subject}</div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <div className="font-bold text-emerald-900 text-xs">{disp.instruction}</div>
-                                                <p className="text-xs text-gray-600 mt-1 max-w-xs line-clamp-2">{disp.notes || 'Tanpa catatan tambahan'}</p>
-                                                {disp.completion_notes && (
-                                                    <div className="mt-1.5 rounded bg-emerald-50 p-1.5 text-[11px] text-emerald-800 border border-emerald-200">
-                                                        <span className="font-semibold">Laporan:</span> {disp.completion_notes}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-xs">
-                                                <div><span className="text-gray-400">Dari:</span> <span className="font-medium text-gray-800">{disp.sender?.name}</span></div>
-                                                <div className="mt-1"><span className="text-gray-400">Kepada:</span> <span className="font-medium text-emerald-800">{disp.recipient?.name}</span></div>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <StatusBadge status={disp.urgency} type="urgency" />
-                                                <div className="text-xs text-gray-600 mt-1">Tenggat: <span className="font-semibold">{disp.due_date ? new Date(disp.due_date).toLocaleDateString('id-ID') : '-'}</span></div>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <StatusBadge status={disp.status} type="disposition_status" />
-                                            </td>
-                                        </tr>
-                                    );
-                                })
+                                dispositions.data.map((disp) => (
+                                    <DispositionTableRow
+                                        key={disp.id}
+                                        disp={disp}
+                                        user={user}
+                                        canManage={canManage}
+                                        onDetail={(d) => { setSelectedDetailDisposition(d); setIsDetailModalOpen(true); }}
+                                        onComplete={(d) => { setSelectedDisposition(d); setIsCompleteModalOpen(true); }}
+                                        onEdit={(d) => { setSelectedDisposition(d); setIsCreateModalOpen(true); }}
+                                        onDelete={handleDelete}
+                                    />
+                                ))
                             )}
                         </tbody>
                     </table>
@@ -234,12 +178,19 @@ export default function Index({ dispositions, incomingLetters, staffUsers, avail
                 disposition={selectedDisposition}
                 incomingLetters={incomingLetters}
                 staffUsers={staffUsers}
+                dispositionInstructions={dispositionInstructions}
             />
 
             <CompleteDispositionModal
                 isOpen={isCompleteModalOpen}
                 onClose={() => setIsCompleteModalOpen(false)}
                 disposition={selectedDisposition}
+            />
+
+            <DispositionDetailModal
+                isOpen={isDetailModalOpen}
+                onClose={() => setIsDetailModalOpen(false)}
+                disposition={selectedDetailDisposition}
             />
         </AuthenticatedLayout>
     );

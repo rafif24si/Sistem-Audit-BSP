@@ -4,17 +4,167 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\KpiRequest;
 use App\Models\Kpi;
+use App\Models\KpiCategory;
+use App\Models\KpiPeriod;
 use App\Services\ActivityLogger;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KpiController extends Controller
 {
+    /**
+     * Display a listing of KPI targets and achievements.
+     */
+    public function index(Request $request): Response
+    {
+        $kpiPeriods = KpiPeriod::orderByDesc('year')->get(['id', 'year', 'is_active']);
+        $activePeriod = $kpiPeriods->firstWhere('is_active', true) ?? $kpiPeriods->first();
+
+        $selectedPeriodId = $request->input('kpi_period_id');
+        $year = $request->input('year');
+
+        // Jika parameter 'year' dikirim, cari kpi_period_id yang cocok
+        if (! $selectedPeriodId && $year) {
+            $period = $kpiPeriods->firstWhere('year', (string) $year);
+            if ($period) {
+                $selectedPeriodId = (string) $period->id;
+            }
+        }
+
+        // Default ke periode aktif jika belum ada filter
+        if ($selectedPeriodId === null && ! $year && $activePeriod) {
+            $selectedPeriodId = (string) $activePeriod->id;
+        }
+
+        $kpisQuery = Kpi::with(['creator:id,name', 'kpiPeriod:id,year'])
+            ->orderBy('order_index')
+            ->latest('updated_at');
+
+        // Filter data KPI berdasarkan relasi ke kpi_periods (Bukan created_at)
+        if ($selectedPeriodId) {
+            $kpisQuery->where('kpi_period_id', $selectedPeriodId);
+        } elseif ($year) {
+            $kpisQuery->whereHas('kpiPeriod', function ($q) use ($year) {
+                $q->where('year', $year);
+            });
+        }
+
+        $kpis = $kpisQuery->get();
+        $kpiCategories = KpiCategory::orderBy('name')->get(['id', 'name']);
+
+        return Inertia::render('Kpis/Index', [
+            'kpis' => $kpis,
+            'kpiCategories' => $kpiCategories,
+            'kpiPeriods' => $kpiPeriods,
+            'selectedPeriodId' => $selectedPeriodId ? (int) $selectedPeriodId : null,
+            'selectedYear' => $year ?: ($kpiPeriods->firstWhere('id', $selectedPeriodId)?->year ?? null),
+        ]);
+    }
+
+    /**
+     * Export KPI summary report to PDF.
+     */
+    public function exportPdfSummary(Request $request): HttpResponse
+    {
+        $kpiPeriodId = $request->input('kpi_period_id');
+        $year = $request->input('year');
+        $period = null;
+
+        if ($kpiPeriodId) {
+            $period = KpiPeriod::find($kpiPeriodId);
+        } elseif ($year) {
+            $period = KpiPeriod::where('year', (string) $year)->first();
+        }
+
+        if (! $period) {
+            $period = KpiPeriod::where('is_active', true)->first() ?? KpiPeriod::orderByDesc('year')->first();
+        }
+
+        $query = Kpi::with(['creator', 'kpiPeriod'])
+            ->orderBy('order_index')
+            ->latest('updated_at');
+
+        // Filter data KPI berdasarkan relasi ke kpi_periods
+        if ($period) {
+            $query->where('kpi_period_id', $period->id);
+        } elseif ($year) {
+            $query->whereHas('kpiPeriod', function ($q) use ($year) {
+                $q->where('year', $year);
+            });
+        }
+
+        $kpis = $query->get();
+
+        $totalKpis = $kpis->count();
+        $achievedKpis = $kpis->where('status', 'Tercapai')->count();
+        $inProgressKpis = $kpis->where('status', 'Dalam Proses')->count();
+        $needAttentionKpis = $kpis->filter(fn ($k) => in_array($k->status, ['Perlu Perhatian', 'Belum Tercapai']))->count();
+
+        $avgAchievement = $totalKpis > 0
+            ? round($kpis->avg('achievement_percentage'))
+            : 0;
+
+        $categoryStats = [];
+        foreach ($kpis as $kpi) {
+            $cat = $kpi->category ?: 'Lainnya';
+            if (! isset($categoryStats[$cat])) {
+                $categoryStats[$cat] = ['name' => $cat, 'total' => 0, 'achieved' => 0, 'totalPct' => 0];
+            }
+            $categoryStats[$cat]['total']++;
+            if ($kpi->status === 'Tercapai') {
+                $categoryStats[$cat]['achieved']++;
+            }
+            $categoryStats[$cat]['totalPct'] += (float) ($kpi->achievement_percentage ?? 0);
+        }
+
+        foreach ($categoryStats as $key => $val) {
+            $categoryStats[$key]['avgPct'] = $val['total'] > 0 ? round($val['totalPct'] / $val['total']) : 0;
+        }
+
+        $bspLogoPath = public_path('images/Logo_BSP_TOk-removebg-preview.png');
+        if (! file_exists($bspLogoPath)) {
+            $bspLogoPath = public_path('images/logo.png');
+        }
+        $bspLogoBase64 = file_exists($bspLogoPath) ? base64_encode(file_get_contents($bspLogoPath)) : null;
+
+        $skkLogoPath = public_path('images/skkmigas.png');
+        $skkLogoBase64 = file_exists($skkLogoPath) ? base64_encode(file_get_contents($skkLogoPath)) : null;
+
+        $year = $period?->year ?? date('Y');
+
+        ActivityLogger::log(
+            'EXPORT_KPI_SUMMARY_PDF',
+            "Mengunduh laporan ringkasan capaian KPI SPI Tahun {$year}"
+        );
+
+        $pdf = Pdf::loadView('pdf.kpi_summary', [
+            'period' => $period,
+            'year' => $year,
+            'kpis' => $kpis,
+            'totalKpis' => $totalKpis,
+            'achievedKpis' => $achievedKpis,
+            'inProgressKpis' => $inProgressKpis,
+            'needAttentionKpis' => $needAttentionKpis,
+            'avgAchievement' => $avgAchievement,
+            'categoryStats' => $categoryStats,
+            'skkLogoBase64' => $skkLogoBase64,
+            'bspLogoBase64' => $bspLogoBase64,
+            'printedBy' => Auth::user()?->name ?? 'Sistem SPI',
+            'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download("Laporan_Ringkasan_KPI_SPI_{$year}.pdf");
+    }
+
     /**
      * Determine if current user can manage KPIs.
      */

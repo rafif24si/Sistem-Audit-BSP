@@ -5,7 +5,7 @@ import Pagination from '@/Components/Pagination';
 import UserModal from '@/Components/Users/UserModal';
 import { Plus, Search, Edit, Trash2, RotateCcw, Users as UsersIcon, ShieldCheck, Briefcase } from 'lucide-react';
 
-export default function Index({ users = { data: [] }, departments = [], filters = {} }) {
+export default function Index({ users = { data: [] }, departments = [], employees = [], filters = {} }) {
     const currentUser = usePage().props.auth?.user || {};
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -200,6 +200,11 @@ export default function Index({ users = { data: [] }, departments = [], filters 
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex flex-col items-start gap-1">
                                                 {getRoleBadge(u.role)}
+                                                {(u.employee?.position || u.position) && (
+                                                    <span className="text-[11px] text-gray-600 font-medium">
+                                                        {u.employee?.position || u.position}
+                                                    </span>
+                                                )}
                                                 {u.is_pjs_active || u.pjs_role ? (
                                                     <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                                         PJS {u.pjs_role === 'manager_spi' ? 'Manager SPI' : (u.pjs_role || 'Manager SPI')}
@@ -208,9 +213,9 @@ export default function Index({ users = { data: [] }, departments = [], filters 
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 whitespace-nowrap">
-                                            {u.department ? (
+                                            {u.department || u.employee?.department ? (
                                                 <span className="font-medium text-gray-700">
-                                                    {u.department.code} - <span className="text-xs text-gray-500">{u.department.name}</span>
+                                                    {(u.department || u.employee?.department).code} - <span className="text-xs text-gray-500">{(u.department || u.employee?.department).name}</span>
                                                 </span>
                                             ) : (
                                                 <span className="text-xs text-gray-400 italic">Pusat / Semua</span>
@@ -234,6 +239,7 @@ export default function Index({ users = { data: [] }, departments = [], filters 
                 onClose={() => setIsModalOpen(false)}
                 user={selectedUser}
                 departments={departments}
+                employees={employees}
             />
         </AuthenticatedLayout>
     );

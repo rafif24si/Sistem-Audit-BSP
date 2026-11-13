@@ -1,6 +1,6 @@
-import { X, Award, CheckCircle2, AlertCircle, TrendingUp, BarChart3, PieChart } from 'lucide-react';
+import { X, Award, CheckCircle2, AlertCircle, TrendingUp, BarChart3, PieChart, Download } from 'lucide-react';
 
-export default function KpiReportSummaryModal({ isOpen, onClose, kpis = [], periodYear = '' }) {
+export default function KpiReportSummaryModal({ isOpen, onClose, kpis = [], periodYear = '', periodId = null }) {
     if (!isOpen) return null;
 
     const totalKpis = kpis.length;
@@ -155,7 +155,16 @@ export default function KpiReportSummaryModal({ isOpen, onClose, kpis = [], peri
                     </div>
                 </div>
 
-                <div className="flex justify-end p-4 border-t border-gray-100 bg-slate-50">
+                <div className="flex items-center justify-between p-4 border-t border-gray-100 bg-slate-50">
+                    <a
+                        href={route('kpis.report_summary.pdf', periodId ? { kpi_period_id: periodId } : {})}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition shadow-xs"
+                    >
+                        <Download className="w-3.5 h-3.5" />
+                        Unduh PDF Resmi
+                    </a>
                     <button
                         type="button"
                         onClick={onClose}

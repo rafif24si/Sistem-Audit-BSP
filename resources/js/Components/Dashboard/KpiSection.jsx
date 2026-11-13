@@ -25,7 +25,13 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
     };
 
     const handlePeriodChange = (e) => {
-        router.get(route('dashboard'), { kpi_period_id: e.target.value }, { preserveState: true, replace: true });
+        const val = e.target.value;
+        const periodObj = kpiPeriods.find((p) => String(p.id) === String(val));
+        const targetUrl = route().current('kpis.index') ? route('kpis.index') : (route().has('kpis.index') ? route('kpis.index') : route('dashboard'));
+        router.get(targetUrl, {
+            kpi_period_id: val,
+            year: periodObj?.year || undefined,
+        }, { preserveState: true, replace: true });
     };
 
     const getStatusBadge = (status) => {
@@ -231,6 +237,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                 onClose={() => setIsReportOpen(false)}
                 kpis={kpis}
                 periodYear={activePeriod?.year}
+                periodId={activePeriod?.id}
             />
         </div>
     );

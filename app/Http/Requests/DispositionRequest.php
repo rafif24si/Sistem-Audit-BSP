@@ -18,17 +18,7 @@ class DispositionRequest extends FormRequest
             'letter_id' => ['required', 'exists:letters,id'],
             'to_user_id' => ['required', 'exists:users,id'],
             'urgency' => ['required', Rule::in(['Biasa', 'Segera', 'Kilat'])],
-            'instruction' => [
-                'required',
-                Rule::in([
-                    'Untuk Diketahui',
-                    'Ditindaklanjuti',
-                    'Dibalas',
-                    'Dikoordinasikan',
-                    'DipelaJari',
-                    'Diarsipkan',
-                ]),
-            ],
+            'instruction' => ['required', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
             'due_date' => ['required', 'date'],
         ];

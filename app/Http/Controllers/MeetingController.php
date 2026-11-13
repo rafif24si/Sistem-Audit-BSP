@@ -70,7 +70,11 @@ class MeetingController extends Controller
             $query->where('meeting_type', $meetingType);
         }
 
-        $meetings = $query->latest('meeting_date_start')->paginate(10)->withQueryString();
+        $meetings = $query->orderByDesc('meeting_date_start')
+            ->orderByDesc('start_time')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
 
         $allUsers = User::with('department')
             ->orderBy('name')
@@ -85,18 +89,20 @@ class MeetingController extends Controller
         $meetingPlatforms = MeetingPlatform::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
         $availableYears = Meeting::whereNotNull('meeting_date_start')
-            ->selectRaw('YEAR(meeting_date_start) as year')
-            ->distinct()
+            ->selectRaw('DISTINCT YEAR(meeting_date_start) as year')
             ->orderByDesc('year')
             ->pluck('year')
             ->map(fn ($y) => (int) $y)
-            ->unique()
-            ->values()
-            ->toArray();
+            ->all();
 
-        if (empty($availableYears)) {
-            $availableYears = [(int) date('Y')];
+        if (!in_array((int) date('Y'), $availableYears)) {
+            $availableYears[] = (int) date('Y');
         }
+        if ($year && !in_array((int) $year, $availableYears)) {
+            $availableYears[] = (int) $year;
+        }
+        rsort($availableYears);
+        $availableYears = array_values(array_unique($availableYears));
 
         return Inertia::render('Meetings/Index', [
             'meetings' => $meetings,

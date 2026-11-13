@@ -11,25 +11,28 @@ export default function DispositionModal({
     disposition = null,
     incomingLetters = [],
     staffUsers = [],
+    dispositionInstructions = [],
 }) {
     const isEdit = !!disposition;
+    const defaultInstruction = dispositionInstructions[0]?.name || 'Ditindaklanjuti';
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         letter_id: incomingLetters[0]?.id || '',
         to_user_id: staffUsers[0]?.id || '',
         urgency: 'Biasa',
-        instruction: 'Ditindaklanjuti',
+        instruction: defaultInstruction,
         due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         notes: '',
     });
 
     useEffect(() => {
+        const initialInstruction = dispositionInstructions[0]?.name || 'Ditindaklanjuti';
         if (disposition) {
             setData({
                 letter_id: disposition.letter_id || '',
                 to_user_id: disposition.to_user_id || '',
                 urgency: disposition.urgency || 'Biasa',
-                instruction: disposition.instruction || 'Ditindaklanjuti',
+                instruction: disposition.instruction || initialInstruction,
                 due_date: disposition.due_date ? disposition.due_date.substring(0, 10) : '',
                 notes: disposition.notes || '',
             });
@@ -39,12 +42,12 @@ export default function DispositionModal({
                 letter_id: incomingLetters[0]?.id || '',
                 to_user_id: staffUsers[0]?.id || '',
                 urgency: 'Biasa',
-                instruction: 'Ditindaklanjuti',
+                instruction: initialInstruction,
                 due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
                 notes: '',
             });
         }
-    }, [disposition, isOpen]);
+    }, [disposition, isOpen, dispositionInstructions]);
 
     if (!isOpen) return null;
 
@@ -93,11 +96,11 @@ export default function DispositionModal({
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm disabled:bg-gray-100"
                         >
                             {incomingLetters.length === 0 ? (
-                                <option value="">Tidak ada surat masuk tercatat</option>
+                                <option value="">Tidak ada surat tercatat</option>
                             ) : (
                                 incomingLetters.map((l) => (
                                     <option key={l.id} value={l.id}>
-                                        {l.letter_number} — {l.subject} ({l.sender})
+                                        [{l.scope === 'internal' ? 'Internal' : 'Eksternal'} - {l.direction === 'incoming' ? 'Masuk' : 'Keluar'}] {l.letter_number} — {l.subject} ({l.sender})
                                     </option>
                                 ))
                             )}
@@ -145,12 +148,22 @@ export default function DispositionModal({
                                 onChange={(e) => setData('instruction', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             >
-                                <option value="Ditindaklanjuti">Ditindaklanjuti</option>
-                                <option value="Untuk Diketahui">Untuk Diketahui</option>
-                                <option value="Dibalas">Dibalas</option>
-                                <option value="Dikoordinasikan">Dikoordinasikan</option>
-                                <option value="DipelaJari">DipelaJari</option>
-                                <option value="Diarsipkan">Diarsipkan</option>
+                                {dispositionInstructions.length > 0 ? (
+                                    dispositionInstructions.map((inst) => (
+                                        <option key={inst.id} value={inst.name}>
+                                            {inst.name}
+                                        </option>
+                                    ))
+                                ) : (
+                                    <>
+                                        <option value="Ditindaklanjuti">Ditindaklanjuti</option>
+                                        <option value="Untuk Diketahui">Untuk Diketahui</option>
+                                        <option value="Dibalas">Dibalas</option>
+                                        <option value="Dikoordinasikan">Dikoordinasikan</option>
+                                        <option value="Dipelajari">Dipelajari</option>
+                                        <option value="Diarsipkan">Diarsipkan</option>
+                                    </>
+                                )}
                             </select>
                             <InputError message={errors.instruction} className="mt-1" />
                         </div>

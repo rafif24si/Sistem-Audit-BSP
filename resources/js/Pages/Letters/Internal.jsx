@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import StatusBadge from '@/Components/StatusBadge';
 import Pagination from '@/Components/Pagination';
 import LetterModal from '@/Components/Letters/LetterModal';
 import ApprovalModal from '@/Components/Letters/ApprovalModal';
-import { Plus, Search, Download, Edit, Trash2, Mail, ArrowDownLeft, ArrowUpRight, CheckSquare } from 'lucide-react';
+import LetterDetailModal from '@/Components/Letters/LetterDetailModal';
+import InternalTableRow from '@/Components/Letters/InternalTableRow';
+import { Plus, Search, Mail } from 'lucide-react';
 
 export default function Internal({ letters, departments = [], availableYears = [], filters }) {
     const { user } = usePage().props.auth;
@@ -14,11 +15,13 @@ export default function Internal({ letters, departments = [], availableYears = [
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isApprovalOpen, setIsApprovalOpen] = useState(false);
+    const [isDetailOpen, setIsDetailOpen] = useState(false);
     const [selectedLetter, setSelectedLetter] = useState(null);
+    const [selectedDetailLetter, setSelectedDetailLetter] = useState(null);
     const [search, setSearch] = useState(filters.search || '');
     const [directionFilter, setDirectionFilter] = useState(filters.direction || '');
     const [confidentialityFilter, setConfidentialityFilter] = useState(filters.confidentiality || '');
-    const [yearFilter, setYearFilter] = useState(availableYears.map(String).includes(String(filters.year)) ? filters.year : '');
+    const [yearFilter, setYearFilter] = useState(filters.year || '');
 
     const handleFilterChange = (newFilters = {}) => {
         router.get(
@@ -138,81 +141,16 @@ export default function Internal({ letters, departments = [], availableYears = [
                                 </tr>
                             ) : (
                                 letters.data.map((l) => (
-                                    <tr key={l.id} className="hover:bg-slate-50/80 transition-colors">
-                                        <td className="px-6 py-4 whitespace-nowrap text-center">
-                                            <div className="inline-flex items-center space-x-1.5">
-                                                {canApprove && l.direction === 'outgoing' && l.approval_status === 'pending_approval' && (
-                                                    <button
-                                                        onClick={() => { setSelectedLetter(l); setIsApprovalOpen(true); }}
-                                                        className="inline-flex items-center px-2 py-1 text-xs font-semibold text-amber-800 bg-amber-50 rounded-lg hover:bg-amber-100"
-                                                        title="Review Persetujuan Surat"
-                                                    >
-                                                        <CheckSquare className="h-3.5 w-3.5 me-1" />
-                                                        Approval
-                                                    </button>
-                                                )}
-                                                {l.file_path && (
-                                                    <a
-                                                        href={route('letters.download', l.id)}
-                                                        className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg"
-                                                        title="Unduh Lampiran"
-                                                    >
-                                                        <Download className="h-4 w-4" />
-                                                    </a>
-                                                )}
-                                                {canManage && (
-                                                    <>
-                                                        <button
-                                                            onClick={() => { setSelectedLetter(l); setIsModalOpen(true); }}
-                                                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
-                                                            title="Ubah Surat"
-                                                        >
-                                                            <Edit className="h-4 w-4" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleDelete(l)}
-                                                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                                                            title="Hapus Surat"
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="font-mono font-medium text-emerald-950 text-xs">{l.letter_number}</div>
-                                            <div className="flex items-center mt-1 text-[11px] text-gray-500">
-                                                {l.direction === 'incoming' ? (
-                                                    <span className="inline-flex items-center text-blue-600"><ArrowDownLeft className="h-3 w-3 me-0.5" /> Masuk</span>
-                                                ) : (
-                                                    <span className="inline-flex items-center text-emerald-600"><ArrowUpRight className="h-3 w-3 me-0.5" /> Keluar</span>
-                                                )}
-                                                <span className="ms-2 text-gray-400">{l.letter_date ? new Date(l.letter_date).toLocaleDateString('id-ID') : ''}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="font-semibold text-gray-900 max-w-xs">{l.subject}</div>
-                                            <div className="flex items-center space-x-1.5 mt-0.5">
-                                                {l.letter_type_code && <span className="text-[10px] font-mono bg-slate-100 text-gray-600 px-1 rounded">{l.letter_type_code}</span>}
-                                                {l.recipient_department && (
-                                                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded">
-                                                        Dept: {l.recipient_department.code}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-xs">
-                                            <div><span className="text-gray-400">Dari:</span> <span className="font-medium text-gray-800">{l.sender}</span></div>
-                                            <div className="mt-0.5"><span className="text-gray-400">Kepada:</span> <span className="font-medium text-gray-800">{l.recipient}</span></div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <StatusBadge status={l.confidentiality} type="confidentiality" />
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <StatusBadge status={l.approval_status} type="approval_status" />
-                                        </td>
-                                    </tr>
+                                    <InternalTableRow
+                                        key={l.id}
+                                        letter={l}
+                                        canManage={canManage}
+                                        canApprove={canApprove}
+                                        onDetail={(item) => { setSelectedDetailLetter(item); setIsDetailOpen(true); }}
+                                        onApproval={(item) => { setSelectedLetter(item); setIsApprovalOpen(true); }}
+                                        onEdit={(item) => { setSelectedLetter(item); setIsModalOpen(true); }}
+                                        onDelete={handleDelete}
+                                    />
                                 ))
                             )}
                         </tbody>
@@ -233,6 +171,12 @@ export default function Internal({ letters, departments = [], availableYears = [
                 isOpen={isApprovalOpen}
                 onClose={() => setIsApprovalOpen(false)}
                 letter={selectedLetter}
+            />
+
+            <LetterDetailModal
+                isOpen={isDetailOpen}
+                onClose={() => setIsDetailOpen(false)}
+                letter={selectedDetailLetter}
             />
         </AuthenticatedLayout>
     );

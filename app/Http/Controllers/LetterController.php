@@ -48,7 +48,14 @@ class LetterController extends Controller
         }
 
         if ($year) {
-            $query->whereYear('letter_date', $year);
+            $query->where(function ($q) use ($year) {
+                $q->where('letter_number', 'like', "%/{$year}")
+                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
+                  ->orWhere(function ($sub) use ($year) {
+                      $sub->where('letter_number', 'not like', '%/%')
+                          ->whereYear('letter_date', $year);
+                  });
+            });
         }
 
         if ($direction) {
@@ -76,29 +83,28 @@ class LetterController extends Controller
             $query->where('letter_type_code', $letterTypeCode);
         }
 
-        $letters = $query->latest('letter_date')->paginate(10)->withQueryString();
+        $letters = $query->orderByDesc('letter_date')->orderByDesc('id')->paginate(10)->withQueryString();
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
 
-        $yearsQuery = Letter::where('scope', 'internal')->whereNotNull('letter_date');
-        if ($user->role === 'auditee') {
-            if ($user->department_id) {
-                $yearsQuery->where('recipient_department_id', $user->department_id);
-            } else {
-                $yearsQuery->whereRaw('1 = 0');
-            }
-        }
-
-        $availableYears = $yearsQuery->selectRaw('YEAR(letter_date) as year')
-            ->distinct()
-            ->orderByDesc('year')
-            ->pluck('year')
-            ->map(fn ($y) => (int) $y)
+        $availableYears = Letter::where('scope', 'internal')
+            ->when($user->role === 'auditee', function ($q) use ($user) {
+                $user->department_id ? $q->where('recipient_department_id', $user->department_id) : $q->whereRaw('1 = 0');
+            })
+            ->get(['letter_number', 'letter_date'])
+            ->map(function ($letter) {
+                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
+                    return (int) $m[1];
+                }
+                if ($letter->letter_date) {
+                    return (int) Carbon::parse($letter->letter_date)->year;
+                }
+                return null;
+            })
+            ->filter()
             ->unique()
+            ->sortDesc()
             ->values()
             ->toArray();
-        if (empty($availableYears)) {
-            $availableYears = [(int) date('Y')];
-        }
 
         return Inertia::render('Letters/Internal', [
             'letters' => $letters,
@@ -141,7 +147,14 @@ class LetterController extends Controller
         }
 
         if ($year) {
-            $query->whereYear('letter_date', $year);
+            $query->where(function ($q) use ($year) {
+                $q->where('letter_number', 'like', "%/{$year}")
+                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
+                  ->orWhere(function ($sub) use ($year) {
+                      $sub->where('letter_number', 'not like', '%/%')
+                          ->whereYear('letter_date', $year);
+                  });
+            });
         }
 
         if ($direction) {
@@ -169,29 +182,28 @@ class LetterController extends Controller
             $query->where('confidentiality', $confidentiality);
         }
 
-        $letters = $query->latest('letter_date')->paginate(10)->withQueryString();
+        $letters = $query->orderByDesc('letter_date')->orderByDesc('id')->paginate(10)->withQueryString();
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
 
-        $yearsQuery = Letter::where('scope', 'external')->whereNotNull('letter_date');
-        if ($user->role === 'auditee') {
-            if ($user->department_id) {
-                $yearsQuery->where('recipient_department_id', $user->department_id);
-            } else {
-                $yearsQuery->whereRaw('1 = 0');
-            }
-        }
-
-        $availableYears = $yearsQuery->selectRaw('YEAR(letter_date) as year')
-            ->distinct()
-            ->orderByDesc('year')
-            ->pluck('year')
-            ->map(fn ($y) => (int) $y)
+        $availableYears = Letter::where('scope', 'external')
+            ->when($user->role === 'auditee', function ($q) use ($user) {
+                $user->department_id ? $q->where('recipient_department_id', $user->department_id) : $q->whereRaw('1 = 0');
+            })
+            ->get(['letter_number', 'letter_date'])
+            ->map(function ($letter) {
+                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
+                    return (int) $m[1];
+                }
+                if ($letter->letter_date) {
+                    return (int) Carbon::parse($letter->letter_date)->year;
+                }
+                return null;
+            })
+            ->filter()
             ->unique()
+            ->sortDesc()
             ->values()
             ->toArray();
-        if (empty($availableYears)) {
-            $availableYears = [(int) date('Y')];
-        }
 
         return Inertia::render('Letters/External', [
             'letters' => $letters,

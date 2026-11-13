@@ -12,6 +12,7 @@ export default function EmployeeModal({ isOpen, onClose, employee = null, depart
         name: '',
         email: '',
         department_id: '',
+        position: '',
     });
 
     useEffect(() => {
@@ -20,6 +21,7 @@ export default function EmployeeModal({ isOpen, onClose, employee = null, depart
                 name: employee.name || '',
                 email: employee.email || '',
                 department_id: employee.department_id ? String(employee.department_id) : '',
+                position: employee.position || '',
             });
         } else {
             reset();
@@ -27,6 +29,7 @@ export default function EmployeeModal({ isOpen, onClose, employee = null, depart
                 name: '',
                 email: '',
                 department_id: '',
+                position: '',
             });
         }
     }, [employee, isOpen]);
@@ -93,6 +96,18 @@ export default function EmployeeModal({ isOpen, onClose, employee = null, depart
                             required
                         />
                         <InputError message={errors.email} className="mt-1" />
+                    </div>
+
+                    <div>
+                        <InputLabel htmlFor="position" value="Jabatan / Posisi" />
+                        <TextInput
+                            id="position"
+                            value={data.position}
+                            placeholder="Contoh: Senior Auditor / Staff SCM / Manager SPI"
+                            className="mt-1 block w-full"
+                            onChange={(e) => setData('position', e.target.value)}
+                        />
+                        <InputError message={errors.position} className="mt-1" />
                     </div>
 
                     <div>

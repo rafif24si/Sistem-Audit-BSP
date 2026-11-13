@@ -14,6 +14,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
     const navItems = [
         { name: 'Dashboard', href: route('dashboard'), icon: LayoutDashboard, active: url === '/dashboard' },
+        { name: 'Target & Capaian KPI', href: route('kpis.index'), icon: Target, active: url.startsWith('/kpis') },
         { name: 'Dokumen Master SOP', href: route('documents.index'), icon: FileText, active: url.startsWith('/documents') },
         { name: 'Surat Internal', href: route('letters.internal'), icon: Mail, active: url.startsWith('/letters/internal') },
         { name: 'Surat Eksternal', href: route('letters.external'), icon: Send, active: url.startsWith('/letters/external') },
@@ -32,6 +33,7 @@ export default function Sidebar({ isOpen, onClose }) {
         { name: 'Data Master Platform Rapat', href: route('meeting-platforms.index'), icon: Video, active: url.startsWith('/meeting-platforms') },
         { name: 'Data Master Kategori KPI', href: route('kpi-categories.index'), icon: Target, active: url.startsWith('/kpi-categories') },
         { name: 'Data Master Periode KPI', href: route('kpi-periods.index'), icon: CalendarRange, active: url.startsWith('/kpi-periods') },
+        { name: 'Data Master Instruksi Disposisi', href: route('disposition-instructions.index'), icon: CheckSquare, active: url.startsWith('/disposition-instructions') },
         { name: 'Log Aktivitas (Audit Trail)', href: route('activity-logs.index'), icon: History, active: url.startsWith('/activity-logs') },
     ];
 

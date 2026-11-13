@@ -8,21 +8,22 @@
 - `name`: varchar(255) (Contoh: `Internal Audit (SPI)`, `Quality, Health, Safety & Environment`)
 - `timestamps` & `softDeletes`
 
-## 2. Tabel `users` (Pengguna Sistem)
+## 2. Tabel `users` (Akun Kredensial Pengguna Sistem)
 - `id`: bigint unsigned, PK
-- `department_id`: foreignId (`departments.id`), nullable
-- `name`: varchar(255)
-- `email`: varchar(255), unique
+- `employee_id`: foreignId (`employees.id`), nullable (Relasi/Join ke tabel `employees` untuk menarik profil, departemen, dan jabatan secara otomatis saat login)
+- `name`: varchar(255) (Nama akun/sinkron dengan nama pegawai)
+- `email`: varchar(255), unique (Kredensial login)
 - `role`: enum('super_admin', 'manager_spi', 'auditor', 'auditee'), default: 'auditor'
 - `password`: varchar(255)
 - `timestamps` & `softDeletes`
+*(Catatan Revisi Fase 17: Atribut `department_id` dan jabatan dipindahkan sepenuhnya agar melekat pada tabel `employees`. Jika kolom `department_id` masih ada untuk kompatibilitas mundur, sumber kebenaran utama/single source of truth tetap mengacu pada relasi `user->employee->department`).*
 
 ## 3. Tabel `master_documents` (Dokumen Master SOP, Manual, WI, Formulir)
 - `id`: bigint unsigned, PK
 - `document_number`: varchar(100), unique (Contoh: `QHSE-BSP/SOP/001`)
 - `title`: varchar(255)
 - `department_id`: foreignId (`departments.id`)
-- `document_type`: enum('MAN', 'SOP', 'WI', 'FORM')
+- `document_type`: enum('MAN', 'SOP', 'WI', 'FORM') *(Direvisi di Tabel 14 menjadi `document_type_id`)*
 - `version`: varchar(10), default: '01' (Otomatis naik: `01`, `02`, `03`)
 - `effective_date`: date (Tanggal berlaku / TMT)
 - `expired_date`: date, nullable (Batas retensi 3 tahun)
@@ -43,7 +44,7 @@
 - `sender`: varchar(255) (Asal surat)
 - `recipient`: varchar(255) (Ditujukan kepada)
 - `recipient_department_id`: foreignId (`departments.id`), nullable (Unit Kerja / Departemen Tujuan)
-- `letter_date`: date (Tanggal surat)
+- `letter_date`: date (Tanggal surat aktual - **Acuan utama untuk Filter Tahun & Statistik Dashboard, BUKAN `created_at`**)
 - `received_date`: date, nullable (Tanggal diterima jika surat masuk)
 - `confidentiality`: enum('Biasa', 'Terbatas', 'Rahasia', 'Sangat Rahasia'), default: 'Terbatas'
 - `approval_status`: enum('draft', 'pending_approval', 'approved', 'rejected'), default: 'approved' (Status persetujuan surat keluar)
@@ -64,7 +65,7 @@
 - `urgency`: enum('Biasa', 'Segera', 'Kilat'), default: 'Biasa'
 - `instruction`: enum('Untuk Diketahui', 'Ditindaklanjuti', 'Dibalas', 'Dikoordinasikan', 'DipelaJari', 'Diarsipkan')
 - `notes`: text, nullable (Catatan instruksi Manager)
-- `due_date`: date (Tenggat penyelesaian disposisi)
+- `due_date`: date (Tenggat penyelesaian disposisi - **Acuan Filter Tahun bersama `letter_date` surat terkait**)
 - `status`: enum('pending', 'in_progress', 'completed'), default: 'pending'
 - `completion_notes`: text, nullable (Laporan hasil tindak lanjut dari staf)
 - `completed_at`: timestamp, nullable
@@ -76,7 +77,7 @@
 - `meeting_type`: varchar(255), default: 'Entry Meeting' (Dinamis mengambil dari tabel master `meeting_types`, seperti 'Entry Meeting', 'Exit Meeting', 'Rapat Pre-Job / Safety Briefing', dll.)
 - `meeting_mode`: enum('Offline', 'Online'), default: 'Offline' (Pilihan pelaksanaan rapat Offline atau Online)
 - `platform`: enum('Tatap Muka', 'Zoom', 'Google Meet', 'Microsoft Teams'), nullable, default: 'Tatap Muka' (Jika `meeting_mode` = 'Online', pilih `Zoom`, `Google Meet`, atau `Microsoft Teams`; jika `Offline`, bernilai `Tatap Muka` atau `null`)
-- `meeting_date_start`: date (Tanggal mulai pelaksanaan rapat)
+- `meeting_date_start`: date (Tanggal mulai pelaksanaan rapat - **Acuan utama untuk Filter Tahun Rapat, BUKAN `created_at`**)
 - `meeting_date_end`: date, nullable (Tanggal selesai jika lebih dari 1 hari)
 - `start_time`: time
 - `end_time`: time, nullable
@@ -84,6 +85,12 @@
 - `invitees`: json (Daftar nama/user_id peserta undangan rapat)
 - `discussion_points`: longText, nullable (Isi pembahasan rapat / Notulen. Hanya bisa diinput saat status Selesai)
 - `decisions`: longText, nullable (Hasil keputusan / kesimpulan rapat. Hanya bisa diinput saat status Selesai)
+- `minutes_attendees`: longText, nullable (Poin I E-Notulen: Peserta Rapat)
+- `minutes_basis`: longText, nullable (Poin II E-Notulen: Dasar Pelaksanaan Rapat)
+- `minutes_opening`: longText, nullable (Poin III E-Notulen: Pembukaan)
+- `minutes_directions`: longText, nullable (Poin IV E-Notulen: Arahan Direktur, GM & Paparan Manajer)
+- `minutes_responses`: longText, nullable (Poin V E-Notulen: Tanggapan dan Arahan Dewan Komisaris)
+- `minutes_decisions`: longText, nullable (Poin VI E-Notulen: Keputusan Rapat)
 - `confidentiality`: enum('Biasa', 'Terbatas', 'Rahasia'), default: 'Terbatas'
 - `status`: enum('Terjadwal', 'Selesai', 'Dibatalkan'), default: 'Terjadwal' (Status rapat diubah secara otomatis saat notulen lengkap)
 - `attachment_path`: varchar(255), nullable (File absensi / materi rapat)
@@ -152,12 +159,17 @@
 *(Revisi pada Tabel `meetings`)*: 
 - Ubah tipe kolom `platform` yang tadinya `enum` menjadi `varchar(255), nullable` (untuk menampung nama platform dari Data Master jika mode 'Online', atau bernilai 'Tatap Muka'/null jika 'Offline').
 
-## 12. Tabel `employees` (Data Master Pegawai PT BSP - Referensi Global)
+## 12. Tabel `employees` (Data Master Pegawai PT BSP - Referensi Global & Profil Utama)
 - `id`: bigint unsigned, PK
 - `name`: varchar(255)
 - `email`: varchar(255), unique
-- `department_id`: foreignId (`departments.id`)
+- `department_id`: foreignId (`departments.id`) (Unit kerja / Departemen melekat pada data pegawai)
+- `position`: varchar(255), nullable (Jabatan / Posisi karyawan di perusahaan)
 - `timestamps` & `softDeletes`
+
+*(Revisi Fase 17 pada Tabel `users` & `employees`)*:
+- Tambahkan kolom `position` (varchar, nullable) pada tabel `employees`.
+- Tambahkan kolom `employee_id`: foreignId (`employees.id`), nullable, pada tabel `users` untuk menghubungkan akun login dengan data master pegawai.
 
 ## 13. Tabel `kpi_periods` (Data Master Periode/Tahun KPI)
 - `id`: bigint unsigned, PK
@@ -179,3 +191,14 @@
 *(Revisi pada Tabel 3. `master_documents`)*: 
 - Hapus kolom `type` (varchar/enum).
 - Tambahkan kolom `document_type_id`: foreignId (`document_types.id`).
+
+## 15. Tabel `disposition_instructions` (Data Master Instruksi Disposisi)
+- `id`: bigint unsigned, PK
+- `name`: varchar(100), unique (Contoh: "Ditindaklanjuti", "Untuk Diketahui", "Dibalas", "Dikoordinasikan", "Dipelajari", "Diarsipkan")
+- `description`: varchar(255), nullable (Keterangan/petunjuk arahan pimpinan)
+- `order_index`: integer, default: 0 (Urutan prioritas/tampilan di dropdown form)
+- `is_active`: boolean, default: true (Status aktif instruksi)
+- `timestamps` & `softDeletes`
+
+*(Revisi pada Tabel 5. `dispositions`)*:
+- Ubah tipe kolom `instruction` yang tadinya `enum` menjadi `varchar(100)` agar dapat menampung opsi instruksi baru yang ditambahkan secara dinamis oleh Super Admin melalui data master.

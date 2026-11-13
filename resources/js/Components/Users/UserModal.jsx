@@ -5,10 +5,11 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import { X, UserPlus, Shield } from 'lucide-react';
 
-export default function UserModal({ isOpen, onClose, user = null, departments = [] }) {
+export default function UserModal({ isOpen, onClose, user = null, departments = [], employees = [] }) {
     const isEdit = !!user;
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
+        employee_id: '',
         name: '',
         email: '',
         password: '',
@@ -19,23 +20,40 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
     useEffect(() => {
         if (user) {
             setData({
+                employee_id: user.employee_id ? String(user.employee_id) : '',
                 name: user.name || '',
                 email: user.email || '',
                 password: '',
                 role: user.role || 'auditor',
-                department_id: user.department_id || '',
+                department_id: user.department_id ? String(user.department_id) : (user.employee?.department_id ? String(user.employee.department_id) : ''),
             });
         } else {
             reset();
             setData({
+                employee_id: '',
                 name: '',
                 email: '',
                 password: '',
                 role: 'auditor',
-                department_id: departments[0]?.id || '',
+                department_id: departments[0]?.id ? String(departments[0].id) : '',
             });
         }
     }, [user, isOpen]);
+
+    const handleEmployeeSelect = (empId) => {
+        const selected = employees.find((e) => String(e.id) === String(empId));
+        if (selected) {
+            setData((prev) => ({
+                ...prev,
+                employee_id: String(selected.id),
+                name: selected.name,
+                email: selected.email,
+                department_id: selected.department_id ? String(selected.department_id) : prev.department_id,
+            }));
+        } else {
+            setData((prev) => ({ ...prev, employee_id: '' }));
+        }
+    };
 
     if (!isOpen) return null;
 
@@ -74,6 +92,29 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
                 </div>
 
                 <form onSubmit={submit} className="p-6 space-y-4">
+                    {employees.length > 0 && (
+                        <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+                            <InputLabel htmlFor="employee_id" value="Pilih Pegawai dari Master Data (Rekomendasi)" />
+                            <select
+                                id="employee_id"
+                                value={data.employee_id}
+                                onChange={(e) => handleEmployeeSelect(e.target.value)}
+                                className="mt-1 block w-full rounded-md border-emerald-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
+                            >
+                                <option value="">-- Buat Manual / Tanpa Tautan Pegawai --</option>
+                                {employees.map((emp) => (
+                                    <option key={emp.id} value={emp.id}>
+                                        {emp.name} ({emp.position ? `${emp.position} - ` : ''}{emp.department?.code || 'Non-Dept'})
+                                    </option>
+                                ))}
+                            </select>
+                            <p className="text-[11px] text-emerald-700 mt-1">
+                                Memilih pegawai akan otomatis mengisi nama, email, jabatan, dan departemen akun.
+                            </p>
+                            <InputError message={errors.employee_id} className="mt-1" />
+                        </div>
+                    )}
+
                     <div>
                         <InputLabel htmlFor="name" value="Nama Lengkap" />
                         <TextInput

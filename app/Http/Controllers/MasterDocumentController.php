@@ -102,34 +102,33 @@ class MasterDocumentController extends Controller
         }
 
         $data = $request->validated();
-        if (empty($data['version'])) {
-            $data['version'] = $document->version;
-        }
         $file = $request->file('file');
 
-        // Otomatisasi Penomoran Versi: Mulai dari 01, naik berurutan jika nomor dokumen sama diinput ulang
-        $baseNumber = $data['document_number'];
-        $existingDocuments = MasterDocument::withTrashed()
-            ->where(function ($q) use ($baseNumber) {
-                $q->where('document_number', $baseNumber)
-                  ->orWhere('document_number', 'like', "{$baseNumber}-v%");
-            })
-            ->get();
+        if (empty($data['version'])) {
+            // Otomatisasi Penomoran Versi: Mulai dari 01, naik berurutan jika nomor dokumen sama diinput ulang
+            $baseNumber = $data['document_number'];
+            $existingDocuments = MasterDocument::withTrashed()
+                ->where(function ($q) use ($baseNumber) {
+                    $q->where('document_number', $baseNumber)
+                      ->orWhere('document_number', 'like', "{$baseNumber}-v%");
+                })
+                ->get();
 
-        if ($existingDocuments->isEmpty()) {
-            $version = '01';
-        } else {
-            $maxVersion = 0;
-            foreach ($existingDocuments as $doc) {
-                $verNum = (int) $doc->version;
-                if ($verNum > $maxVersion) {
-                    $maxVersion = $verNum;
+            if ($existingDocuments->isEmpty()) {
+                $version = '01';
+            } else {
+                $maxVersion = 0;
+                foreach ($existingDocuments as $doc) {
+                    $verNum = (int) $doc->version;
+                    if ($verNum > $maxVersion) {
+                        $maxVersion = $verNum;
+                    }
                 }
+                $nextVersion = $maxVersion > 0 ? $maxVersion + 1 : count($existingDocuments) + 1;
+                $version = sprintf('%02d', $nextVersion);
             }
-            $nextVersion = $maxVersion > 0 ? $maxVersion + 1 : count($existingDocuments) + 1;
-            $version = sprintf('%02d', $nextVersion);
+            $data['version'] = $version;
         }
-        $data['version'] = $version;
 
         // Clean document code for filename
         $safeCode = Str::slug($data['document_number']);
