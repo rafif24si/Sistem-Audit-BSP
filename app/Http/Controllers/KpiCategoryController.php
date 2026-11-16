@@ -53,7 +53,15 @@ class KpiCategoryController extends Controller
         }
 
         $data = $request->validated();
-        $category = KpiCategory::create($data);
+
+        $trashedCategory = KpiCategory::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashedCategory) {
+            $trashedCategory->restore();
+            $trashedCategory->update($data);
+            $category = $trashedCategory;
+        } else {
+            $category = KpiCategory::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_KPI_CATEGORY',

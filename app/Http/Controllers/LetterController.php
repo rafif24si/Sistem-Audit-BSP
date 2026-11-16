@@ -6,6 +6,7 @@ use App\Http\Requests\LetterApprovalRequest;
 use App\Http\Requests\LetterRequest;
 use App\Http\Requests\UpdateFollowUpRequest;
 use App\Models\Department;
+use App\Models\Employee;
 use App\Models\Letter;
 use App\Services\ActivityLogger;
 use App\Services\DocumentNumberService;
@@ -106,9 +107,46 @@ class LetterController extends Controller
             ->values()
             ->toArray();
 
+        $senderSuggestions = Letter::where('scope', 'internal')
+            ->whereNotNull('sender')
+            ->where('sender', '!=', '')
+            ->pluck('sender')
+            ->concat([
+                'Satuan Pengawasan Intern (SPI) PT BSP',
+                'Kepala Satuan Pengawasan Intern',
+                'Auditor SPI PT BSP',
+            ])
+            ->unique()
+            ->filter()
+            ->values()
+            ->all();
+
+        $recipientSuggestions = Letter::where('scope', 'internal')
+            ->whereNotNull('recipient')
+            ->where('recipient', '!=', '')
+            ->pluck('recipient')
+            ->concat([
+                'Direksi PT Bumi Siak Pusako',
+                'General Manager PT BSP',
+                'Kepala Departemen QHSE PT BSP',
+                'Kepala Departemen Finance & Accounting',
+                'Kepala Departemen Operations WK CPP',
+                'Kepala Departemen Human Capital Management',
+                'Kepala Departemen Legal & Relations',
+            ])
+            ->unique()
+            ->filter()
+            ->values()
+            ->all();
+
+        $employees = Employee::orderBy('name')->get(['id', 'name', 'position', 'department_id']);
+
         return Inertia::render('Letters/Internal', [
             'letters' => $letters,
             'departments' => $departments,
+            'employees' => $employees,
+            'senderSuggestions' => $senderSuggestions,
+            'recipientSuggestions' => $recipientSuggestions,
             'availableYears' => $availableYears,
             'filters' => [
                 'direction' => $direction,
@@ -205,9 +243,46 @@ class LetterController extends Controller
             ->values()
             ->toArray();
 
+        $senderSuggestions = Letter::where('scope', 'external')
+            ->whereNotNull('sender')
+            ->where('sender', '!=', '')
+            ->pluck('sender')
+            ->concat([
+                'SKK Migas Perwakilan Sumbagut',
+                'Dinas Lingkungan Hidup Kabupaten Siak',
+                'Badan Pengawasan Keuangan dan Pembangunan (BPKP)',
+                'KAP Tanudiredja, Wibisana, Rintis & Rekan (PwC)',
+                'Kementerian ESDM Republik Indonesia',
+                'Satuan Pengawasan Intern (SPI) PT BSP',
+            ])
+            ->unique()
+            ->filter()
+            ->values()
+            ->all();
+
+        $recipientSuggestions = Letter::where('scope', 'external')
+            ->whereNotNull('recipient')
+            ->where('recipient', '!=', '')
+            ->pluck('recipient')
+            ->concat([
+                'Kepala SPI PT Bumi Siak Pusako',
+                'General Manager PT BSP',
+                'Kepala Departemen QHSE PT BSP',
+                'Kepala Perwakilan SKK Migas Sumbagut',
+            ])
+            ->unique()
+            ->filter()
+            ->values()
+            ->all();
+
+        $employees = Employee::orderBy('name')->get(['id', 'name', 'position', 'department_id']);
+
         return Inertia::render('Letters/External', [
             'letters' => $letters,
             'departments' => $departments,
+            'employees' => $employees,
+            'senderSuggestions' => $senderSuggestions,
+            'recipientSuggestions' => $recipientSuggestions,
             'availableYears' => $availableYears,
             'filters' => [
                 'direction' => $direction,

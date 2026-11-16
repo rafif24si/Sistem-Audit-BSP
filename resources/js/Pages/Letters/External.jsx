@@ -9,7 +9,7 @@ import LetterDetailModal from '@/Components/Letters/LetterDetailModal';
 import ExternalTableRow from '@/Components/Letters/ExternalTableRow';
 import { Plus, Search, Send } from 'lucide-react';
 
-export default function External({ letters, departments = [], availableYears = [], filters }) {
+export default function External({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters }) {
     const { user } = usePage().props.auth;
     const canManage = ['super_admin', 'auditor'].includes(user?.role);
     const canApprove = ['super_admin', 'manager_spi'].includes(user?.role);
@@ -162,7 +162,16 @@ export default function External({ letters, departments = [], availableYears = [
             </div>
 
             {/* Modals */}
-            <LetterModal isOpen={isLetterModalOpen} onClose={() => setIsLetterModalOpen(false)} letter={selectedLetter} defaultScope="external" departments={departments} />
+            <LetterModal
+                isOpen={isLetterModalOpen}
+                onClose={() => setIsLetterModalOpen(false)}
+                letter={selectedLetter}
+                defaultScope="external"
+                departments={departments}
+                employees={employees}
+                senderSuggestions={senderSuggestions}
+                recipientSuggestions={recipientSuggestions}
+            />
             <FollowUpModal isOpen={isFollowUpModalOpen} onClose={() => setIsFollowUpModalOpen(false)} letter={selectedLetter} />
             <ApprovalModal isOpen={isApprovalOpen} onClose={() => setIsApprovalOpen(false)} letter={selectedLetter} />
             <LetterDetailModal isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} letter={selectedDetailLetter} />

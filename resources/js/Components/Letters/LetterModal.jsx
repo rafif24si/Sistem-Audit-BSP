@@ -12,6 +12,9 @@ export default function LetterModal({
     letter = null,
     defaultScope = 'internal',
     departments = [],
+    employees = [],
+    senderSuggestions = [],
+    recipientSuggestions = [],
 }) {
     const isEdit = !!letter;
 
@@ -117,20 +120,21 @@ export default function LetterModal({
                         setData={setData}
                         errors={errors}
                         departments={departments}
+                        employees={employees}
                         isEdit={isEdit}
                         onAutoGenerateNumber={handleAutoGenerateNumber}
                     />
 
                     <LetterFollowUpSection data={data} setData={setData} />
 
-                    <div>
+                    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-3.5">
                         <InputLabel htmlFor="file" value="File Lampiran Surat (Maks. 10MB)" />
                         <input
                             id="file"
                             type="file"
                             accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png"
                             onChange={(e) => setData('file', e.target.files[0])}
-                            className="mt-1 block w-full text-xs text-slate-500 file:me-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+                            className="mt-1.5 block w-full text-xs text-slate-500 file:me-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 transition"
                         />
                         <InputError message={errors.file} className="mt-1" />
                     </div>

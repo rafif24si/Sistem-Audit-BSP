@@ -29,7 +29,7 @@ export default function DashboardFilterBar({ filters = {}, availableYears = [], 
         router.get(route('dashboard'), {}, { preserveState: true, replace: true });
     };
 
-    const hasActiveFilters = !!(filters.month || filters.department_id || (filters.year && String(filters.year) !== String(new Date().getFullYear())));
+    const hasActiveFilters = !!(filters.month || filters.department_id || filters.year);
 
     return (
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-6">
@@ -45,9 +45,10 @@ export default function DashboardFilterBar({ filters = {}, availableYears = [], 
                         <select
                             value={filters.year || ''}
                             onChange={(e) => handleFilterChange('year', e.target.value)}
-                            className="w-full lg:w-36 rounded-lg border-gray-300 py-1.5 pl-3 pr-8 text-xs font-semibold text-gray-700 focus:border-emerald-600 focus:ring-emerald-600"
+                            className="w-full lg:w-40 rounded-lg border-gray-300 py-1.5 pl-3 pr-8 text-xs font-semibold text-gray-700 focus:border-emerald-600 focus:ring-emerald-600"
                             title="Filter Berdasarkan Tahun"
                         >
+                            <option value="">Semua Tahun</option>
                             {availableYears.map((yr) => (
                                 <option key={yr} value={yr}>
                                     Tahun {yr}

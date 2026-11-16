@@ -27,7 +27,7 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
                         </div>
                         <div>
                             <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                                Pergerakan Surat Masuk & Keluar {year ? `(${year})` : ''}
+                                Pergerakan Surat Masuk & Keluar {year ? `(${year})` : '(Semua Tahun)'}
                             </h3>
                             <p className="text-[11px] text-gray-500">Volume korespondensi internal & eksternal bulanan</p>
                         </div>

@@ -51,7 +51,16 @@ class KpiPeriodController extends Controller
 
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
-        $period = KpiPeriod::create($data);
+
+        // Jika periode tahun ini sebelumnya pernah dihapus (soft-deleted), pulihkan dan perbarui datanya
+        $trashedPeriod = KpiPeriod::onlyTrashed()->where('year', $data['year'])->first();
+        if ($trashedPeriod) {
+            $trashedPeriod->restore();
+            $trashedPeriod->update($data);
+            $period = $trashedPeriod;
+        } else {
+            $period = KpiPeriod::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_KPI_PERIOD',
@@ -75,6 +84,17 @@ class KpiPeriodController extends Controller
         if ($request->has('is_active')) {
             $data['is_active'] = $request->boolean('is_active');
         }
+
+        // Cegah tabrakan jika tahun diubah ke tahun yang tersimpan di arsip terhapus
+        if (isset($data['year']) && $data['year'] !== $kpiPeriod->year) {
+            $conflictTrashed = KpiPeriod::onlyTrashed()->where('year', $data['year'])->first();
+            if ($conflictTrashed) {
+                return back()->withErrors([
+                    'year' => "Tahun {$data['year']} sudah tercatat dalam arsip data master yang dinonaktifkan."
+                ]);
+            }
+        }
+
         $kpiPeriod->update($data);
 
         ActivityLogger::log(

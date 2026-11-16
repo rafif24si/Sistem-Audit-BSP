@@ -4,14 +4,16 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import StatusBadge from '@/Components/StatusBadge';
 import Pagination from '@/Components/Pagination';
 import MeetingModal from '@/Components/Meetings/MeetingModal';
+import MeetingDetailModal from '@/Components/Meetings/MeetingDetailModal';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
-import { Plus, Search, Calendar, MapPin, Video, Users, FileText, Download, Edit, Trash2 } from 'lucide-react';
+import { Plus, Search, Calendar, MapPin, Video, Users, FileText, Eye, Edit, Trash2 } from 'lucide-react';
 
 export default function Index({ meetings, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [], availableYears = [], filters }) {
     const { user } = usePage().props.auth;
     const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMeeting, setSelectedMeeting] = useState(null);
+    const [selectedDetailMeeting, setSelectedDetailMeeting] = useState(null);
     const [search, setSearch] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
     const [typeFilter, setTypeFilter] = useState(filters.meeting_type || '');
@@ -142,27 +144,28 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                                                         <FileText className="h-3.5 w-3.5 me-1" />
                                                         E-Notulen
                                                     </Link>
-                                                    {m.attachment_path && (
-                                                        <a
-                                                            href={route('meetings.download', m.id)}
-                                                            className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg"
-                                                            title="Unduh Berkas Lampiran"
-                                                        >
-                                                            <Download className="h-4 w-4" />
-                                                        </a>
-                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setSelectedDetailMeeting(m)}
+                                                        className="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
+                                                        title="Lihat Detail Rapat"
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                    </button>
                                                     {canManage && (
                                                         <>
                                                             <button
+                                                                type="button"
                                                                 onClick={() => { setSelectedMeeting(m); setIsModalOpen(true); }}
-                                                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
+                                                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                                                 title="Ubah Rapat"
                                                             >
                                                                 <Edit className="h-4 w-4" />
                                                             </button>
                                                             <button
+                                                                type="button"
                                                                 onClick={() => handleDelete(m)}
-                                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
+                                                                className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                                                 title="Hapus Rapat"
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
@@ -228,9 +231,16 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                 <Pagination links={meetings.links} />
             </div>
 
-            {/* Meeting Modal */}
+            {/* Meeting Form Modal */}
             <MeetingModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} meeting={selectedMeeting}
                 allUsers={allUsers} meetingTypes={meetingTypes} meetingRooms={meetingRooms} meetingPlatforms={meetingPlatforms} employees={employees} />
+
+            {/* Meeting Detail Modal */}
+            <MeetingDetailModal
+                isOpen={!!selectedDetailMeeting}
+                onClose={() => setSelectedDetailMeeting(null)}
+                meeting={selectedDetailMeeting}
+            />
         </AuthenticatedLayout>
     );
 }

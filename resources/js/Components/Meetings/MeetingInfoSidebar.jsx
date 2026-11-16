@@ -59,7 +59,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                             className="inline-flex w-full items-center justify-center rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition"
                         >
                             <Download className="h-4 w-4 me-1.5" />
-                            Unduh Lampiran Materi / Absensi
+                            Unduh Lampiran Materi 
                         </a>
                     </div>
                 )}

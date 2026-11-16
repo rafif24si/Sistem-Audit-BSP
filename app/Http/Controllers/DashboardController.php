@@ -27,31 +27,50 @@ class DashboardController extends Controller
         $monthInput = $request->input('month');
         $departmentId = $request->input('department_id');
 
-        $availableYears = Letter::whereNotNull('letter_date')
-            ->selectRaw('DISTINCT YEAR(letter_date) as year')
-            ->orderByDesc('year')
-            ->pluck('year')
-            ->map(fn ($y) => (int) $y)
+        // Tarik semua tahun dari akhiran nomor surat (misal /2025, /2021) dan dari tanggal surat (letter_date)
+        $availableYears = Letter::get(['letter_number', 'letter_date'])
+            ->map(function ($letter) {
+                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
+                    return (int) $m[1];
+                }
+                if ($letter->letter_date) {
+                    return (int) Carbon::parse($letter->letter_date)->year;
+                }
+                return null;
+            })
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values()
             ->all();
 
         $currentYear = (int) date('Y');
         if (! in_array($currentYear, $availableYears)) {
             $availableYears[] = $currentYear;
         }
-        if ($yearInput && ! in_array((int) $yearInput, $availableYears)) {
-            $availableYears[] = (int) $yearInput;
-        }
         rsort($availableYears);
         $availableYears = array_values(array_unique($availableYears));
 
-        $selectedYear = $yearInput ? (int) $yearInput : ($availableYears[0] ?? $currentYear);
+        // Jika yearInput kosong, berarti "Semua Tahun" (null)
+        $selectedYear = ($yearInput !== null && $yearInput !== '') ? (int) $yearInput : null;
         $selectedMonth = $monthInput ? (int) $monthInput : null;
         $selectedDept = $departmentId ? (int) $departmentId : null;
 
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
 
         // 2. Base Query for Filtered Letters
-        $filteredLetters = Letter::whereYear('letter_date', $selectedYear);
+        $filteredLetters = Letter::query();
+        if ($selectedYear) {
+            $filteredLetters->where(function ($q) use ($selectedYear) {
+                $q->where('letter_number', 'like', "%/{$selectedYear}")
+                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
+                  ->orWhere(function ($sub) use ($selectedYear) {
+                      $sub->where('letter_number', 'not like', '%/%')
+                          ->whereYear('letter_date', $selectedYear);
+                  })
+                  ->orWhereYear('letter_date', $selectedYear);
+            });
+        }
         if ($selectedMonth) {
             $filteredLetters->whereMonth('letter_date', $selectedMonth);
         }
@@ -68,13 +87,25 @@ class DashboardController extends Controller
         $controlledDocuments = MasterDocument::where('control_status', 'TERKENDALI')->count();
         $upcomingMeetingsCount = Meeting::where('status', 'Terjadwal')->where('meeting_date_start', '>=', $today)->count();
 
-        // 3. Monthly Movement Data (Jan - Des) for Selected Year
-        $monthQuery = Letter::whereYear('letter_date', $selectedYear);
+        // 3. Monthly Movement Data (Jan - Des) for Selected Year or All Years
+        $monthQuery = Letter::query();
+        if ($selectedYear) {
+            $monthQuery->where(function ($q) use ($selectedYear) {
+                $q->where('letter_number', 'like', "%/{$selectedYear}")
+                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
+                  ->orWhere(function ($sub) use ($selectedYear) {
+                      $sub->where('letter_number', 'not like', '%/%')
+                          ->whereYear('letter_date', $selectedYear);
+                  })
+                  ->orWhereYear('letter_date', $selectedYear);
+            });
+        }
         if ($selectedDept) {
             $monthQuery->where('recipient_department_id', $selectedDept);
         }
 
-        $monthAggregates = $monthQuery->selectRaw('MONTH(letter_date) as m, direction, COUNT(*) as count')
+        $monthAggregates = $monthQuery->whereNotNull('letter_date')
+            ->selectRaw('MONTH(letter_date) as m, direction, COUNT(*) as count')
             ->groupBy('m', 'direction')
             ->get();
 
@@ -98,7 +129,18 @@ class DashboardController extends Controller
         }
 
         // 4. Department Distribution Data
-        $deptQuery = Letter::whereYear('letter_date', $selectedYear);
+        $deptQuery = Letter::query();
+        if ($selectedYear) {
+            $deptQuery->where(function ($q) use ($selectedYear) {
+                $q->where('letter_number', 'like', "%/{$selectedYear}")
+                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
+                  ->orWhere(function ($sub) use ($selectedYear) {
+                      $sub->where('letter_number', 'not like', '%/%')
+                          ->whereYear('letter_date', $selectedYear);
+                  })
+                  ->orWhereYear('letter_date', $selectedYear);
+            });
+        }
         if ($selectedMonth) {
             $deptQuery->whereMonth('letter_date', $selectedMonth);
         }
@@ -139,9 +181,9 @@ class DashboardController extends Controller
 
         return Inertia::render('Dashboard', [
             'filters' => [
-                'year' => $selectedYear,
-                'month' => $selectedMonth,
-                'department_id' => $selectedDept,
+                'year' => $selectedYear ? (string) $selectedYear : '',
+                'month' => $selectedMonth ? (string) $selectedMonth : '',
+                'department_id' => $selectedDept ? (string) $selectedDept : '',
             ],
             'availableYears' => $availableYears,
             'departments' => $departments,

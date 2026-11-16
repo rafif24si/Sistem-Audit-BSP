@@ -8,7 +8,7 @@ import LetterDetailModal from '@/Components/Letters/LetterDetailModal';
 import InternalTableRow from '@/Components/Letters/InternalTableRow';
 import { Plus, Search, Mail } from 'lucide-react';
 
-export default function Internal({ letters, departments = [], availableYears = [], filters }) {
+export default function Internal({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters }) {
     const { user } = usePage().props.auth;
     const canManage = ['super_admin', 'auditor'].includes(user?.role);
     const canApprove = ['super_admin', 'manager_spi'].includes(user?.role);
@@ -165,6 +165,9 @@ export default function Internal({ letters, departments = [], availableYears = [
                 letter={selectedLetter}
                 defaultScope="internal"
                 departments={departments}
+                employees={employees}
+                senderSuggestions={senderSuggestions}
+                recipientSuggestions={recipientSuggestions}
             />
 
             <ApprovalModal
