@@ -7,7 +7,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.total_letters ?? 0,
             subtitle: 'Surat Masuk & Keluar',
             icon: Inbox,
-            color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
             iconBg: 'bg-emerald-600 text-white',
         },
         {
@@ -15,7 +14,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.incoming_letters ?? 0,
             subtitle: 'Internal & Eksternal',
             icon: Mail,
-            color: 'bg-blue-50 text-blue-800 border-blue-200',
             iconBg: 'bg-blue-600 text-white',
         },
         {
@@ -23,7 +21,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.outgoing_letters ?? 0,
             subtitle: 'Internal & Eksternal',
             icon: Send,
-            color: 'bg-indigo-50 text-indigo-800 border-indigo-200',
             iconBg: 'bg-indigo-600 text-white',
         },
         {
@@ -31,7 +28,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.active_dispositions ?? 0,
             subtitle: 'Pending & Dalam Proses',
             icon: CheckSquare,
-            color: 'bg-amber-50 text-amber-800 border-amber-200',
             iconBg: 'bg-amber-600 text-white',
         },
         {
@@ -39,7 +35,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.controlled_documents ?? 0,
             subtitle: 'SOP, WI, Form Aktif',
             icon: FileText,
-            color: 'bg-teal-50 text-teal-800 border-teal-200',
             iconBg: 'bg-teal-700 text-white',
         },
         {
@@ -47,7 +42,6 @@ export default function DashboardSummaryCards({ stats = {} }) {
             value: stats.upcoming_meetings ?? 0,
             subtitle: 'Rapat Terjadwal',
             icon: Calendar,
-            color: 'bg-purple-50 text-purple-800 border-purple-200',
             iconBg: 'bg-purple-600 text-white',
         },
     ];
@@ -59,7 +53,7 @@ export default function DashboardSummaryCards({ stats = {} }) {
                 return (
                     <div
                         key={c.title}
-                        className={`rounded-2xl p-4 border shadow-2xs transition-all hover:shadow-sm ${c.color} bg-white`}
+                        className="rounded-2xl p-4 bg-white border border-gray-200/90 shadow-2xs transition-all hover:shadow-sm hover:border-gray-300"
                     >
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">

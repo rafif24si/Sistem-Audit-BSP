@@ -51,7 +51,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
             <aside className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col bg-[#194f2b] text-white transition-transform duration-300 ease-in-out lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 {/* Branding Header */}
-                <div className="relative flex h-20 items-center justify-center border-b border-white/10 px-6">
+                <div className="relative flex h-20 items-center justify-center border-b border-white/10 px-6 flex-shrink-0">
                     <div className="flex h-14 items-center justify-center rounded-xl bg-white px-5 py-2 shadow-sm ring-1 ring-white/20">
                         <img src="/images/logo.png" alt="Logo PT Bumi Siak Pusako" className="h-10 w-auto object-contain" />
                     </div>
@@ -61,7 +61,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 </div>
 
                 {/* Navigation links & Search */}
-                <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+                <div className="flex-1 overflow-y-auto min-h-0 px-4 py-4 pb-8 space-y-4 sidebar-scrollbar">
                     {/* Search Menu Input */}
                     <div className="relative">
                         <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-emerald-300/80" />
@@ -118,7 +118,7 @@ export default function Sidebar({ isOpen, onClose }) {
                                 <ChevronDown className={`h-4 w-4 text-emerald-300 transition-transform duration-300 ${showAdminSection ? 'rotate-180' : ''}`} />
                             </button>
 
-                            <div className={`overflow-hidden transition-all duration-300 ease-in-out ${showAdminSection ? 'max-h-96 opacity-100 mt-1' : 'max-h-0 opacity-0'}`}>
+                            <div className={`overflow-hidden transition-all duration-300 ease-in-out ${showAdminSection ? 'max-h-[1000px] opacity-100 mt-1' : 'max-h-0 opacity-0'}`}>
                                 <div className="space-y-1 pl-3 border-l-2 border-white/15 ml-4 my-1">
                                     {visibleAdminNavItems.map((adminItem) => {
                                         const AdminIcon = adminItem.icon;
@@ -146,7 +146,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 </div>
 
                 {/* Branding Footer */}
-                <div className="border-t border-white/10 p-3.5">
+                <div className="border-t border-white/10 p-3.5 flex-shrink-0">
                     <div className="rounded-xl bg-white/5 px-3 py-2 text-center ring-1 ring-white/10">
                         <p className="text-xs font-bold tracking-wider text-white uppercase">SPI PT BSP</p>
                         <p className="mt-0.5 text-[10px] font-medium text-emerald-200/80">Sistem Integrasi Audit</p>
