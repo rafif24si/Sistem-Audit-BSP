@@ -3,7 +3,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard, FileText, Mail, Send, CheckSquare, Calendar, History,
     Users, Building2, DoorClosed, Video, Target, UserCheck, CalendarRange, Layers,
-    Settings, ChevronDown, ShieldCheck, X, Search
+    Settings, ChevronDown, ShieldCheck, Shield, X, Search
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
@@ -25,6 +25,7 @@ export default function Sidebar({ isOpen, onClose }) {
     const adminNavItems = [
         { name: 'Kelola Pengguna', href: route('users.index'), icon: Users, active: url.startsWith('/users') },
         { name: 'Hak Akses & PJS', href: route('permissions.index'), icon: ShieldCheck, active: url.startsWith('/permissions') },
+        { name: 'Data Master Peran (Role)', href: route('master-roles.index'), icon: Shield, active: url.startsWith('/master-roles') },
         { name: 'Data Master Departemen', href: route('departments.index'), icon: Building2, active: url.startsWith('/departments') },
         { name: 'Data Master Pegawai', href: route('employees.index'), icon: UserCheck, active: url.startsWith('/employees') },
         { name: 'Data Master Tipe Dokumen', href: route('document-types.index'), icon: Layers, active: url.startsWith('/document-types') },

@@ -5,7 +5,7 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import { X, UserPlus, Shield } from 'lucide-react';
 
-export default function UserModal({ isOpen, onClose, user = null, departments = [], employees = [] }) {
+export default function UserModal({ isOpen, onClose, user = null, departments = [], employees = [], roles = [] }) {
     const isEdit = !!user;
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
@@ -168,10 +168,20 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
                                 onChange={(e) => setData('role', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             >
-                                <option value="super_admin">Super Admin</option>
-                                <option value="manager_spi">Manager SPI</option>
-                                <option value="auditor">Auditor / Staf SPI</option>
-                                <option value="auditee">Auditee (PIC Dept)</option>
+                                {roles && roles.length > 0 ? (
+                                    roles.map((r) => (
+                                        <option key={r.id || r.code} value={r.code}>
+                                            {r.name}
+                                        </option>
+                                    ))
+                                ) : (
+                                    <>
+                                        <option value="super_admin">Super Admin</option>
+                                        <option value="manager_spi">Manager SPI</option>
+                                        <option value="auditor">Auditor / Staf SPI</option>
+                                        <option value="auditee">Auditee (PIC Dept)</option>
+                                    </>
+                                )}
                             </select>
                             <InputError message={errors.role} className="mt-1" />
                         </div>

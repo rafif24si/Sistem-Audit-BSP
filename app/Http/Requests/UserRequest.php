@@ -32,7 +32,9 @@ class UserRequest extends FormRequest
                 : ['nullable', 'string', Password::defaults()],
             'role' => [
                 'required',
-                Rule::in(['super_admin', 'manager_spi', 'auditor', 'auditee']),
+                'string',
+                'max:50',
+                Rule::exists('master_roles', 'code')->where('is_active', true)->whereNull('deleted_at'),
             ],
             'employee_id' => ['nullable', 'exists:employees,id'],
             'department_id' => ['nullable', 'exists:departments,id'],

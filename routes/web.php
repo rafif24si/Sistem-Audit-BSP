@@ -86,6 +86,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('kpi-periods', \App\Http\Controllers\KpiPeriodController::class)->except(['create', 'show', 'edit']);
         Route::resource('document-types', \App\Http\Controllers\DocumentTypeController::class)->except(['create', 'show', 'edit']);
         Route::resource('disposition-instructions', \App\Http\Controllers\DispositionInstructionController::class)->except(['create', 'show', 'edit']);
+        Route::resource('master-roles', \App\Http\Controllers\MasterRoleController::class)->except(['create', 'show', 'edit']);
     });
 });
 

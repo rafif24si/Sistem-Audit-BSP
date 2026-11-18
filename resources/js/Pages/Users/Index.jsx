@@ -3,9 +3,10 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
 import Pagination from '@/Components/Pagination';
 import UserModal from '@/Components/Users/UserModal';
-import { Plus, Search, Edit, Trash2, RotateCcw, Users as UsersIcon, ShieldCheck, Briefcase } from 'lucide-react';
+import UserTableRow from '@/Components/Users/UserTableRow';
+import { Plus, Search, Users as UsersIcon } from 'lucide-react';
 
-export default function Index({ users = { data: [] }, departments = [], employees = [], filters = {} }) {
+export default function Index({ users = { data: [] }, departments = [], employees = [], roles = [], filters = {} }) {
     const currentUser = usePage().props.auth?.user || {};
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -39,21 +40,6 @@ export default function Index({ users = { data: [] }, departments = [], employee
     const handleRestore = (targetUser) => {
         if (confirm(`Aktifkan kembali akun pengguna ${targetUser.name}?`)) {
             router.patch(route('users.restore', targetUser.id));
-        }
-    };
-
-    const getRoleBadge = (role) => {
-        switch (role) {
-            case 'super_admin':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">Super Admin</span>;
-            case 'manager_spi':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">Manager SPI</span>;
-            case 'auditor':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Auditor SPI</span>;
-            case 'auditee':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Auditee (PIC)</span>;
-            default:
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800">{role}</span>;
         }
     };
 
@@ -98,10 +84,18 @@ export default function Index({ users = { data: [] }, departments = [], employee
                             className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
                         >
                             <option value="">Semua Peran (Role)</option>
-                            <option value="super_admin">Super Admin</option>
-                            <option value="manager_spi">Manager SPI</option>
-                            <option value="auditor">Auditor</option>
-                            <option value="auditee">Auditee</option>
+                            {roles && roles.length > 0 ? (
+                                roles.map((r) => (
+                                    <option key={r.code} value={r.code}>{r.name}</option>
+                                ))
+                            ) : (
+                                <>
+                                    <option value="super_admin">Super Admin</option>
+                                    <option value="manager_spi">Manager SPI</option>
+                                    <option value="auditor">Auditor</option>
+                                    <option value="auditee">Auditee</option>
+                                </>
+                            )}
                         </select>
                     </div>
                     <div>
@@ -141,92 +135,17 @@ export default function Index({ users = { data: [] }, departments = [], employee
                                     </td>
                                 </tr>
                             ) : (
-                                userList.map((u) => {
-                                    const isTrashed = !!u.deleted_at;
-                                    return (
-                                        <tr
-                                            key={u.id}
-                                            className={
-                                                isTrashed
-                                                    ? 'bg-red-50/60 hover:bg-red-100/60 transition-colors'
-                                                    : 'hover:bg-slate-50/80 transition-colors'
-                                            }
-                                        >
-                                            <td className="px-6 py-4 whitespace-nowrap text-center">
-                                                <div className="inline-flex items-center space-x-2">
-                                                    {isTrashed ? (
-                                                        <button
-                                                            onClick={() => handleRestore(u)}
-                                                            className="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded-lg"
-                                                            title="Aktifkan Kembali Pengguna"
-                                                        >
-                                                            <RotateCcw className="h-4 w-4" />
-                                                        </button>
-                                                    ) : (
-                                                        <>
-                                                            <button
-                                                                onClick={() => { setSelectedUser(u); setIsModalOpen(true); }}
-                                                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
-                                                                title="Ubah Pengguna"
-                                                            >
-                                                                <Edit className="h-4 w-4" />
-                                                            </button>
-                                                            {u.id !== currentUser.id && (
-                                                                <button
-                                                                    onClick={() => handleDelete(u)}
-                                                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                                                                    title="Hapus / Nonaktifkan Pengguna"
-                                                                >
-                                                                    <Trash2 className="h-4 w-4" />
-                                                                </button>
-                                                            )}
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="flex items-center space-x-2">
-                                                    <span className={`font-semibold ${isTrashed ? 'text-red-700' : 'text-gray-900'}`}>
-                                                        {u.name}
-                                                    </span>
-                                                    {isTrashed && (
-                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">
-                                                            Nonaktif
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <div className={`text-xs font-mono mt-0.5 ${isTrashed ? 'text-red-400' : 'text-gray-500'}`}>{u.email}</div>
-                                            </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            <div className="flex flex-col items-start gap-1">
-                                                {getRoleBadge(u.role)}
-                                                {(u.employee?.position || u.position) && (
-                                                    <span className="text-[11px] text-gray-600 font-medium">
-                                                        {u.employee?.position || u.position}
-                                                    </span>
-                                                )}
-                                                {u.is_pjs_active || u.pjs_role ? (
-                                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                                        PJS {u.pjs_role === 'manager_spi' ? 'Manager SPI' : (u.pjs_role || 'Manager SPI')}
-                                                    </span>
-                                                ) : null}
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap">
-                                            {u.department || u.employee?.department ? (
-                                                <span className="font-medium text-gray-700">
-                                                    {(u.department || u.employee?.department).code} - <span className="text-xs text-gray-500">{(u.department || u.employee?.department).name}</span>
-                                                </span>
-                                            ) : (
-                                                <span className="text-xs text-gray-400 italic">Pusat / Semua</span>
-                                            )}
-                                        </td>
-                                        <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500">
-                                            {new Date(u.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'short', day: 'numeric' })}
-                                        </td>
-                                    </tr>
-                                );
-                            })
+                                userList.map((u) => (
+                                    <UserTableRow
+                                        key={u.id}
+                                        user={u}
+                                        currentUser={currentUser}
+                                        roles={roles}
+                                        onEdit={(user) => { setSelectedUser(user); setIsModalOpen(true); }}
+                                        onDelete={handleDelete}
+                                        onRestore={handleRestore}
+                                    />
+                                ))
                             )}
                         </tbody>
                     </table>
@@ -240,6 +159,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                 user={selectedUser}
                 departments={departments}
                 employees={employees}
+                roles={roles}
             />
         </AuthenticatedLayout>
     );

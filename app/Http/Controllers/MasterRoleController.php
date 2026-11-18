@@ -1,0 +1,178 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\MasterRoleRequest;
+use App\Models\MasterRole;
+use App\Models\User;
+use App\Services\ActivityLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MasterRoleController extends Controller
+{
+    /**
+     * Display a listing of master roles.
+     */
+    public function index(Request $request): Response
+    {
+        if (Auth::user()?->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak mengelola data master peran.');
+        }
+
+        $search = $request->input('search');
+
+        $query = MasterRole::withCount(['users' => function ($q) {
+            $q->whereNull('deleted_at');
+        }]);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('code', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        $roles = $query->orderBy('order_index')
+            ->orderBy('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('MasterData/Roles/Index', [
+            'roles' => $roles,
+            'filters' => [
+                'search' => $search,
+            ],
+        ]);
+    }
+
+    /**
+     * Store a newly created master role in storage.
+     */
+    public function store(MasterRoleRequest $request): RedirectResponse
+    {
+        if (Auth::user()?->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak.');
+        }
+
+        $data = $request->validated();
+        $data['is_active'] = $request->boolean('is_active', true);
+        $data['is_system'] = false;
+
+        // Auto-generate kode unik peran (slug snake_case) jika tidak diisi manual
+        if (empty($data['code'])) {
+            $baseCode = Str::slug($data['name'], '_');
+            $code = $baseCode ?: 'role';
+            $counter = 1;
+            while (MasterRole::where('code', $code)->whereNull('deleted_at')->exists()) {
+                $code = "{$baseCode}_{$counter}";
+                $counter++;
+            }
+            $data['code'] = $code;
+        }
+
+        // Auto-generate urutan tampilan di akhir
+        if (!isset($data['order_index']) || $data['order_index'] === null) {
+            $maxOrder = MasterRole::max('order_index') ?? 0;
+            $data['order_index'] = $maxOrder + 1;
+        }
+
+        // Auto-restore jika sebelumnya dihapus secara soft-delete
+        $trashed = MasterRole::onlyTrashed()->where('code', $data['code'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $role = $trashed;
+        } else {
+            $role = MasterRole::create($data);
+        }
+
+        ActivityLogger::log(
+            'CREATE_MASTER_ROLE',
+            "Menambahkan master peran (role) baru: {$role->name} ({$role->code})"
+        );
+
+        return redirect()->route('master-roles.index')
+            ->with('success', "Peran '{$role->name}' berhasil ditambahkan ke data master.");
+    }
+
+    /**
+     * Update the specified master role in storage.
+     */
+    public function update(MasterRoleRequest $request, MasterRole $masterRole): RedirectResponse
+    {
+        if (Auth::user()?->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak.');
+        }
+
+        $data = $request->validated();
+        $data['is_active'] = $request->boolean('is_active', true);
+
+        // Jika peran sistem bawaan, lindungi kode agar tidak berubah dan selalu aktif
+        if ($masterRole->is_system) {
+            unset($data['code']);
+            $data['is_active'] = true;
+        } elseif (empty($data['code'])) {
+            $data['code'] = $masterRole->code;
+        }
+
+        if (!isset($data['order_index']) || $data['order_index'] === null) {
+            $data['order_index'] = $masterRole->order_index;
+        }
+
+        $fieldsToTrack = ['code', 'name', 'description', 'is_active', 'order_index'];
+        $oldValues = $masterRole->only($fieldsToTrack);
+
+        $masterRole->update($data);
+        $newValues = $masterRole->only($fieldsToTrack);
+
+        ActivityLogger::logChange(
+            'UPDATE_MASTER_ROLE',
+            "Memperbarui data master peran: {$masterRole->name}",
+            $oldValues,
+            $newValues
+        );
+
+        return redirect()->route('master-roles.index')
+            ->with('success', "Peran '{$masterRole->name}' berhasil diperbarui.");
+    }
+
+    /**
+     * Remove the specified master role from storage.
+     */
+    public function destroy(MasterRole $masterRole): RedirectResponse
+    {
+        if (Auth::user()?->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak.');
+        }
+
+        if ($masterRole->is_system) {
+            return redirect()->back()
+                ->with('error', "Peran bawaan sistem '{$masterRole->name}' dilindungi dan tidak dapat dihapus.");
+        }
+
+        $activeUsersCount = User::where('role', $masterRole->code)->whereNull('deleted_at')->count();
+        if ($activeUsersCount > 0) {
+            return redirect()->back()
+                ->with('error', "Peran '{$masterRole->name}' tidak dapat dihapus karena masih digunakan oleh {$activeUsersCount} akun pengguna aktif.");
+        }
+
+        $name = $masterRole->name;
+        $code = $masterRole->code;
+
+        $masterRole->delete();
+
+        ActivityLogger::log(
+            'DELETE_MASTER_ROLE',
+            "Menghapus data master peran: {$name} ({$code})"
+        );
+
+        return redirect()->route('master-roles.index')
+            ->with('success', "Peran '{$name}' berhasil dihapus dari data master.");
+    }
+}

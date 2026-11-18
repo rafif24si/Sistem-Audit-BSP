@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UserRequest;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\MasterRole;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -43,17 +44,25 @@ class UserController extends Controller
         }
 
         if ($departmentId) {
-            $query->where('department_id', $departmentId);
+            $query->where(function ($q) use ($departmentId) {
+                $q->whereHas('employee', function ($empQ) use ($departmentId) {
+                    $empQ->where('department_id', $departmentId);
+                })->orWhere(function ($userQ) use ($departmentId) {
+                    $userQ->whereNull('employee_id')->where('department_id', $departmentId);
+                });
+            });
         }
 
         $users = $query->latest()->paginate(10)->withQueryString();
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
         $employees = Employee::with('department')->orderBy('name')->get(['id', 'name', 'email', 'department_id', 'position']);
+        $roles = MasterRole::where('is_active', true)->orderBy('order_index')->get(['id', 'code', 'name', 'description', 'is_system']);
 
         return Inertia::render('Users/Index', [
             'users' => $users,
             'departments' => $departments,
             'employees' => $employees,
+            'roles' => $roles,
             'filters' => [
                 'search' => $search,
                 'role' => $role,
@@ -76,7 +85,7 @@ class UserController extends Controller
 
         if (!empty($data['employee_id'])) {
             $emp = Employee::find($data['employee_id']);
-            if ($emp && empty($data['department_id'])) {
+            if ($emp && $emp->department_id) {
                 $data['department_id'] = $emp->department_id;
             }
         }
@@ -112,7 +121,7 @@ class UserController extends Controller
 
         if (!empty($data['employee_id'])) {
             $emp = Employee::find($data['employee_id']);
-            if ($emp && empty($data['department_id'])) {
+            if ($emp && $emp->department_id) {
                 $data['department_id'] = $emp->department_id;
             }
         }

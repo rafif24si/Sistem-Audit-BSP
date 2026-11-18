@@ -158,11 +158,11 @@ class User extends Authenticatable
 
     public function getDepartmentIdAttribute($value): ?int
     {
-        if ($value) {
-            return (int) $value;
+        if ($this->employee_id && $this->employee) {
+            return (int) $this->employee->department_id;
         }
 
-        return $this->employee?->department_id;
+        return $value ? (int) $value : $this->employee?->department_id;
     }
 
     public function employee(): BelongsTo

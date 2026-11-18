@@ -13,7 +13,7 @@
 - `employee_id`: foreignId (`employees.id`), nullable (Relasi/Join ke tabel `employees` untuk menarik profil, departemen, dan jabatan secara otomatis saat login)
 - `name`: varchar(255) (Nama akun/sinkron dengan nama pegawai)
 - `email`: varchar(255), unique (Kredensial login)
-- `role`: enum('super_admin', 'manager_spi', 'auditor', 'auditee'), default: 'auditor'
+- `role`: varchar(50), default: 'auditor' *(Sebelumnya enum, kini merujuk pada kode master peran `master_roles.code`)*
 - `password`: varchar(255)
 - `timestamps` & `softDeletes`
 *(Catatan Revisi Fase 17: Atribut `department_id` dan jabatan dipindahkan sepenuhnya agar melekat pada tabel `employees`. Jika kolom `department_id` masih ada untuk kompatibilitas mundur, sumber kebenaran utama/single source of truth tetap mengacu pada relasi `user->employee->department`).*
@@ -202,3 +202,18 @@
 
 *(Revisi pada Tabel 5. `dispositions`)*:
 - Ubah tipe kolom `instruction` yang tadinya `enum` menjadi `varchar(100)` agar dapat menampung opsi instruksi baru yang ditambahkan secara dinamis oleh Super Admin melalui data master.
+
+## 16. Tabel `master_roles` (Data Master Peran Utama / Role Akun Pengguna)
+- `id`: bigint unsigned, PK
+- `code`: varchar(50), unique (Kode unik peran, contoh: `super_admin`, `manager_spi`, `auditor`, `auditee`, `staff_logistik`)
+- `name`: varchar(100) (Nama resmi peran, contoh: "Super Admin", "Manager SPI", "Auditor / Staf SPI", "Auditee (PIC Dept)")
+- `description`: text, nullable (Uraian tugas pokok / kewenangan peran dalam sistem)
+- `is_system`: boolean, default: false (Penanda peran bawaan sistem; jika bernilai `true`, kode peran dan status keaktifan dilindungi dan tidak dapat dihapus)
+- `is_active`: boolean, default: true (Status keaktifan peran pada formulir tambah/ubah pengguna)
+- `order_index`: integer, default: 0 (Urutan prioritas/tampilan di dropdown antarmuka form pengguna)
+- `timestamps` & `softDeletes`
+
+*(Revisi pada Tabel 2. `users`)*:
+- Ubah kolom `role` yang sebelumnya bertipe `enum` menjadi `varchar(50), default: 'auditor'`.
+- Menjadikan `master_roles.code` sebagai referensi dinamis pilihan peran pengguna saat registrasi atau pembaruan akun pengguna di modul Super Admin.
+*(Catatan Penyederhanaan Form: Kolom `code` dan `order_index` digenerate otomatis oleh sistem di Backend melalui mekanisme auto-slug dan auto-increment order, sehingga form Super Admin hanya berfokus pada Nama Peran, Deskripsi, dan Status Aktif tanpa beban teknis).*

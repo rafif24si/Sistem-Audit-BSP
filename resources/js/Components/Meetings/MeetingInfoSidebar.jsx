@@ -66,7 +66,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
             </div>
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div classNabme="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div className="flex items-center space-x-2">
                         <Users className="h-4 w-4 text-emerald-600" />
                         <h3 className="text-sm font-bold text-gray-900">Peserta Rapat ({inviteesList.length})</h3>

@@ -43,6 +43,7 @@
     - **Timestamp:** Menampilkan waktu notifikasi dengan format ramah manusia (*human-readable*, misal: "2 jam yang lalu").
   - **Format Tanggal UI & Logika Tanggal Aktual:** Seluruh daftar/tabel dalam sistem harus merender *timestamp* (ISO 8601) menjadi format tanggal lokal yang ramah baca (`dd/mm/yyyy` atau `dd/mm/yyyy s/d dd/mm/yyyy` untuk rentang hari), tanpa menghilangkan informasi jam jika dibutuhkan. Sistem wajib mengambil nilai tanggal dari tanggal dokumen/tanggal pelaksanaan aktual (`letter_date`, `due_date`, `meeting_date_start`), BUKAN dari `created_at` (waktu data dibuat di sistem), agar data yang diedit atau data lintas tahun tetap terbaca dan terfilter dengan akurat.
 - **Manajemen Data Master (Khusus Super Admin):** Mengelola referensi statis untuk mencegah kesalahan ketik (*typo*), meliputi:
+  - **Master Peran (Role):** Daftar peran utama akun pengguna dalam sistem (Super Admin, Manager SPI, Auditor, Auditee, serta peran fungsional lainnya) yang menjadi referensi dinamis dropdown form registrasi akun, dengan proteksi keamanan agar peran inti bawaan sistem tidak dapat dihapus/diubah kodenya.
   - **Master Pegawai:** Daftar seluruh pegawai PT BSP (Nama, Email, Departemen, Unit/Jabatan) sebagai referensi global pengiriman undangan sekaligus sumber data profil utama yang berelasi (join) dengan tabel akun pengguna (`users`).
   - **Master Departemen:** Unit kerja yang ada di PT BSP.
   - **Master Ruang Rapat:** Lokasi fisik rapat yang bisa dipilih.
