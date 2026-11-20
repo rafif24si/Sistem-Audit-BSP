@@ -1,4 +1,4 @@
-import { Edit, Trash2, RotateCcw } from 'lucide-react';
+import ActionButtons from '@/Components/Common/ActionButtons';
 
 export default function UserTableRow({ user, currentUser, roles = [], onEdit, onDelete, onRestore }) {
     const isTrashed = !!user.deleted_at;
@@ -25,36 +25,19 @@ export default function UserTableRow({ user, currentUser, roles = [], onEdit, on
     return (
         <tr className={isTrashed ? 'bg-red-50/60 hover:bg-red-100/60 transition-colors' : 'hover:bg-slate-50/80 transition-colors'}>
             <td className="px-6 py-4 whitespace-nowrap text-center">
-                <div className="inline-flex items-center space-x-2">
-                    {isTrashed ? (
-                        <button
-                            onClick={() => onRestore(user)}
-                            className="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded-lg"
-                            title="Aktifkan Kembali Pengguna"
-                        >
-                            <RotateCcw className="h-4 w-4" />
-                        </button>
-                    ) : (
-                        <>
-                            <button
-                                onClick={() => onEdit(user)}
-                                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"
-                                title="Ubah Pengguna"
-                            >
-                                <Edit className="h-4 w-4" />
-                            </button>
-                            {user.id !== currentUser.id && (
-                                <button
-                                    onClick={() => onDelete(user)}
-                                    className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                                    title="Hapus / Nonaktifkan Pengguna"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </button>
-                            )}
-                        </>
-                    )}
-                </div>
+                {isTrashed ? (
+                    <ActionButtons
+                        onRestore={() => onRestore(user)}
+                        restoreTitle="Aktifkan Kembali Pengguna"
+                    />
+                ) : (
+                    <ActionButtons
+                        onEdit={() => onEdit(user)}
+                        editTitle="Ubah Pengguna"
+                        onDelete={user.id !== currentUser.id ? () => onDelete(user) : undefined}
+                        deleteTitle="Hapus / Nonaktifkan Pengguna"
+                    />
+                )}
             </td>
             <td className="px-6 py-4 whitespace-nowrap">
                 <div className="flex items-center space-x-2">

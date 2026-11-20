@@ -31,6 +31,9 @@ class KpiController extends Controller
 
         $selectedPeriodId = $request->input('kpi_period_id');
         $year = $request->input('year');
+        $search = $request->input('search');
+        $category = $request->input('category');
+        $status = $request->input('status');
 
         // Jika parameter 'year' dikirim, cari kpi_period_id yang cocok
         if (! $selectedPeriodId && $year) {
@@ -58,6 +61,22 @@ class KpiController extends Controller
             });
         }
 
+        if ($search) {
+            $kpisQuery->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('notes', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%");
+            });
+        }
+
+        if ($category) {
+            $kpisQuery->where('category', $category);
+        }
+
+        if ($status) {
+            $kpisQuery->where('status', $status);
+        }
+
         $kpis = $kpisQuery->get();
         $kpiCategories = KpiCategory::orderBy('name')->get(['id', 'name']);
 
@@ -66,7 +85,14 @@ class KpiController extends Controller
             'kpiCategories' => $kpiCategories,
             'kpiPeriods' => $kpiPeriods,
             'selectedPeriodId' => $selectedPeriodId ? (int) $selectedPeriodId : null,
+            'defaultPeriodId' => $activePeriod?->id ? (int) $activePeriod->id : null,
             'selectedYear' => $year ?: ($kpiPeriods->firstWhere('id', $selectedPeriodId)?->year ?? null),
+            'filters' => [
+                'search' => $search,
+                'category' => $category,
+                'status' => $status,
+                'kpi_period_id' => $selectedPeriodId ? (string) $selectedPeriodId : '',
+            ],
         ]);
     }
 

@@ -138,4 +138,13 @@ Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execut
   - Buat Model `DispositionInstruction`, Form Request `DispositionInstructionRequest`, dan Controller `DispositionInstructionController` dengan pencatatan `activity_logs`.
   - Daftarkan route resource `/disposition-instructions` dan tautkan menu ke `Sidebar.jsx`.
   - Buat halaman `Pages/MasterData/DispositionInstructions/Index.jsx` dan modal `Components/MasterData/DispositionInstructionModal.jsx` (keduanya $\le 250$ baris).
-  - Hubungkan data master instruksi disposisi secara dinamis ke form penerbitan disposisi di `DispositionModal.jsx` melalui `DispositionController`.<!--  -->
+  - Hubungkan data master instruksi disposisi secara dinamis ke form penerbitan disposisi di `DispositionModal.jsx` melalui `DispositionController`.
+
+## Fase 18: Standarisasi Reusable Components & Fitur Reset Filter (Revisi IT)
+- [x] **Pembuatan Komponen Reusable Terpusat (`resources/js/Components/Common/`):**
+  - Buat `FilterBar.jsx` sebagai pembungkus standar input pencarian dan dropdown filter, lengkap dengan tombol kecil **"Reset Filter"** yang muncul/aktif secara kondisional untuk mengembalikan seluruh filter ke kondisi awal dalam sekali klik.
+  - Buat `ActionButtons.jsx` untuk menyeragamkan tampilan, ukuran ikon, warna hover, dan tooltip tombol aksi (Detail/View, Edit, Hapus, Unduh) pada kolom paling kiri tabel.
+  - Buat `DataTable.jsx` sebagai pembungkus tabel standar (header, empty state, dan integrasi `Pagination.jsx`) agar gaya tabel konsisten dan mudah dipelihara.
+- [x] **Refactoring Halaman Modul Menggunakan Reusable Components:**
+  - Terapkan `FilterBar` (beserta fungsi reset state + reload Inertia tanpa parameter query) dan `ActionButtons` pada `Pages/Letters/Internal.jsx`, `Pages/Letters/External.jsx`, `Pages/Dispositions/Index.jsx`, `Pages/Documents/Index.jsx`, `Pages/Meetings/Index.jsx`, `Pages/Kpis/Index.jsx`, `Pages/ActivityLogs/Index.jsx`, dan `Pages/Users/Index.jsx`.
+- [x] **Verifikasi & Build:** Uji tombol Reset Filter di setiap modul untuk memastikan seluruh filter kembali ke tampilan default secara instan, lalu jalankan `npm run build` tanpa error.

@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import Pagination from '@/Components/Pagination';
+import FilterBar, { FilterSelect } from '@/Components/Common/FilterBar';
+import DataTable from '@/Components/Common/DataTable';
 import LetterModal from '@/Components/Letters/LetterModal';
 import ApprovalModal from '@/Components/Letters/ApprovalModal';
 import LetterDetailModal from '@/Components/Letters/LetterDetailModal';
 import InternalTableRow from '@/Components/Letters/InternalTableRow';
-import { Plus, Search, Mail } from 'lucide-react';
+import { Plus, Mail } from 'lucide-react';
 
-export default function Internal({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters }) {
+export default function Internal({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters = {} }) {
     const { user } = usePage().props.auth;
     const canManage = ['super_admin', 'auditor'].includes(user?.role);
     const canApprove = ['super_admin', 'manager_spi'].includes(user?.role);
@@ -23,6 +24,8 @@ export default function Internal({ letters, departments = [], employees = [], se
     const [confidentialityFilter, setConfidentialityFilter] = useState(filters.confidentiality || '');
     const [yearFilter, setYearFilter] = useState(filters.year || '');
 
+    const hasActiveFilters = Boolean(search || yearFilter || directionFilter || confidentialityFilter);
+
     const handleFilterChange = (newFilters = {}) => {
         router.get(
             route('letters.internal'),
@@ -36,11 +39,28 @@ export default function Internal({ letters, departments = [], employees = [], se
         );
     };
 
+    const handleReset = () => {
+        setSearch('');
+        setYearFilter('');
+        setDirectionFilter('');
+        setConfidentialityFilter('');
+        router.get(route('letters.internal'), {}, { preserveState: true, replace: true });
+    };
+
     const handleDelete = (letter) => {
         if (confirm(`Hapus surat nomor ${letter.letter_number}?`)) {
             router.delete(route('letters.destroy', letter.id));
         }
     };
+
+    const columns = [
+        { key: 'actions', label: 'Aksi', className: 'text-center w-28' },
+        { key: 'number', label: 'Nomor & Arah' },
+        { key: 'subject', label: 'Perihal & Departemen' },
+        { key: 'parties', label: 'Pengirim & Tujuan' },
+        { key: 'confidentiality', label: 'Kerahasiaan' },
+        { key: 'approval', label: 'Status Approval' },
+    ];
 
     return (
         <AuthenticatedLayout
@@ -64,100 +84,65 @@ export default function Internal({ letters, departments = [], employees = [], se
         >
             <Head title="Surat Internal - SPI PT BSP" />
 
-            {/* Filter Bar */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="relative lg:col-span-2">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleFilterChange({ search })}
-                            placeholder="Cari perihal, nomor surat, pengirim, atau penerima..."
-                            className="w-full pl-9 rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        />
-                    </div>
-                    <div>
-                        <select
-                            value={yearFilter}
-                            onChange={(e) => { setYearFilter(e.target.value); handleFilterChange({ year: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Tahun</option>
-                            {availableYears.map((yr) => (
-                                <option key={yr} value={yr}>Tahun {yr}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <select
-                            value={directionFilter}
-                            onChange={(e) => { setDirectionFilter(e.target.value); handleFilterChange({ direction: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Arah</option>
-                            <option value="incoming">Surat Masuk</option>
-                            <option value="outgoing">Surat Keluar</option>
-                        </select>
-                    </div>
-                    <div>
-                        <select
-                            value={confidentialityFilter}
-                            onChange={(e) => { setConfidentialityFilter(e.target.value); handleFilterChange({ confidentiality: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Kerahasiaan</option>
-                            <option value="Biasa">Biasa</option>
-                            <option value="Terbatas">Terbatas</option>
-                            <option value="Rahasia">Rahasia</option>
-                            <option value="Sangat Rahasia">Sangat Rahasia</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+            <FilterBar
+                search={search}
+                onSearchChange={setSearch}
+                onSearchSubmit={(val) => handleFilterChange({ search: val })}
+                searchPlaceholder="Cari perihal, nomor surat, pengirim, atau penerima..."
+                hasActiveFilters={hasActiveFilters}
+                onReset={handleReset}
+            >
+                <FilterSelect
+                    value={yearFilter}
+                    onChange={(e) => { setYearFilter(e.target.value); handleFilterChange({ year: e.target.value }); }}
+                >
+                    <option value="">Semua Tahun</option>
+                    {availableYears.map((yr) => (
+                        <option key={yr} value={yr}>Tahun {yr}</option>
+                    ))}
+                </FilterSelect>
 
-            {/* Data Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs uppercase font-semibold text-gray-600">
-                            <tr>
-                                <th className="px-6 py-3.5 text-center w-28">Aksi</th>
-                                <th className="px-6 py-3.5">Nomor & Arah</th>
-                                <th className="px-6 py-3.5">Perihal & Departemen</th>
-                                <th className="px-6 py-3.5">Pengirim & Tujuan</th>
-                                <th className="px-6 py-3.5">Kerahasiaan</th>
-                                <th className="px-6 py-3.5">Status Approval</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 bg-white">
-                            {letters.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" className="py-12 text-center text-gray-400">
-                                        <Mail className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-                                        Belum ada surat internal tercatat
-                                    </td>
-                                </tr>
-                            ) : (
-                                letters.data.map((l) => (
-                                    <InternalTableRow
-                                        key={l.id}
-                                        letter={l}
-                                        canManage={canManage}
-                                        canApprove={canApprove}
-                                        onDetail={(item) => { setSelectedDetailLetter(item); setIsDetailOpen(true); }}
-                                        onApproval={(item) => { setSelectedLetter(item); setIsApprovalOpen(true); }}
-                                        onEdit={(item) => { setSelectedLetter(item); setIsModalOpen(true); }}
-                                        onDelete={handleDelete}
-                                    />
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <Pagination links={letters.links} />
-            </div>
+                <FilterSelect
+                    value={directionFilter}
+                    onChange={(e) => { setDirectionFilter(e.target.value); handleFilterChange({ direction: e.target.value }); }}
+                >
+                    <option value="">Semua Arah</option>
+                    <option value="incoming">Surat Masuk</option>
+                    <option value="outgoing">Surat Keluar</option>
+                </FilterSelect>
+
+                <FilterSelect
+                    value={confidentialityFilter}
+                    onChange={(e) => { setConfidentialityFilter(e.target.value); handleFilterChange({ confidentiality: e.target.value }); }}
+                >
+                    <option value="">Semua Kerahasiaan</option>
+                    <option value="Biasa">Biasa</option>
+                    <option value="Terbatas">Terbatas</option>
+                    <option value="Rahasia">Rahasia</option>
+                    <option value="Sangat Rahasia">Sangat Rahasia</option>
+                </FilterSelect>
+            </FilterBar>
+
+            <DataTable
+                columns={columns}
+                isEmpty={letters.data.length === 0}
+                emptyIcon={Mail}
+                emptyTitle="Belum ada surat internal tercatat"
+                paginationLinks={letters.links}
+            >
+                {letters.data.map((l) => (
+                    <InternalTableRow
+                        key={l.id}
+                        letter={l}
+                        canManage={canManage}
+                        canApprove={canApprove}
+                        onDetail={(item) => { setSelectedDetailLetter(item); setIsDetailOpen(true); }}
+                        onApproval={(item) => { setSelectedLetter(item); setIsApprovalOpen(true); }}
+                        onEdit={(item) => { setSelectedLetter(item); setIsModalOpen(true); }}
+                        onDelete={handleDelete}
+                    />
+                ))}
+            </DataTable>
 
             <LetterModal
                 isOpen={isModalOpen}

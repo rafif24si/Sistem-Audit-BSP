@@ -29,7 +29,8 @@ Gunakan komponen Badge dengan warna konsisten di seluruh tabel:
 
 ## 3. Standar Komponen Interaktif
 - **Halaman Login + Captcha:** Form login bersih di tengah layar dengan input Email, Password, serta kotak validasi **Captcha** (bisa berupa gambar kode acak atau *math challenge* sederhana yang divalidasi di backend) sebelum tombol "Masuk" dapat diproses.
-- **Data Table:** Semua halaman daftar (Surat Internal, Surat Eksternal, SOP, Rapat) wajib memiliki fitur **Search Bar**, **Filter Dropdown** (berdasarkan Status/Kerahasiaan/Tanggal), dan **Pagination**.
+- **Data Table & Filter Bar:** Semua halaman daftar (Surat Internal, Surat Eksternal, Disposisi, SOP, Rapat, KPI, Log Aktivitas, Pengguna) wajib memiliki fitur **Search Bar**, **Filter Dropdown** (berdasarkan Tahun/Status/Kerahasiaan/Kategori), **Pagination**, serta **Tombol Reset Filter** berukuran ringkas untuk mengembalikan seluruh kondisi filter ke tampilan awal secara instan dalam sekali klik (muncul/aktif saat ada minimal satu filter yang terisi).
+- **Standarisasi Reusable Components:** Seluruh elemen berulang seperti bilah filter (`FilterBar`), tombol aksi di kolom paling kiri tabel (`ActionButtons`), dan kerangka tabel (`DataTable`) wajib menggunakan komponen terpusat di `resources/js/Components/Common/` agar gaya antarmuka seragam di seluruh modul dan mudah dipelihara.
 - **Indikator Loading:** Saat form disubmit (`processing === true`), tombol wajib `disabled` dan menampilkan teks `"Memproses..."`.
 - **Notifikasi Flash:** Pesan sukses atau error dari Laravel (`flash.success` / `flash.error`) wajib muncul sebagai Toast/Banner di pojok kanan atas layar.
 - **Empty State:** Jika tabel belum memiliki data, tampilkan ikon dokumen dengan teks `"Belum ada data tercatat"` beserta tombol tambah data.

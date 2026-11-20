@@ -1,6 +1,7 @@
 import StatusBadge from '@/Components/StatusBadge';
+import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { CheckCircle2, Edit, Trash2, ArrowDownLeft, ArrowUpRight, Eye } from 'lucide-react';
+import { CheckCircle2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 export default function DispositionTableRow({
     disp,
@@ -17,10 +18,17 @@ export default function DispositionTableRow({
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
-                <div className="inline-flex items-center space-x-1.5">
-                    {/* 1. Button Tindak Lanjut */}
+                <ActionButtons
+                    onView={() => onDetail(disp)}
+                    viewTitle="Lihat Detail Lengkap"
+                    onEdit={isSender ? () => onEdit(disp) : undefined}
+                    editTitle="Ubah Disposisi"
+                    onDelete={isSender ? () => onDelete(disp) : undefined}
+                    deleteTitle="Hapus Disposisi"
+                >
                     {(isRecipient || isSender) && (
                         <button
+                            type="button"
                             onClick={() => onComplete(disp)}
                             className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs whitespace-nowrap"
                             title="Laporkan Tindak Lanjut"
@@ -29,38 +37,7 @@ export default function DispositionTableRow({
                             Tindak Lanjut
                         </button>
                     )}
-
-                    {/* 2. Tombol Lihat Detail (Icon Mata) */}
-                    <button
-                        onClick={() => onDetail(disp)}
-                        className="p-1.5 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-                        title="Lihat Detail Lengkap"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </button>
-
-                    {/* 3. Tombol Ubah Disposisi (Icon Pensil) */}
-                    {isSender && (
-                        <button
-                            onClick={() => onEdit(disp)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Ubah Disposisi"
-                        >
-                            <Edit className="h-4 w-4" />
-                        </button>
-                    )}
-
-                    {/* 4. Tombol Hapus Disposisi (Icon Sampah) */}
-                    {isSender && (
-                        <button
-                            onClick={() => onDelete(disp)}
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Hapus Disposisi"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                    )}
-                </div>
+                </ActionButtons>
             </td>
             <td className="px-6 py-4">
                 <div className="font-mono font-bold text-xs text-emerald-950">
@@ -71,7 +48,6 @@ export default function DispositionTableRow({
                 </div>
                 {disp.letter && (
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        {/* Lingkup Surat: Internal vs Eksternal */}
                         {disp.letter.scope === 'internal' ? (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                 Surat Internal
@@ -82,7 +58,6 @@ export default function DispositionTableRow({
                             </span>
                         )}
 
-                        {/* Arah Surat: Masuk vs Keluar */}
                         {disp.letter.direction === 'incoming' ? (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                                 <ArrowDownLeft className="h-3 w-3 me-0.5 text-blue-600" /> Surat Masuk
@@ -118,4 +93,3 @@ export default function DispositionTableRow({
         </tr>
     );
 }
-

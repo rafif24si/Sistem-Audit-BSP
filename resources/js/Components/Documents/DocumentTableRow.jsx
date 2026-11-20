@@ -1,6 +1,6 @@
 import StatusBadge from '@/Components/StatusBadge';
+import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { Edit, Trash2, Eye } from 'lucide-react';
 
 export default function DocumentTableRow({
     doc,
@@ -12,38 +12,14 @@ export default function DocumentTableRow({
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
-                <div className="inline-flex items-center space-x-1.5">
-                    {/* 1. Tombol Lihat Detail (Icon Mata) */}
-                    <button
-                        onClick={() => onDetail(doc)}
-                        className="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-                        title="Lihat Detail Lengkap"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </button>
-
-                    {/* 2. Tombol Ubah Dokumen */}
-                    {isSuperAdmin && (
-                        <button
-                            onClick={() => onEdit(doc)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Ubah Dokumen"
-                        >
-                            <Edit className="h-4 w-4" />
-                        </button>
-                    )}
-
-                    {/* 3. Tombol Hapus Dokumen */}
-                    {isSuperAdmin && (
-                        <button
-                            onClick={() => onDelete(doc)}
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Hapus Dokumen"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                    )}
-                </div>
+                <ActionButtons
+                    onView={() => onDetail(doc)}
+                    viewTitle="Lihat Detail Lengkap"
+                    onEdit={isSuperAdmin ? () => onEdit(doc) : undefined}
+                    editTitle="Ubah Dokumen"
+                    onDelete={isSuperAdmin ? () => onDelete(doc) : undefined}
+                    deleteTitle="Hapus Dokumen"
+                />
             </td>
             <td className="px-6 py-4 whitespace-nowrap font-mono font-medium text-emerald-950">
                 {doc.document_number}
@@ -70,4 +46,3 @@ export default function DocumentTableRow({
         </tr>
     );
 }
-

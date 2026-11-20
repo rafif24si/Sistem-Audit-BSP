@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import Pagination from '@/Components/Pagination';
+import FilterBar, { FilterSelect } from '@/Components/Common/FilterBar';
+import DataTable from '@/Components/Common/DataTable';
 import DispositionModal from '@/Components/Dispositions/DispositionModal';
 import CompleteDispositionModal from '@/Components/Dispositions/CompleteDispositionModal';
 import DispositionDetailModal from '@/Components/Dispositions/DispositionDetailModal';
 import DispositionTableRow from '@/Components/Dispositions/DispositionTableRow';
-import { Plus, Search, CheckSquare } from 'lucide-react';
+import { Plus, CheckSquare } from 'lucide-react';
 
-export default function Index({ dispositions, incomingLetters, staffUsers, dispositionInstructions = [], availableYears = [], filters }) {
+export default function Index({ dispositions, incomingLetters, staffUsers, dispositionInstructions = [], availableYears = [], filters = {} }) {
     const user = usePage().props.auth.user;
     const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -23,6 +24,8 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
     const [yearFilter, setYearFilter] = useState(filters.year || '');
     const activeTab = filters.tab || (canManage ? 'all' : 'received');
 
+    const hasActiveFilters = Boolean(search || yearFilter || urgencyFilter || statusFilter);
+
     const handleFilterChange = (newFilters = {}) => {
         router.get(route('dispositions.index'), {
             tab: activeTab,
@@ -33,9 +36,26 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
         }, { preserveState: true, replace: true });
     };
 
+    const handleReset = () => {
+        setSearch('');
+        setYearFilter('');
+        setUrgencyFilter('');
+        setStatusFilter('');
+        router.get(route('dispositions.index'), {}, { preserveState: true, replace: true });
+    };
+
     const handleDelete = (disp) => {
         if (confirm('Apakah Anda yakin ingin menghapus lembar disposisi ini?')) router.delete(route('dispositions.destroy', disp.id));
     };
+
+    const columns = [
+        { key: 'actions', label: 'Aksi', className: 'text-center whitespace-nowrap' },
+        { key: 'letter', label: 'Surat Terkait' },
+        { key: 'instruction', label: 'Instruksi & Catatan' },
+        { key: 'parties', label: 'Pemberi & Penerima' },
+        { key: 'urgency', label: 'Derajat' },
+        { key: 'status', label: 'Status' },
+    ];
 
     return (
         <AuthenticatedLayout
@@ -65,7 +85,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                         {[
                             { id: 'all', label: 'Semua Disposisi', color: 'border-emerald-700 text-emerald-800' },
                             { id: 'received', label: 'Tugas Saya (Disposisi Masuk)', color: 'border-blue-600 text-blue-700' },
-                            { id: 'given', label: 'Instruksi Saya (Disposisi Keluar)', color: 'border-purple-600 text-purple-700' }
+                            { id: 'given', label: 'Instruksi Saya (Disposisi Keluar)', color: 'border-purple-600 text-purple-700' },
                         ].map((t) => (
                             <button
                                 key={t.id}
@@ -79,98 +99,65 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                 </div>
             )}
 
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="relative lg:col-span-2">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleFilterChange({ search })}
-                            placeholder="Cari perihal, nomor surat, penerima, atau arahan..."
-                            className="w-full pl-9 rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        />
-                    </div>
-                    <div>
-                        <select
-                            value={yearFilter}
-                            onChange={(e) => { setYearFilter(e.target.value); handleFilterChange({ year: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Tahun</option>
-                            {availableYears.map((yr) => (
-                                <option key={yr} value={yr}>Tahun {yr}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <select
-                            value={urgencyFilter}
-                            onChange={(e) => { setUrgencyFilter(e.target.value); handleFilterChange({ urgency: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Derajat</option>
-                            <option value="Biasa">Biasa</option>
-                            <option value="Segera">Segera</option>
-                            <option value="Kilat">Kilat</option>
-                        </select>
-                    </div>
-                    <div>
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => { setStatusFilter(e.target.value); handleFilterChange({ status: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Status</option>
-                            <option value="pending">Belum Diproses</option>
-                            <option value="in_progress">Dalam Proses</option>
-                            <option value="completed">Selesai</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+            <FilterBar
+                search={search}
+                onSearchChange={setSearch}
+                onSearchSubmit={(val) => handleFilterChange({ search: val })}
+                searchPlaceholder="Cari perihal, nomor surat, penerima, atau arahan..."
+                hasActiveFilters={hasActiveFilters}
+                onReset={handleReset}
+            >
+                <FilterSelect
+                    value={yearFilter}
+                    onChange={(e) => { setYearFilter(e.target.value); handleFilterChange({ year: e.target.value }); }}
+                >
+                    <option value="">Semua Tahun</option>
+                    {availableYears.map((yr) => (
+                        <option key={yr} value={yr}>Tahun {yr}</option>
+                    ))}
+                </FilterSelect>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs uppercase font-semibold text-gray-600">
-                            <tr>
-                                <th className="px-6 py-3.5 text-center whitespace-nowrap">Aksi</th>
-                                <th className="px-6 py-3.5">Surat Terkait</th>
-                                <th className="px-6 py-3.5">Instruksi & Catatan</th>
-                                <th className="px-6 py-3.5">Pemberi & Penerima</th>
-                                <th className="px-6 py-3.5">Derajat</th>
-                                <th className="px-6 py-3.5">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 bg-white">
-                            {dispositions.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" className="py-12 text-center text-gray-400">
-                                        <CheckSquare className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-                                        Belum ada lembar disposisi tercatat
-                                    </td>
-                                </tr>
-                            ) : (
-                                dispositions.data.map((disp) => (
-                                    <DispositionTableRow
-                                        key={disp.id}
-                                        disp={disp}
-                                        user={user}
-                                        canManage={canManage}
-                                        onDetail={(d) => { setSelectedDetailDisposition(d); setIsDetailModalOpen(true); }}
-                                        onComplete={(d) => { setSelectedDisposition(d); setIsCompleteModalOpen(true); }}
-                                        onEdit={(d) => { setSelectedDisposition(d); setIsCreateModalOpen(true); }}
-                                        onDelete={handleDelete}
-                                    />
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <Pagination links={dispositions.links} />
-            </div>
+                <FilterSelect
+                    value={urgencyFilter}
+                    onChange={(e) => { setUrgencyFilter(e.target.value); handleFilterChange({ urgency: e.target.value }); }}
+                >
+                    <option value="">Semua Derajat</option>
+                    <option value="Biasa">Biasa</option>
+                    <option value="Segera">Segera</option>
+                    <option value="Kilat">Kilat</option>
+                </FilterSelect>
+
+                <FilterSelect
+                    value={statusFilter}
+                    onChange={(e) => { setStatusFilter(e.target.value); handleFilterChange({ status: e.target.value }); }}
+                >
+                    <option value="">Semua Status</option>
+                    <option value="pending">Belum Diproses</option>
+                    <option value="in_progress">Dalam Proses</option>
+                    <option value="completed">Selesai</option>
+                </FilterSelect>
+            </FilterBar>
+
+            <DataTable
+                columns={columns}
+                isEmpty={dispositions.data.length === 0}
+                emptyIcon={CheckSquare}
+                emptyTitle="Belum ada lembar disposisi tercatat"
+                paginationLinks={dispositions.links}
+            >
+                {dispositions.data.map((disp) => (
+                    <DispositionTableRow
+                        key={disp.id}
+                        disp={disp}
+                        user={user}
+                        canManage={canManage}
+                        onDetail={(d) => { setSelectedDetailDisposition(d); setIsDetailModalOpen(true); }}
+                        onComplete={(d) => { setSelectedDisposition(d); setIsCompleteModalOpen(true); }}
+                        onEdit={(d) => { setSelectedDisposition(d); setIsCreateModalOpen(true); }}
+                        onDelete={handleDelete}
+                    />
+                ))}
+            </DataTable>
 
             <DispositionModal
                 isOpen={isCreateModalOpen}

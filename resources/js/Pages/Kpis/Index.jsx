@@ -1,10 +1,56 @@
+import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, router, usePage } from '@inertiajs/react';
+import FilterBar, { FilterSelect } from '@/Components/Common/FilterBar';
 import KpiSection from '@/Components/Dashboard/KpiSection';
 
-export default function Index({ kpis = [], kpiCategories = [], kpiPeriods = [], selectedPeriodId = null }) {
+export default function Index({
+    kpis = [],
+    kpiCategories = [],
+    kpiPeriods = [],
+    selectedPeriodId = null,
+    defaultPeriodId = null,
+    filters = {},
+}) {
     const { user } = usePage().props.auth;
     const canManage = ['super_admin', 'manager_spi'].includes(user?.role) || !!user?.is_pjs;
+
+    const [search, setSearch] = useState(filters.search || '');
+    const [periodFilter, setPeriodFilter] = useState(
+        selectedPeriodId ? String(selectedPeriodId) : (filters.kpi_period_id || '')
+    );
+    const [categoryFilter, setCategoryFilter] = useState(filters.category || '');
+    const [statusFilter, setStatusFilter] = useState(filters.status || '');
+
+    const isPeriodChanged = Boolean(
+        defaultPeriodId && periodFilter && String(periodFilter) !== String(defaultPeriodId)
+    );
+    const hasActiveFilters = Boolean(search || categoryFilter || statusFilter || isPeriodChanged);
+
+    const handleFilterChange = (newFilters = {}) => {
+        const nextPeriod = newFilters.kpi_period_id !== undefined ? newFilters.kpi_period_id : periodFilter;
+        const periodObj = kpiPeriods.find((p) => String(p.id) === String(nextPeriod));
+
+        router.get(
+            route('kpis.index'),
+            {
+                search: newFilters.search !== undefined ? newFilters.search : search,
+                kpi_period_id: nextPeriod || undefined,
+                year: periodObj?.year || undefined,
+                category: newFilters.category !== undefined ? newFilters.category : categoryFilter,
+                status: newFilters.status !== undefined ? newFilters.status : statusFilter,
+            },
+            { preserveState: true, replace: true }
+        );
+    };
+
+    const handleReset = () => {
+        setSearch('');
+        setCategoryFilter('');
+        setStatusFilter('');
+        setPeriodFilter(defaultPeriodId ? String(defaultPeriodId) : '');
+        router.get(route('kpis.index'), {}, { preserveState: true, replace: true });
+    };
 
     return (
         <AuthenticatedLayout
@@ -19,6 +65,59 @@ export default function Index({ kpis = [], kpiCategories = [], kpiPeriods = [], 
         >
             <Head title="Target & Capaian KPI - SPI PT BSP" />
 
+            <FilterBar
+                search={search}
+                onSearchChange={setSearch}
+                onSearchSubmit={(val) => handleFilterChange({ search: val })}
+                searchPlaceholder="Cari judul indikator, kategori, atau catatan KPI..."
+                hasActiveFilters={hasActiveFilters}
+                onReset={handleReset}
+            >
+                {kpiPeriods.length > 0 && (
+                    <FilterSelect
+                        value={periodFilter}
+                        onChange={(e) => {
+                            setPeriodFilter(e.target.value);
+                            handleFilterChange({ kpi_period_id: e.target.value });
+                        }}
+                        title="Filter Tahun Periode KPI"
+                    >
+                        {kpiPeriods.map((p) => (
+                            <option key={p.id} value={p.id}>
+                                Tahun {p.year} {p.is_active ? '(Aktif)' : ''}
+                            </option>
+                        ))}
+                    </FilterSelect>
+                )}
+
+                <FilterSelect
+                    value={categoryFilter}
+                    onChange={(e) => {
+                        setCategoryFilter(e.target.value);
+                        handleFilterChange({ category: e.target.value });
+                    }}
+                >
+                    <option value="">Semua Kategori</option>
+                    {kpiCategories.map((cat) => (
+                        <option key={cat.id} value={cat.name}>{cat.name}</option>
+                    ))}
+                </FilterSelect>
+
+                <FilterSelect
+                    value={statusFilter}
+                    onChange={(e) => {
+                        setStatusFilter(e.target.value);
+                        handleFilterChange({ status: e.target.value });
+                    }}
+                >
+                    <option value="">Semua Status</option>
+                    <option value="Tercapai">Tercapai</option>
+                    <option value="Dalam Proses">Dalam Proses</option>
+                    <option value="Perlu Perhatian">Perlu Perhatian</option>
+                    <option value="Belum Tercapai">Belum Tercapai</option>
+                </FilterSelect>
+            </FilterBar>
+
             <div className="space-y-6">
                 <KpiSection
                     kpis={kpis}
@@ -31,4 +130,3 @@ export default function Index({ kpis = [], kpiCategories = [], kpiPeriods = [], 
         </AuthenticatedLayout>
     );
 }
-

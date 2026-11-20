@@ -1,6 +1,7 @@
 import StatusBadge from '@/Components/StatusBadge';
+import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { CheckSquare, CheckCircle2, Edit, Trash2, Eye, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { CheckSquare, CheckCircle2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 export default function ExternalTableRow({
     letter,
@@ -16,9 +17,17 @@ export default function ExternalTableRow({
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
-                <div className="inline-flex items-center space-x-1.5">
+                <ActionButtons
+                    onView={() => onDetail(letter)}
+                    viewTitle="Lihat Detail Lengkap"
+                    onEdit={canManage ? () => onEdit(letter) : undefined}
+                    editTitle="Ubah Surat"
+                    onDelete={canManage ? () => onDelete(letter) : undefined}
+                    deleteTitle="Hapus Surat"
+                >
                     {canApprove && letter.direction === 'outgoing' && letter.approval_status === 'pending_approval' && (
                         <button
+                            type="button"
                             onClick={() => onApproval(letter)}
                             className="inline-flex items-center px-2 py-1 text-xs font-semibold text-amber-800 bg-amber-50 rounded-lg hover:bg-amber-100"
                             title="Review Persetujuan Surat"
@@ -29,6 +38,7 @@ export default function ExternalTableRow({
                     )}
                     {canFollowUp && (
                         <button
+                            type="button"
                             onClick={() => onFollowUp(letter)}
                             className="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 rounded-md border border-emerald-200 hover:bg-emerald-100 transition-colors shadow-2xs whitespace-nowrap"
                             title="Perbarui Status Follow-Up"
@@ -37,38 +47,7 @@ export default function ExternalTableRow({
                             Tindak Lanjut
                         </button>
                     )}
-
-                    {/* 1. Tombol Lihat Detail (Icon Mata) */}
-                    <button
-                        onClick={() => onDetail(letter)}
-                        className="p-1.5 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors"
-                        title="Lihat Detail Lengkap"
-                    >
-                        <Eye className="h-4 w-4" />
-                    </button>
-
-                    {/* 2. Tombol Ubah Surat */}
-                    {canManage && (
-                        <button
-                            onClick={() => onEdit(letter)}
-                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                            title="Ubah Surat"
-                        >
-                            <Edit className="h-4 w-4" />
-                        </button>
-                    )}
-
-                    {/* 3. Tombol Hapus Surat */}
-                    {canManage && (
-                        <button
-                            onClick={() => onDelete(letter)}
-                            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Hapus Surat"
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </button>
-                    )}
-                </div>
+                </ActionButtons>
             </td>
             <td className="px-6 py-4 whitespace-nowrap">
                 <div className="font-mono font-medium text-emerald-950 text-xs">{letter.letter_number}</div>
@@ -122,4 +101,3 @@ export default function ExternalTableRow({
         </tr>
     );
 }
-

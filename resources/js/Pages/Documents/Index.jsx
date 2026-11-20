@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, usePage } from '@inertiajs/react';
-import Pagination from '@/Components/Pagination';
+import FilterBar, { FilterSelect } from '@/Components/Common/FilterBar';
+import DataTable from '@/Components/Common/DataTable';
 import DocumentModal from '@/Components/Documents/DocumentModal';
 import DocumentDetailModal from '@/Components/Documents/DocumentDetailModal';
 import DocumentTableRow from '@/Components/Documents/DocumentTableRow';
-import { Plus, Search, FileText } from 'lucide-react';
+import { Plus, FileText } from 'lucide-react';
 
-export default function Index({ documents, departments, documentTypes = [], filters }) {
+export default function Index({ documents, departments = [], documentTypes = [], filters = {} }) {
     const { user } = usePage().props.auth;
     const isSuperAdmin = user?.role === 'super_admin';
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -19,6 +20,7 @@ export default function Index({ documents, departments, documentTypes = [], filt
     const [typeFilter, setTypeFilter] = useState(filters.document_type_id || filters.document_type || '');
 
     const activeTab = filters.tab || 'active';
+    const hasActiveFilters = Boolean(search || deptFilter || typeFilter);
 
     const handleFilterChange = (newFilters = {}) => {
         router.get(
@@ -33,6 +35,13 @@ export default function Index({ documents, departments, documentTypes = [], filt
         );
     };
 
+    const handleReset = () => {
+        setSearch('');
+        setDeptFilter('');
+        setTypeFilter('');
+        router.get(route('documents.index'), {}, { preserveState: true, replace: true });
+    };
+
     const handleTabChange = (tabName) => {
         router.get(route('documents.index'), { ...filters, tab: tabName }, { preserveState: true });
     };
@@ -42,6 +51,15 @@ export default function Index({ documents, departments, documentTypes = [], filt
             router.delete(route('documents.destroy', doc.id));
         }
     };
+
+    const columns = [
+        { key: 'actions', label: 'Aksi', className: 'text-center w-28' },
+        { key: 'number', label: 'Nomor & Versi' },
+        { key: 'title', label: 'Judul Dokumen' },
+        { key: 'dept_type', label: 'Departemen & Tipe' },
+        { key: 'confidentiality', label: 'Kerahasiaan' },
+        { key: 'status', label: 'Status' },
+    ];
 
     return (
         <AuthenticatedLayout
@@ -65,7 +83,6 @@ export default function Index({ documents, departments, documentTypes = [], filt
         >
             <Head title="Dokumen Master SOP - SPI PT BSP" />
 
-            {/* Tabs */}
             <div className="border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">
                 <nav className="flex space-x-6">
                     <button
@@ -95,88 +112,54 @@ export default function Index({ documents, departments, documentTypes = [], filt
                 </nav>
             </div>
 
-            {/* Filters Card */}
-            <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                    <div className="relative sm:col-span-2">
-                        <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleFilterChange({ search })}
-                            placeholder="Cari nomor dokumen atau judul..."
-                            className="w-full pl-9 rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        />
-                    </div>
-                    <div>
-                        <select
-                            value={deptFilter}
-                            onChange={(e) => { setDeptFilter(e.target.value); handleFilterChange({ department_id: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Departemen</option>
-                            {departments.map((d) => (
-                                <option key={d.id} value={d.id}>{d.code} - {d.name}</option>
-                            ))}
-                        </select>
-                    </div>
-                    <div>
-                        <select
-                            value={typeFilter}
-                            onChange={(e) => { setTypeFilter(e.target.value); handleFilterChange({ document_type_id: e.target.value }); }}
-                            className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
-                        >
-                            <option value="">Semua Tipe Dokumen</option>
-                            {documentTypes.map((t) => (
-                                <option key={t.id} value={t.id}>{t.code} - {t.name}</option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-            </div>
+            <FilterBar
+                search={search}
+                onSearchChange={setSearch}
+                onSearchSubmit={(val) => handleFilterChange({ search: val })}
+                searchPlaceholder="Cari nomor dokumen atau judul..."
+                hasActiveFilters={hasActiveFilters}
+                onReset={handleReset}
+            >
+                <FilterSelect
+                    value={deptFilter}
+                    onChange={(e) => { setDeptFilter(e.target.value); handleFilterChange({ department_id: e.target.value }); }}
+                >
+                    <option value="">Semua Departemen</option>
+                    {departments.map((d) => (
+                        <option key={d.id} value={d.id}>{d.code} - {d.name}</option>
+                    ))}
+                </FilterSelect>
 
-            {/* Table */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-gray-200 text-left text-sm">
-                        <thead className="bg-slate-50 text-xs uppercase font-semibold text-gray-600">
-                            <tr>
-                                <th className="px-6 py-3.5 text-center w-28">Aksi</th>
-                                <th className="px-6 py-3.5">Nomor & Versi</th>
-                                <th className="px-6 py-3.5">Judul Dokumen</th>
-                                <th className="px-6 py-3.5">Departemen & Tipe</th>
-                                <th className="px-6 py-3.5">Kerahasiaan</th>
-                                <th className="px-6 py-3.5">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 bg-white">
-                            {documents.data.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" className="py-12 text-center text-gray-400">
-                                        <FileText className="mx-auto h-8 w-8 text-gray-300 mb-2" />
-                                        Belum ada dokumen master tercatat
-                                    </td>
-                                </tr>
-                            ) : (
-                                documents.data.map((doc) => (
-                                    <DocumentTableRow
-                                        key={doc.id}
-                                        doc={doc}
-                                        isSuperAdmin={isSuperAdmin}
-                                        onDetail={(item) => { setSelectedDetailDoc(item); setIsDetailModalOpen(true); }}
-                                        onEdit={(item) => { setSelectedDoc(item); setIsModalOpen(true); }}
-                                        onDelete={handleDelete}
-                                    />
-                                ))
-                            )}
-                        </tbody>
-                    </table>
-                </div>
-                <Pagination links={documents.links} />
-            </div>
+                <FilterSelect
+                    value={typeFilter}
+                    onChange={(e) => { setTypeFilter(e.target.value); handleFilterChange({ document_type_id: e.target.value }); }}
+                >
+                    <option value="">Semua Tipe Dokumen</option>
+                    {documentTypes.map((t) => (
+                        <option key={t.id} value={t.id}>{t.code} - {t.name}</option>
+                    ))}
+                </FilterSelect>
+            </FilterBar>
 
-            {/* Document Modal */}
+            <DataTable
+                columns={columns}
+                isEmpty={documents.data.length === 0}
+                emptyIcon={FileText}
+                emptyTitle="Belum ada dokumen master tercatat"
+                paginationLinks={documents.links}
+            >
+                {documents.data.map((doc) => (
+                    <DocumentTableRow
+                        key={doc.id}
+                        doc={doc}
+                        isSuperAdmin={isSuperAdmin}
+                        onDetail={(item) => { setSelectedDetailDoc(item); setIsDetailModalOpen(true); }}
+                        onEdit={(item) => { setSelectedDoc(item); setIsModalOpen(true); }}
+                        onDelete={handleDelete}
+                    />
+                ))}
+            </DataTable>
+
             <DocumentModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
@@ -185,7 +168,6 @@ export default function Index({ documents, departments, documentTypes = [], filt
                 documentTypes={documentTypes}
             />
 
-            {/* Document Detail Modal */}
             <DocumentDetailModal
                 isOpen={isDetailModalOpen}
                 onClose={() => setIsDetailModalOpen(false)}

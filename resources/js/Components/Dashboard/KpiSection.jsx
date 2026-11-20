@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
+import ActionButtons from '@/Components/Common/ActionButtons';
 import KpiModal from '@/Components/Dashboard/KpiModal';
 import KpiProgressModal from '@/Components/Dashboard/KpiProgressModal';
 import KpiReportSummaryModal from '@/Components/Dashboard/KpiReportSummaryModal';
-import { Target, Plus, Edit2, Trash2, Award, TrendingUp, AlertCircle, CheckCircle2, Download, BarChart3 } from 'lucide-react';
+import { Target, Plus, Award, TrendingUp, AlertCircle, CheckCircle2, Download, BarChart3 } from 'lucide-react';
 
 export default function KpiSection({ kpis = [], canManage = false, kpiCategories = [], kpiPeriods = [], selectedPeriodId = null }) {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -22,16 +23,6 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
         if (confirm(`Yakin ingin menghapus indikator kinerja '${kpi.title}'?`)) {
             router.delete(route('kpis.destroy', kpi.id));
         }
-    };
-
-    const handlePeriodChange = (e) => {
-        const val = e.target.value;
-        const periodObj = kpiPeriods.find((p) => String(p.id) === String(val));
-        const targetUrl = route().current('kpis.index') ? route('kpis.index') : (route().has('kpis.index') ? route('kpis.index') : route('dashboard'));
-        router.get(targetUrl, {
-            kpi_period_id: val,
-            year: periodObj?.year || undefined,
-        }, { preserveState: true, replace: true });
     };
 
     const getStatusBadge = (status) => {
@@ -59,20 +50,6 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    {kpiPeriods.length > 0 && (
-                        <select
-                            value={selectedPeriodId || ''}
-                            onChange={handlePeriodChange}
-                            className="rounded-lg border-gray-300 text-xs font-semibold text-gray-700 py-1.5 focus:border-emerald-600 focus:ring-emerald-600"
-                            title="Filter Tahun Periode KPI"
-                        >
-                            {kpiPeriods.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                    Tahun {p.year} {p.is_active ? '(Aktif)' : ''}
-                                </option>
-                            ))}
-                        </select>
-                    )}
                     <button
                         type="button"
                         onClick={() => setIsReportOpen(true)}
@@ -84,6 +61,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                     </button>
                     {canManage && (
                         <button
+                            type="button"
                             onClick={handleCreate}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-3 py-1.5 text-xs font-semibold text-white shadow-2xs hover:bg-[#123b20] transition"
                         >
@@ -139,22 +117,12 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                                                 {kpi.status}
                                             </span>
                                             {canManage && (
-                                                <div className="flex items-center ms-1">
-                                                    <button
-                                                        onClick={() => handleEdit(kpi)}
-                                                        className="p-1 text-gray-400 hover:text-blue-600 rounded hover:bg-white"
-                                                        title="Sesuaikan Parameter KPI"
-                                                    >
-                                                        <Edit2 className="h-3.5 w-3.5" />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleDelete(kpi)}
-                                                        className="p-1 text-gray-400 hover:text-red-600 rounded hover:bg-white"
-                                                        title="Hapus KPI"
-                                                    >
-                                                        <Trash2 className="h-3.5 w-3.5" />
-                                                    </button>
-                                                </div>
+                                                <ActionButtons
+                                                    onEdit={() => handleEdit(kpi)}
+                                                    editTitle="Sesuaikan Parameter KPI"
+                                                    onDelete={() => handleDelete(kpi)}
+                                                    deleteTitle="Hapus KPI"
+                                                />
                                             )}
                                         </div>
                                     </div>

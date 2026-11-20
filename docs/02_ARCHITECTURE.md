@@ -23,7 +23,10 @@
   - `Dispositions/` (Lembar Disposisi Digital & Tindak Lanjut)
   - `Meetings/` (Jadwal Rapat, Daftar Undangan, dan E-Notulen)
   - `MasterData/` (Pengelolaan Data Master: Departemen, Pegawai, Tipe Dokumen, Instruksi Disposisi, Jenis/Ruang/Platform Rapat, Kategori/Periode KPI)
-- `resources/js/Components/`: Komponen UI modular (StatusBadge, Modal, DataTable, Pagination, FileUploader, ChartWidgets).
+- `resources/js/Components/`: Komponen UI modular (`StatusBadge`, `Modal`, `Pagination`, `FileUploader`, `ChartWidgets`), serta sub-direktori `Common/` sebagai pusat **Reusable Components**:
+  - `Common/FilterBar.jsx`: Bilah pencarian dan filter terstandarisasi yang dilengkapi tombol **Reset Filter** instan dalam sekali klik.
+  - `Common/ActionButtons.jsx`: Komponen seragam untuk tombol aksi tabel (Detail/View, Edit, Hapus, Unduh).
+  - `Common/DataTable.jsx`: Pembungkus tabel standar (header, empty state, dan integrasi pagination).
 - `resources/views/pdf/`: Template Blade khusus cetak PDF (`notulen.blade.php` dan `kpi_summary.blade.php`).
 
 ## 3. Pola Alur Data & Keamanan File
@@ -32,3 +35,7 @@
 3. **Penyimpanan Dokumen (Storage):**
    - File disimpan di `storage/app/private/documents/` dengan format nama baku: `[kode_atau_nomor]_[jenis]_[versi].[ext]`.
    - Unduhan atau pratinjau PDF dilayani melalui Controller khusus (`DocumentDownloadController`) yang memeriksa apakah pengguna yang login berhak mengakses tingkat kerahasiaan dokumen tersebut.
+
+## 4. Standarisasi Arsitektur Frontend (Reusable Components)
+- **Prinsip DRY (Don't Repeat Yourself):** Elemen antarmuka yang muncul berulang kali di berbagai halaman (bilah filter, tombol aksi, dan struktur tabel) wajib menggunakan komponen terpusat dari `resources/js/Components/Common/`.
+- **Kemudahan Maintenance:** Perubahan gaya visual atau penambahan fitur global (seperti tombol Reset Filter atau perubahan warna tombol aksi) cukup dilakukan di satu file komponen induk, bukan mengubah puluhan halaman secara manual satu per satu, demi menjaga konsistensi kode dan performa aplikasi.
