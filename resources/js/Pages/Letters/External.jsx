@@ -95,9 +95,9 @@ export default function External({ letters, departments = [], employees = [], se
                             className="w-full rounded-lg border-gray-300 text-sm focus:border-emerald-600 focus:ring-emerald-600"
                         >
                             <option value="">Semua Follow-Up</option>
-                            <option value="pending">Belum Tindak Lanjut</option>
-                            <option value="in_progress">Dalam Proses</option>
-                            <option value="completed">Selesai</option>
+                            <option value="pending">Belum Tindak Lanjut (Pending)</option>
+                            <option value="in_progress">Dalam Proses (In Progress)</option>
+                            <option value="completed">Selesai (Completed)</option>
                             <option value="not_required">Tidak Perlu</option>
                         </select>
                     </div>

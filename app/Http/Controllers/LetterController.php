@@ -10,6 +10,7 @@ use App\Models\Employee;
 use App\Models\Letter;
 use App\Services\ActivityLogger;
 use App\Services\DocumentNumberService;
+use App\Services\NotificationService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -39,10 +40,14 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'internal');
 
-        // RBAC Isolation: Auditee can ONLY view letters addressed to their department
+        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming letters) addressed to their department
         if ($user->role === 'auditee') {
             if ($user->department_id) {
-                $query->where('recipient_department_id', $user->department_id);
+                $query->where('recipient_department_id', $user->department_id)
+                    ->where(function ($q) {
+                        $q->where('direction', 'incoming')
+                          ->orWhere('approval_status', 'approved');
+                    });
             } else {
                 $query->whereRaw('1 = 0');
             }
@@ -175,10 +180,14 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'external');
 
-        // RBAC Isolation: Auditee can ONLY view letters addressed to their department
+        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming letters) addressed to their department
         if ($user->role === 'auditee') {
             if ($user->department_id) {
-                $query->where('recipient_department_id', $user->department_id);
+                $query->where('recipient_department_id', $user->department_id)
+                    ->where(function ($q) {
+                        $q->where('direction', 'incoming')
+                          ->orWhere('approval_status', 'approved');
+                    });
             } else {
                 $query->whereRaw('1 = 0');
             }
@@ -380,26 +389,44 @@ class LetterController extends Controller
             $data['file_path'] = $path;
         }
 
+        // Jika surat keluar yang sebelumnya ditolak (rejected) diperbarui oleh Auditor/Admin,
+        // kembalikan statusnya ke 'pending_approval' agar Manager SPI dapat memeriksa dan menyetujui kembali.
+        $wasRejected = ($letter->direction === 'outgoing' && $letter->approval_status === 'rejected');
+        if ($wasRejected) {
+            $data['approval_status'] = 'pending_approval';
+        }
+
         $fieldsToTrack = [
             'letter_number', 'subject', 'direction', 'scope', 'letter_date',
             'sender', 'recipient', 'recipient_department_id', 'confidentiality',
             'followup_status', 'followup_due_date', 'followup_notes',
+            'approval_status',
         ];
         $oldValues = $letter->only($fieldsToTrack);
 
         $letter->update($data);
         $newValues = $letter->only($fieldsToTrack);
 
+        if ($wasRejected) {
+            NotificationService::notifyResubmittedLetter($letter);
+        }
+
         ActivityLogger::log(
             'UPDATE_LETTER',
-            "Memperbarui data surat: {$letter->letter_number}",
+            $wasRejected
+                ? "Memperbarui dan mengajukan ulang persetujuan surat: {$letter->letter_number}"
+                : "Memperbarui data surat: {$letter->letter_number}",
             null,
             $oldValues,
             $newValues
         );
 
+        $successMsg = $wasRejected
+            ? "Surat {$letter->letter_number} berhasil diperbarui dan diajukan ulang untuk persetujuan Manager SPI."
+            : "Surat {$letter->letter_number} berhasil diperbarui.";
+
         return redirect()->back()
-            ->with('success', "Surat {$letter->letter_number} berhasil diperbarui.");
+            ->with('success', $successMsg);
     }
 
     /**
@@ -418,6 +445,15 @@ class LetterController extends Controller
             'approved_by' => $user->id,
             'approval_notes' => $request->approval_notes,
         ]);
+
+        // Hapus notifikasi antrean approval pada Manager yang telah merespon
+        $user->notifications()
+            ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
+            ->where('data', 'like', '%"reference_type":"letter_approval"%')
+            ->delete();
+
+        // Kirim notifikasi hasil persetujuan / revisi ke Auditor pembuat surat
+        NotificationService::notifyApprovalDecision($letter);
 
         ActivityLogger::log(
             'APPROVE_LETTER',

@@ -18,9 +18,9 @@ export default function LetterFollowUpSection({ data, setData }) {
                         onChange={(e) => setData('followup_status', e.target.value)}
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                     >
-                        <option value="pending">Belum Tindak Lanjut</option>
-                        <option value="in_progress">Dalam Proses</option>
-                        <option value="completed">Selesai</option>
+                        <option value="pending">Belum Tindak Lanjut (Pending)</option>
+                        <option value="in_progress">Dalam Proses (In Progress)</option>
+                        <option value="completed">Selesai (Completed)</option>
                         <option value="not_required">Tidak Perlu</option>
                     </select>
                 </div>
