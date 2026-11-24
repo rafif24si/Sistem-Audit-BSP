@@ -42,8 +42,7 @@ export default function Dashboard({
                             Satuan Pengawasan Intern (SPI) PT Bumi Siak Pusako
                         </p>
                     </div>
-                    <div className="inline-flex items-center space-x-2 text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <div className="inline-flex items-center text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
                         <span>Portal Terintegrasi SPI</span>
                     </div>
                 </div>
