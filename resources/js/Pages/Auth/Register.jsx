@@ -26,7 +26,7 @@ export default function Register() {
             title="Pendaftaran Akun Baru"
             subtitle="Pendaftaran staf & auditee PT Bumi Siak Pusako"
         >
-            <Head title="Daftar Akun - Sistem Integrasi SPI" />
+            <Head title="Daftar Akun - Sistem Integrasi Dewan Komisaris PT BSP" />
 
             <form onSubmit={submit} className="space-y-4">
                 <div>

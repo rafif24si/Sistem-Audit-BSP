@@ -5,7 +5,7 @@ export default function DashboardSummaryCards({ stats = {} }) {
         {
             title: 'Total Persuratan',
             value: stats.total_letters ?? 0,
-            subtitle: 'Surat Masuk & Keluar',
+            subtitle: `Masuk, Keluar & Tembusan (${stats.cc_letters ?? 0})`,
             icon: Inbox,
             iconBg: 'bg-emerald-600 text-white',
         },

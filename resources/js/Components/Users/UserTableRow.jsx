@@ -62,7 +62,7 @@ export default function UserTableRow({ user, currentUser, roles = [], onEdit, on
                     )}
                     {user.is_pjs_active || user.pjs_role ? (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            PJS {user.pjs_role === 'manager_spi' ? 'Manager SPI' : (user.pjs_role || 'Manager SPI')}
+                            PJS {user.pjs_role === 'manager_spi' ? 'Pimpinan / Komite' : (user.pjs_role || 'Pimpinan')}
                         </span>
                     ) : null}
                 </div>

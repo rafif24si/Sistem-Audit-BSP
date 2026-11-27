@@ -80,7 +80,8 @@ class DashboardController extends Controller
 
         $totalIncoming = (clone $filteredLetters)->where('direction', 'incoming')->count();
         $totalOutgoing = (clone $filteredLetters)->where('direction', 'outgoing')->count();
-        $totalLetters = $totalIncoming + $totalOutgoing;
+        $totalCc = (clone $filteredLetters)->where('direction', 'cc')->count();
+        $totalLetters = $totalIncoming + $totalOutgoing + $totalCc;
 
         // General System Stats
         $activeDispositions = Disposition::whereIn('status', ['pending', 'in_progress'])->count();
@@ -119,12 +120,14 @@ class DashboardController extends Controller
         for ($m = 1; $m <= 12; $m++) {
             $inc = $monthAggregates->first(fn ($item) => (int) $item->m === $m && $item->direction === 'incoming')?->count ?? 0;
             $out = $monthAggregates->first(fn ($item) => (int) $item->m === $m && $item->direction === 'outgoing')?->count ?? 0;
+            $cc = $monthAggregates->first(fn ($item) => (int) $item->m === $m && $item->direction === 'cc')?->count ?? 0;
             $monthlyMovements[] = [
                 'month' => $m,
                 'month_name' => $monthsName[$m],
                 'incoming' => (int) $inc,
                 'outgoing' => (int) $out,
-                'total' => (int) ($inc + $out),
+                'cc' => (int) $cc,
+                'total' => (int) ($inc + $out + $cc),
             ];
         }
 
@@ -191,6 +194,7 @@ class DashboardController extends Controller
                 'total_letters' => $totalLetters,
                 'incoming_letters' => $totalIncoming,
                 'outgoing_letters' => $totalOutgoing,
+                'cc_letters' => $totalCc,
                 'active_dispositions' => $activeDispositions,
                 'controlled_documents' => $controlledDocuments,
                 'upcoming_meetings' => $upcomingMeetingsCount,

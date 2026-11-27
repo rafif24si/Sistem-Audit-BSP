@@ -5,10 +5,14 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
     const [hoveredIndex, setHoveredIndex] = useState(null);
 
     // Find maximum value to scale SVG height
-    const maxVal = Math.max(...data.map((d) => Math.max(d.incoming, d.outgoing, d.total)), 5);
-    const totalIncoming = data.reduce((acc, d) => acc + d.incoming, 0);
-    const totalOutgoing = data.reduce((acc, d) => acc + d.outgoing, 0);
-    const totalAll = totalIncoming + totalOutgoing;
+    const maxVal = Math.max(
+        ...data.map((d) => Math.max(d.incoming || 0, d.outgoing || 0, d.cc || 0, d.total || 0)),
+        5
+    );
+    const totalIncoming = data.reduce((acc, d) => acc + (d.incoming || 0), 0);
+    const totalOutgoing = data.reduce((acc, d) => acc + (d.outgoing || 0), 0);
+    const totalCc = data.reduce((acc, d) => acc + (d.cc || 0), 0);
+    const totalAll = totalIncoming + totalOutgoing + totalCc;
 
     const chartHeight = 180;
     const chartWidth = 560;
@@ -27,20 +31,24 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
                         </div>
                         <div>
                             <h3 className="text-sm font-bold text-gray-900 leading-tight">
-                                Pergerakan Surat Masuk & Keluar {year ? `(${year})` : '(Semua Tahun)'}
+                                Pergerakan Surat Masuk, Keluar & Tembusan {year ? `(${year})` : '(Semua Tahun)'}
                             </h3>
                             <p className="text-[11px] text-gray-500">Volume korespondensi internal & eksternal bulanan</p>
                         </div>
                     </div>
 
-                    <div className="flex items-center space-x-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-3 text-xs">
                         <div className="flex items-center space-x-1.5">
                             <span className="h-3 w-3 rounded-sm bg-emerald-600 inline-block" />
-                            <span className="text-gray-600 font-medium">Surat Masuk ({totalIncoming})</span>
+                            <span className="text-gray-600 font-medium">Masuk ({totalIncoming})</span>
                         </div>
                         <div className="flex items-center space-x-1.5">
                             <span className="h-3 w-3 rounded-sm bg-blue-600 inline-block" />
-                            <span className="text-gray-600 font-medium">Surat Keluar ({totalOutgoing})</span>
+                            <span className="text-gray-600 font-medium">Keluar ({totalOutgoing})</span>
+                        </div>
+                        <div className="flex items-center space-x-1.5">
+                            <span className="h-3 w-3 rounded-sm bg-indigo-500 inline-block" />
+                            <span className="text-gray-600 font-medium">Tembusan ({totalCc})</span>
                         </div>
                     </div>
                 </div>
@@ -83,11 +91,13 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
                         {/* Bars for Each Month */}
                         {data.map((d, idx) => {
                             const groupX = paddingX + idx * barGroupWidth;
-                            const barWidth = Math.max((barGroupWidth - 12) / 2, 8);
-                            const hIncoming = maxVal > 0 ? (d.incoming / maxVal) * (chartHeight - 30) : 0;
-                            const hOutgoing = maxVal > 0 ? (d.outgoing / maxVal) * (chartHeight - 30) : 0;
+                            const barWidth = Math.max((barGroupWidth - 14) / 3, 6);
+                            const hIncoming = maxVal > 0 ? ((d.incoming || 0) / maxVal) * (chartHeight - 30) : 0;
+                            const hOutgoing = maxVal > 0 ? ((d.outgoing || 0) / maxVal) * (chartHeight - 30) : 0;
+                            const hCc = maxVal > 0 ? ((d.cc || 0) / maxVal) * (chartHeight - 30) : 0;
                             const yIncoming = chartHeight - hIncoming + 10;
                             const yOutgoing = chartHeight - hOutgoing + 10;
+                            const yCc = chartHeight - hCc + 10;
                             const isHovered = hoveredIndex === idx;
 
                             return (
@@ -111,23 +121,34 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
 
                                     {/* Surat Masuk Bar (Emerald) */}
                                     <rect
-                                        x={groupX + 4}
+                                        x={groupX + 3}
                                         y={yIncoming}
                                         width={barWidth}
                                         height={Math.max(hIncoming, 2)}
                                         fill={isHovered ? '#059669' : '#10b981'}
-                                        rx="3"
+                                        rx="2"
                                         className="transition-all duration-200"
                                     />
 
                                     {/* Surat Keluar Bar (Blue) */}
                                     <rect
-                                        x={groupX + 6 + barWidth}
+                                        x={groupX + 5 + barWidth}
                                         y={yOutgoing}
                                         width={barWidth}
                                         height={Math.max(hOutgoing, 2)}
                                         fill={isHovered ? '#2563eb' : '#3b82f6'}
-                                        rx="3"
+                                        rx="2"
+                                        className="transition-all duration-200"
+                                    />
+
+                                    {/* Surat Tembusan Bar (Indigo) */}
+                                    <rect
+                                        x={groupX + 7 + barWidth * 2}
+                                        y={yCc}
+                                        width={barWidth}
+                                        height={Math.max(hCc, 2)}
+                                        fill={isHovered ? '#4f46e5' : '#6366f1'}
+                                        rx="2"
                                         className="transition-all duration-200"
                                     />
 
@@ -163,6 +184,10 @@ export default function MonthlyMovementChart({ data = [], year = '' }) {
                                 <span className="inline-flex items-center">
                                     <span className="w-2 h-2 rounded-full bg-blue-400 me-1" />
                                     Keluar: <strong>{data[hoveredIndex].outgoing}</strong>
+                                </span>
+                                <span className="inline-flex items-center">
+                                    <span className="w-2 h-2 rounded-full bg-indigo-400 me-1" />
+                                    Tembusan: <strong>{data[hoveredIndex].cc ?? 0}</strong>
                                 </span>
                                 <span className="text-gray-300 pl-1 border-l border-gray-700">
                                     Total: <strong>{data[hoveredIndex].total}</strong>

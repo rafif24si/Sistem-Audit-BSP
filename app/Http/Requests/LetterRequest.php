@@ -26,7 +26,7 @@ class LetterRequest extends FormRequest
                 Rule::unique('letters', 'letter_number')->ignore($letterId),
             ],
             'scope' => ['required', Rule::in(['internal', 'external'])],
-            'direction' => ['required', Rule::in(['incoming', 'outgoing'])],
+            'direction' => ['required', Rule::in(['incoming', 'outgoing', 'cc'])],
             'letter_type_code' => [
                 'nullable',
                 Rule::in(['ST', 'PA', 'DT', 'KF', 'TL', 'KS', 'KP', 'UM', 'LHA', 'LAP']),

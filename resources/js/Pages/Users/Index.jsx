@@ -79,7 +79,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                 </div>
             }
         >
-            <Head title="Kelola Pengguna - SPI PT BSP" />
+            <Head title="Kelola Pengguna - Dewan Komisaris PT BSP" />
 
             <FilterBar
                 search={search}
@@ -100,10 +100,10 @@ export default function Index({ users = { data: [] }, departments = [], employee
                         ))
                     ) : (
                         <>
-                            <option value="super_admin">Super Admin</option>
-                            <option value="manager_spi">Manager SPI</option>
-                            <option value="auditor">Auditor</option>
-                            <option value="auditee">Auditee</option>
+                            <option value="super_admin">Super Admin Komisaris</option>
+                            <option value="manager_spi">Komisaris / Komite Audit</option>
+                            <option value="auditor">Staf Sekretariat</option>
+                            <option value="auditee">PIC Departemen</option>
                         </>
                     )}
                 </FilterSelect>

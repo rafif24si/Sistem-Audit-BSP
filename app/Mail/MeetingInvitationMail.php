@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Meeting;
+use App\Models\MeetingAttendance;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -17,13 +18,15 @@ class MeetingInvitationMail extends Mailable
     use Queueable, SerializesModels;
 
     public Meeting $meeting;
+    public ?MeetingAttendance $attendance;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(Meeting $meeting)
+    public function __construct(Meeting $meeting, ?MeetingAttendance $attendance = null)
     {
         $this->meeting = $meeting;
+        $this->attendance = $attendance;
     }
 
     /**
@@ -32,7 +35,7 @@ class MeetingInvitationMail extends Mailable
     public function envelope(): Envelope
     {
         $fromAddress = config('mail.from.address');
-        $fromName = config('mail.from.name', 'SPI PT Bumi Siak Pusako');
+        $fromName = config('mail.from.name', 'Dewan Komisaris PT Bumi Siak Pusako');
 
         $from = filter_var($fromAddress, FILTER_VALIDATE_EMAIL)
             ? new Address($fromAddress, $fromName)
@@ -40,7 +43,7 @@ class MeetingInvitationMail extends Mailable
 
         return new Envelope(
             from: $from,
-            subject: "Undangan Rapat: {$this->meeting->title} - SPI PT Bumi Siak Pusako",
+            subject: "Undangan Rapat: {$this->meeting->title} - Dewan Komisaris PT Bumi Siak Pusako",
         );
     }
 
@@ -61,9 +64,20 @@ class MeetingInvitationMail extends Mailable
      */
     public function attachments(): array
     {
-        if ($this->meeting->attachment_path && Storage::disk('local')->exists($this->meeting->attachment_path)) {
+        if (! $this->meeting->attachment_path) {
+            return [];
+        }
+
+        if (Storage::disk('local')->exists($this->meeting->attachment_path)) {
             return [
                 Attachment::fromStorageDisk('local', $this->meeting->attachment_path)
+                    ->as(basename($this->meeting->attachment_path)),
+            ];
+        }
+
+        if (Storage::disk('public')->exists($this->meeting->attachment_path)) {
+            return [
+                Attachment::fromStorageDisk('public', $this->meeting->attachment_path)
                     ->as(basename($this->meeting->attachment_path)),
             ];
         }

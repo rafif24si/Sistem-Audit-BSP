@@ -1,5 +1,6 @@
-import { X, Calendar, MapPin, Video, Users, FileText, Download, ExternalLink, Shield } from 'lucide-react';
+import { X, Calendar, MapPin, Video, Users, FileText, Download, ExternalLink } from 'lucide-react';
 import StatusBadge from '@/Components/StatusBadge';
+import MeetingAttendanceList from '@/Components/Meetings/MeetingAttendanceList';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
 import { Link } from '@inertiajs/react';
 
@@ -19,7 +20,7 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                         <div>
                             <h3 className="text-base font-bold">Detail Jadwal Rapat & E-Notulen</h3>
                             <p className="text-xs text-emerald-200">
-                                {meeting.meeting_type} • Satuan Pengawasan Intern (SPI)
+                                {meeting.meeting_type} • Dewan Komisaris PT Bumi Siak Pusako
                             </p>
                         </div>
                     </div>
@@ -142,34 +143,27 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                                 </span>
                             </p>
                             <p className="text-[11px] text-gray-500 mt-1">
-                                Penyelenggara: {meeting.creator?.name || 'SPI PT BSP'}
+                                Penyelenggara: {meeting.creator?.name || 'Dewan Komisaris PT BSP'}
                             </p>
                         </div>
                     </div>
 
-                    {/* Peserta Undangan */}
+                    {/* Peserta Undangan & Status Konfirmasi Kehadiran (RSVP) */}
                     <div>
                         <div className="flex items-center justify-between mb-1.5">
                             <span className="text-xs font-semibold text-gray-700 flex items-center">
                                 <Users className="h-3.5 w-3.5 me-1 text-emerald-700" />
-                                Peserta Undangan Rapat ({inviteesList.length})
+                                Daftar Peserta &amp; Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
                             </span>
                         </div>
-                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 max-h-36 overflow-y-auto">
-                            {inviteesList.length === 0 ? (
-                                <p className="text-xs text-gray-400 italic">Belum ada peserta undangan tercatat.</p>
-                            ) : (
-                                <div className="flex flex-wrap gap-1.5">
-                                    {inviteesList.map((invitee, idx) => (
-                                        <span
-                                            key={idx}
-                                            className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-medium bg-white text-gray-800 border border-gray-200 shadow-2xs"
-                                        >
-                                            {invitee}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
+                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                            <MeetingAttendanceList
+                                meetingId={meeting.id}
+                                meetingStatus={meeting.status}
+                                attendances={meeting.attendances || []}
+                                inviteesList={inviteesList}
+                                compact={true}
+                            />
                         </div>
                     </div>
 

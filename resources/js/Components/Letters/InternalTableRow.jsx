@@ -1,7 +1,7 @@
 import StatusBadge from '@/Components/StatusBadge';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { CheckSquare, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { CheckSquare, ArrowDownLeft, ArrowUpRight, Copy } from 'lucide-react';
 
 export default function InternalTableRow({
     letter,
@@ -41,6 +41,8 @@ export default function InternalTableRow({
                 <div className="flex items-center mt-1 text-[11px] text-gray-500">
                     {letter.direction === 'incoming' ? (
                         <span className="inline-flex items-center text-blue-600"><ArrowDownLeft className="h-3 w-3 me-0.5" /> Masuk</span>
+                    ) : letter.direction === 'cc' ? (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold text-[10px]"><Copy className="h-2.5 w-2.5 me-0.5" /> Tembusan</span>
                     ) : (
                         <span className="inline-flex items-center text-emerald-600"><ArrowUpRight className="h-3 w-3 me-0.5" /> Keluar</span>
                     )}

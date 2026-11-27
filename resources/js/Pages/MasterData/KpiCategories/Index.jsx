@@ -32,7 +32,7 @@ export default function Index({ kpiCategories, filters }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Master Kategori KPI</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Kelola kategori indikator kinerja utama (KPI) SPI PT BSP</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Kelola kategori indikator kinerja (RKA/KPI) Dewan Komisaris PT BSP</p>
                     </div>
                     <button
                         onClick={() => { setSelectedCategory(null); setIsModalOpen(true); }}
@@ -44,7 +44,7 @@ export default function Index({ kpiCategories, filters }) {
                 </div>
             }
         >
-            <Head title="Master Kategori KPI - SPI PT BSP" />
+            <Head title="Master Kategori KPI - Dewan Komisaris PT BSP" />
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <div className="relative max-w-md">

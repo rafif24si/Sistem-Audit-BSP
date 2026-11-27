@@ -1,58 +1,36 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Integrasi Dewan Komisaris — PT Bumi Siak Pusako
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform web internal berbasis dashboard untuk mendigitalisasi dan memusatkan tata kelola administrasi **Sekretariat Dewan Komisaris dan Komite Audit PT Bumi Siak Pusako**.
 
-## About Laravel
+## Fitur Utama
+- **Dashboard Analitik Interaktif:** Visualisasi grafik pergerakan surat (Masuk, Keluar, Tembusan) dan distribusi surat per departemen dengan filter interaktif.
+- **Kontrol Dokumen Master (SOP):** Perpustakaan digital pedoman perusahaan dengan penomoran versi otomatis (*Auto-Versioning*) dan penyimpanan aman (*Private Storage*).
+- **Manajemen Persuratan Internal, Eksternal & Tembusan:** Penomoran surat keluar otomatis (*Auto-Numbering*), alur persetujuan (*Approval*), pencatatan surat tembusan ke Komisaris, dan pelacakan tindak lanjut (*Follow-Up*).
+- **Lembar Disposisi Digital Multi-Tujuan:** Pendelegasian instruksi pimpinan ke banyak penerima sekaligus (*multi-recipient*), sifat surat resmi (`Biasa`, `Segera`, `Rahasia`), notifikasi real-time, serta cetak **PDF Lembar Disposisi Resmi**.
+- **Manajemen Rapat, RSVP Kehadiran & E-Notulen:** Penjadwalan rapat Offline/Online, pengiriman email undangan otomatis beserta **lampiran dokumen fisik**, konfirmasi kehadiran **RSVP (Hadir/Tidak Hadir)** satu klik dari email, serta pencatatan E-Notulen 6 poin dengan ekspor **PDF Resmi Ber-Kop Dewan Komisaris**.
+- **Target & Capaian Kinerja (RKA / KPI):** Pengelolaan indikator kinerja RKA Dewan Komisaris yang dinamis beserta pembaruan progres, unggah bukti (*evidence*), dan cetak **PDF Report Summary**.
+- **Keamanan & Tata Kelola Korporat:** Autentikasi berbasis Captcha, relasi *Single Source of Truth* antara `users` dan `employees`, Matriks Hak Akses (RBAC), delegasi PJS berbasis tanggal, 10 Data Master terpusat, serta Audit Trail komparasi nilai lama vs baru.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tech Stack
+- **Backend:** Laravel 11/12 (PHP 8.2+), MySQL 8.0, `barryvdh/laravel-dompdf`
+- **Frontend:** Inertia.js, React.js, Tailwind CSS, Lucide React
+- **Environment:** Laragon / Vite
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Dokumentasi Proyek
+Seluruh spesifikasi teknis dan panduan tersimpan di direktori `docs/`:
+- `docs/01_PRD.md` — Product Requirements Document
+- `docs/02_ARCHITECTURE.md` — Arsitektur Teknis & Standar Reusable Components
+- `docs/03_DATABASE.md` — Skema Database & Relasi Tabel
+- `docs/04_UI_DESIGN.md` — Pedoman Desain UI/UX & Badge Status
+- `docs/05_ROADMAP.md` — Implementation Roadmap (Fase 1–19)
+- `docs/06_USER_MANUAL.md` — Panduan Pengguna Lengkap
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalasi Lokal (Laragon)
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+npm run build
+php artisan serve

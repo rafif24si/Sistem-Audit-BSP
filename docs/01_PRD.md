@@ -1,106 +1,104 @@
-# Product Requirements Document (PRD) - Sistem Integrasi SPI PT Bumi Siak Pusako
+# Product Requirements Document (PRD) - Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako
 
 ## 1. Ringkasan Proyek
-- **Nama Aplikasi:** Sistem Integrasi SPI (Satuan Pengawasan Intern) PT Bumi Siak Pusako.
-- **Bentuk Aplikasi:** Aplikasi Web Internal berbentuk Dashboard Admin (Bukan Landing Page publik).
-- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar, pemantauan disposisi, serta pendataan jadwal dan notulen rapat petinggi audit masih terpisah-pisah dan belum terstandarisasi secara digital.
-- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi, Arsip SOP) dan Manajemen Rapat (Jadwal & E-Notulen) dalam satu ekosistem yang aman dan terlacak.
+- **Nama Aplikasi:** Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako.
+- **Bentuk Aplikasi:** Aplikasi Web Internal berbentuk Dashboard Admin (Bukan Landing Page publik) khusus untuk tata kelola administrasi Sekretariat / Dewan Komisaris dan Komite Audit.
+- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar/tembusan, pemantauan disposisi pimpinan, pendataan jadwal dan notulen rapat Dewan Komisaris/Direksi, serta pemantauan capaian RKA masih terpisah-pisah dan belum terstandarisasi secara digital.
+- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal, RSVP Kehadiran & E-Notulen), serta Pemantauan Target Kinerja (RKA/KPI) dalam satu ekosistem yang aman dan terlacak.
 
 ## 2. Peran Pengguna (User Roles & Hak Akses)
-1. **Super Admin (Pengelola Dokumen SPI / IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua data master (Departemen, Pegawai, Jenis Rapat, Ruangan Rapat, Platform Rapat, Periode KPI), dan memantau Log Aktivitas.
-2. **Manager SPI (Kepala Audit):** Melihat statistik dashboard, membuat jadwal rapat, memberikan instruksi disposisi pada surat masuk, dan memberikan persetujuan (approval) pada surat keluar atau laporan.
-3. **Auditor / Staf SPI:** Menginput konsep surat keluar, mencatat notulen hasil rapat, menindaklanjuti instruksi disposisi dari Manager, dan mengakses dokumen terkendali.
-4. **Auditee (PIC Departemen Terkait):** Hanya dapat melihat surat/undangan yang ditujukan ke departemennya, melihat notulen rapat terkait (entry/exit meeting), dan mengunggah dokumen tindak lanjut (follow-up).
+1. **Super Admin (Super Administrator Komisaris / Sekretariat & IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua data master (Peran, Departemen, Pegawai, Jenis Rapat, Ruangan Rapat, Platform Rapat, Periode KPI, Tipe Dokumen, Instruksi Disposisi), dan memantau Log Aktivitas.
+2. **Pimpinan / Dewan Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
+3. **Staf Sekretariat Komisaris / Pelaksana:** Menginput konsep surat keluar, mencatat surat masuk & tembusan, mencatat notulen hasil rapat, menindaklanjuti instruksi disposisi, dan mengakses dokumen terkendali.
+4. **Unit Kerja / Departemen Terkait (PIC Departemen, termasuk SPI, Finance, OPS, dll.):** Hanya dapat melihat surat/undangan yang ditujukan ke departemennya, melihat notulen rapat terkait secara *read-only* jika diundang, dan mengunggah dokumen tindak lanjut (*follow-up*).
 
 ### Matriks Otorisasi & Manajemen Hak Akses Dinamis:
 - **Kelola Pengguna (`/users`):** Berfungsi murni untuk manajemen kredensial login (Tambah/Edit/Hapus Akun, Reset Password, dan menghubungkan akun dengan profil dari Master Pegawai). Atribut Departemen dan Jabatan tidak lagi disimpan langsung di tabel pengguna, melainkan melekat pada tabel Master Pegawai (`employees`) dan dipanggil secara otomatis melalui relasi/join saat pengguna login.
 - **Kelola Hak Akses & PJS (`/permissions`):** Halaman khusus bagi Super Admin untuk mengatur otoritas *Role-Based Access Control* (RBAC) secara spesifik.
   - **Matriks CRUD:** Menggunakan tampilan matriks tabel (Modul vs Create/Read/Update/Delete) untuk memetakan hak akses spesifik per pengguna.
   - **Proteksi Data Master:** Akses terhadap "Pengaturan Data Master" adalah wewenang mutlak Super Admin. Opsi Data Master **tidak dimunculkan** dalam Matriks CRUD untuk peran lain demi mencegah modifikasi ilegal.
-  - **PJS (Penanggung Jawab Sementara):** Fitur untuk mendelegasikan wewenang manajerial (misal: Approval Surat, Disposisi) kepada staf biasa dalam rentang waktu tertentu (Start Date - End Date) tanpa mengubah role permanennya.
-- **Dokumen Master SOP (`/documents`):** Hanya `super_admin` yang boleh Tambah, Ubah, dan Hapus (CRUD). Role `manager_spi`, `auditor`, dan `auditee` HANYA boleh melihat daftar dan mengunduh dokumen (Read & Download Only; tombol CRUD wajib disembunyikan dan diblokir di backend).
+  - **PJS (Penanggung Jawab Sementara):** Fitur untuk mendelegasikan wewenang manajerial (misal: Approval Surat, Disposisi) kepada staf dalam rentang waktu tertentu (Start Date - End Date) tanpa mengubah role permanennya.
+- **Dokumen Master SOP (`/documents`):** Hanya `super_admin` yang boleh Tambah, Ubah, dan Hapus (CRUD). Peran lainnya HANYA boleh melihat daftar dan mengunduh dokumen (*Read & Download Only*; tombol CRUD wajib disembunyikan dan diblokir di backend).
 - **Surat Internal & Eksternal (`/letters`):**
-  - Pemisahan tegas: Surat Internal (surat menyurat dalam perusahaan) dan Surat Eksternal (surat keluar/masuk dari instansi luar, tidak memiliki akses sistem).
-  - `super_admin` & `auditor`: Dapat mencatat/membuat konsep surat dan mengelola persuratan. **Wajib melampirkan file dokumen/pdf**.
-  - `manager_spi`: Melihat seluruh surat dan memiliki tombol khusus untuk **Menyetujui (`approved`) / Menolak (`rejected`)** konsep surat keluar.
-  - `auditee`: DILARANG membuat, mengubah, atau menghapus surat (sembunyikan tombol Catat Surat, Ubah, Hapus, dan blokir di backend). Query daftar surat untuk `auditee` wajib difilter agar **hanya menampilkan surat yang ditujukan ke departemennya**. `auditee` hanya diizinkan mengisi form **Follow-Up** pada surat eksternal yang ditujukan ke departemennya.
-- **Lembar Disposisi (`/dispositions`):** Hanya `manager_spi` dan `super_admin` yang dapat menerbitkan disposisi baru (proteksi UI dan Backend `DispositionController@store`). Terdapat opsi **Derajat Kecepatan** (Biasa, Segera, Kilat) untuk mengatur prioritas kerja. `auditor` hanya memperbarui status tindak lanjut disposisi yang ditugaskan kepadanya.
-- **Manajemen Rapat & E-Notulen (`/meetings`):** Hanya `manager_spi` dan `super_admin` yang dapat menjadwalkan, mengubah, dan menghapus rapat. `auditor` dapat mengisi/mengedit E-Notulen HANYA JIKA status rapat sudah diubah menjadi 'Selesai'. `auditee` hanya dapat melihat jadwal, membaca E-Notulen secara *read-only* jika diundang (tombol Jadwalkan Rapat, Ubah, dan Hapus disembunyikan dan diblokir di backend).
+  - **Definisi Lingkup Surat:**
+    - **Surat Internal:** Seluruh surat masuk, keluar, maupun **surat tembusan** di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Dewan Komisaris.
+    - **Surat Eksternal:** Surat yang berhubungan dengan pihak luar perusahaan (seperti BPK, Inspektorat, SKK Migas, Bupati/Pemda), termasuk surat eksternal yang ditembuskan ke Dewan Komisaris.
+  - `super_admin` & Staf Sekretariat: Dapat mencatat/membuat konsep surat dan mengelola persuratan. **Wajib melampirkan file dokumen/pdf**.
+  - Level Manajerial (Komisaris / Komite Audit): Melihat seluruh surat dan memiliki tombol khusus untuk **Menyetujui (`approved`) / Menolak (`rejected`)** konsep surat keluar.
+  - Unit Kerja / PIC Departemen: DILARANG membuat, mengubah, atau menghapus surat (sembunyikan tombol Catat Surat, Ubah, Hapus, dan blokir di backend). Query daftar surat wajib difilter agar **hanya menampilkan surat yang ditujukan ke departemennya**. Hanya diizinkan mengisi form **Follow-Up** pada surat eksternal yang ditujukan ke departemennya.
+- **Lembar Disposisi (`/dispositions`):** Hanya Level Manajerial (Komisaris / Komite Audit) dan `super_admin` yang dapat menerbitkan disposisi baru (proteksi UI dan Backend `DispositionController@store`). Mendukung **multi-penerima (5–7 tujuan sekaligus)**, opsi **Sifat Surat** (`Biasa`, `Segera`, `Rahasia`), dan cetak PDF resmi. Penerima disposisi hanya memperbarui status tindak lanjut disposisi yang ditugaskan kepadanya.
+- **Manajemen Rapat & E-Notulen (`/meetings`):** Hanya Level Manajerial dan `super_admin` yang dapat menjadwalkan, mengubah, dan menghapus rapat. Staf Sekretariat dapat mengisi/mengedit E-Notulen HANYA JIKA status rapat sudah diubah menjadi 'Selesai'. Peserta/PIC Departemen hanya dapat melihat jadwal dan membaca E-Notulen secara *read-only* jika diundang.
 
 ## 3. Spesifikasi Modul & Fitur Utama (MVP)
 
 ### Modul 1: Autentikasi, Kelola Pengguna, Dashboard, & Navigasi (UI/UX)
-- **Login & Validasi Akun:** 
-  - Form Login diamankan dengan Captcha. 
+- **Identitas Sistem & Sapaan Dashboard:** Seluruh judul, sidebar, topbar, dan sapaan dashboard menggunakan identitas **Dewan Komisaris PT Bumi Siak Pusako** (contoh sapaan: *"Selamat Datang, Super Administrator Komisaris"*).
+- **Login & Validasi Akun:**
+  - Form Login diamankan dengan Captcha.
   - **Validasi Akun Nonaktif:** Sistem akan memblokir proses login jika akun pengguna berstatus dinonaktifkan (*soft deleted*), dan mengembalikan pesan error yang sesuai.
-- **Manajemen Pengguna, Visualisasi & Relasi Pegawai:** Super Admin dapat mengelola akun (`/users`). Tabel akun pengguna (`users`) difokuskan murni untuk kredensial login (username/email dan password) serta terhubung (relasi/join) ke tabel Master Pegawai (`employees`). Ketika pengguna login, sistem melakukan query join ke tabel pegawai untuk memanggil profil nama, departemen, dan jabatannya secara otomatis. Pengguna yang dinonaktifkan tetap tampil di tabel demi menjaga riwayat data, namun diberikan penanda visual yang jelas (misal: baris/teks berwarna merah atau redup).
+- **Manajemen Pengguna, Visualisasi & Relasi Pegawai:** Super Admin dapat mengelola akun (`/users`). Tabel akun pengguna (`users`) difokuskan murni untuk kredensial login (username/email dan password) serta terhubung (relasi/join) ke tabel Master Pegawai (`employees`). Ketika pengguna login, sistem melakukan query join ke tabel pegawai untuk memanggil profil nama, departemen, dan jabatannya secara otomatis. Pengguna yang dinonaktifkan tetap tampil di tabel demi menjaga riwayat data, namun diberikan penanda visual yang jelas (baris/teks berwarna merah atau redup).
 - **Antarmuka & Navigasi Cerdas:**
   - **Search Menu:** Sidebar dilengkapi fitur pencarian menu agar pengguna dapat menemukan halaman dengan cepat.
-  - **Badge & Dropdown Notifikasi Interaktif:** Terdapat indikator angka (badge) notifikasi belum dibaca di Topbar. 
-    - **Itemized & Actionable:** Dropdown tidak boleh hanya menampilkan ringkasan angka (misal: "2 Surat Masuk"). Notifikasi harus dirinci per item dokumen/rapat secara spesifik (Contoh: "Surat 045/SPI/.. membutuhkan Disposisi", "Jadwal Rapat Entry Meeting diubah").
-    - **Clickable:** Setiap item notifikasi dapat diklik dan akan mengarahkan pengguna langsung ke tautan (URL) dokumen atau rapat yang bersangkutan.
-    - **Visual Unread/Read:** Item notifikasi yang belum dibaca memiliki perbedaan visual (misal: *background* warna berbeda atau teks tebal) dibandingkan yang sudah dibaca. Dilengkapi tombol "Tandai Semua Dibaca" (*Mark all as read*).
-    - **Timestamp:** Menampilkan waktu notifikasi dengan format ramah manusia (*human-readable*, misal: "2 jam yang lalu").
-  - **Format Tanggal UI & Logika Tanggal Aktual:** Seluruh daftar/tabel dalam sistem harus merender *timestamp* (ISO 8601) menjadi format tanggal lokal yang ramah baca (`dd/mm/yyyy` atau `dd/mm/yyyy s/d dd/mm/yyyy` untuk rentang hari), tanpa menghilangkan informasi jam jika dibutuhkan. Sistem wajib mengambil nilai tanggal dari tanggal dokumen/tanggal pelaksanaan aktual (`letter_date`, `due_date`, `meeting_date_start`), BUKAN dari `created_at` (waktu data dibuat di sistem), agar data yang diedit atau data lintas tahun tetap terbaca dan terfilter dengan akurat.
+  - **Badge & Dropdown Notifikasi Interaktif:** Terdapat indikator angka (badge) notifikasi belum dibaca di Topbar.
+    - **Itemized & Actionable:** Dropdown dirinci per item dokumen/rapat/disposisi/RSVP secara spesifik.
+    - **Clickable:** Setiap item notifikasi dapat diklik dan mengarahkan pengguna langsung ke tautan (URL) terkait.
+    - **Visual Unread/Read & Timestamp:** Perbedaan visual antara belum/sudah dibaca, tombol "Tandai Semua Dibaca", dan format waktu *human-readable*.
+  - **Format Tanggal UI & Logika Tanggal Aktual:** Seluruh daftar/tabel merender *timestamp* menjadi format lokal (`dd/mm/yyyy`). Sistem wajib mengambil nilai tanggal dari tanggal dokumen/pelaksanaan aktual (`letter_date`, `due_date`, `meeting_date_start`), BUKAN dari `created_at`.
 - **Manajemen Data Master (Khusus Super Admin):** Mengelola referensi statis untuk mencegah kesalahan ketik (*typo*), meliputi:
-  - **Master Peran (Role):** Daftar peran utama akun pengguna dalam sistem (Super Admin, Manager SPI, Auditor, Auditee, serta peran fungsional lainnya) yang menjadi referensi dinamis dropdown form registrasi akun, dengan proteksi keamanan agar peran inti bawaan sistem tidak dapat dihapus/diubah kodenya.
-  - **Master Pegawai:** Daftar seluruh pegawai PT BSP (Nama, Email, Departemen, Unit/Jabatan) sebagai referensi global pengiriman undangan sekaligus sumber data profil utama yang berelasi (join) dengan tabel akun pengguna (`users`).
-  - **Master Departemen:** Unit kerja yang ada di PT BSP.
-  - **Master Ruang Rapat:** Lokasi fisik rapat yang bisa dipilih.
-  - **Master Platform Rapat:** Platform virtual online (Zoom, Meet, Webex) yang bersifat dinamis.
-  - **Master Jenis Rapat & Kategori KPI.**
-  - **Master Periode KPI:** Daftar Tahun capaian (misal: 2024, 2025, 2026).
-  - **Master Tipe Dokumen:** Kategori pedoman/dokumen (misal: SOP, WI, Manual, Formulir, Surat Keputusan).
-  - **Master Instruksi Disposisi:** Daftar opsi arahan pimpinan audit pada lembar disposisi digital (misal: Ditindaklanjuti, Untuk Diketahui, Dibalas, Dikoordinasikan, Dipelajari, Diarsipkan).
-- **Dashboard Utama (Visualisasi Statistik & Grafik):** 
-  - Halaman dashboard utama difokuskan sepenuhnya untuk menampilkan ringkasan statistik serta grafik dan visualisasi data (*chart*) yang representatif (seperti *pie chart*, *donut chart*, atau diagram batang), sedangkan tabel Target KPI dipisahkan menjadi menu mandiri di Sidebar.
-  - Menampilkan statistik pergerakan surat masuk dan surat keluar berdasarkan tanggal atau bulan.
-  - Menampilkan distribusi surat per departemen/divisi (misalnya sumbu X bulan dan sumbu Y jumlah/departemen, lengkap dengan informasi persentase saat kursor diarahkan/*hover*).
-  - Dilengkapi filter interaktif berdasarkan bulan, tahun, atau departemen untuk menyaring data statistik secara dinamis.
-- **Log Aktivitas & Audit Trail Canggih:** 
-  - Merekam setiap mutasi data (Siapa, Apa, Kapan).
-  - **Komparasi Data (Old vs New):** Menyediakan jendela pop-up/modal untuk membandingkan secara detail nilai sebelum (*old_value*) dan sesudah diubah (*new_value*).
-  - **Null Handling:** Jika nilai lama tidak ada, sistem akan menampilkan keterangan manusiawi (misal: "Nilai sebelumnya tidak ada").
-  - **Humanisasi Aksi:** Mengubah nama aksi teknis/mesin menjadi bahasa yang ramah dibaca manusia (misal: `Memperbarui Data Pengguna`).
+  - **Master Peran (Role)**
+  - **Master Pegawai** (Nama, Email, Departemen, Jabatan)
+  - **Master Departemen** (termasuk SPI sebagai salah satu unit kerja tujuan)
+  - **Master Ruang Rapat** & **Master Platform Rapat**
+  - **Master Jenis Rapat** & **Master Kategori KPI/RKA**
+  - **Master Periode KPI/RKA**
+  - **Master Tipe Dokumen**
+  - **Master Instruksi Disposisi**
+- **Dashboard Utama (Visualisasi Statistik & Grafik):**
+  - Halaman dashboard utama difokuskan sepenuhnya untuk menampilkan ringkasan statistik serta grafik dan visualisasi data (*chart*) yang representatif (*pie chart*, *donut chart*, diagram batang), sedangkan pengelolaan Target KPI/RKA dipisahkan menjadi menu mandiri di Sidebar.
+  - Menampilkan statistik pergerakan surat masuk, keluar, dan tembusan berdasarkan tanggal atau bulan.
+  - Menampilkan distribusi surat per departemen/divisi lengkap dengan *tooltip* jumlah dan persentase.
+  - Dilengkapi filter interaktif berdasarkan bulan, tahun, atau departemen.
+- **Log Aktivitas & Audit Trail Canggih:** Merekam setiap mutasi data (Siapa, Apa, Kapan) dengan modal komparasi *Old vs New*, *Null Handling*, dan humanisasi nama aksi.
 
 ### Modul 2: Dokumen Kontrol & Persuratan
 1. **Penomoran Surat Otomatis (Auto-Numbering):**
-   - Surat Keluar di-*generate* baku HANYA setelah disetujui (Approved) oleh Manager SPI (Contoh: `045/SPI/ST/X/2026`).
-   - Nomor Surat Eksternal Masuk di-input secara MANUAL dari dokumen aslinya.
-2. **Manajemen Surat & Filter Tahun:**
-   - **Filter Histori Dinamis Tanpa Batas Rentang:** Daftar Surat Internal dan Eksternal dilengkapi dengan fitur **Filter Tahun** agar arsip lama mudah dicari tanpa *scroll* berlebihan. Tahun ditarik secara dinamis menggunakan query `DISTINCT YEAR(letter_date)` dari seluruh data yang ada di database (bukan dari `created_at` dan tidak membatasi/meng-*hardcode* rentang tahun tertentu seperti 2021–2026 saja), sehingga arsip surat di tahun berapa pun tetap dapat terbaca dan ditarik oleh sistem.
+   - Surat Keluar di-*generate* baku HANYA setelah disetujui (*Approved*).
+   - Nomor Surat Masuk dan Surat Tembusan di-input secara MANUAL dari dokumen aslinya.
+2. **Manajemen Surat, Pencatatan Tembusan & Filter Tahun:**
+   - **Arah Surat Lengkap:** Mendukung 3 arah surat: `Surat Masuk` (`incoming`), `Surat Keluar` (`outgoing`), dan **`Surat Tembusan` (`cc`)** untuk mencatat surat antar-manajer/direksi/pihak luar yang menembuskan salinannya ke Dewan Komisaris.
+   - **Filter Histori Dinamis Tanpa Batas Rentang:** Tahun ditarik secara dinamis menggunakan `DISTINCT YEAR(letter_date)` dari seluruh data di database (bukan `created_at` dan tanpa limit tahun statis).
    - **Kewajiban Lampiran:** Pengguna **wajib** mengunggah file lampiran untuk menyimpan data Surat baru.
-   - **Tingkat Kerahasiaan (Access Security):** Opsi `Biasa`, `Terbatas`, `Rahasia`, dan `Sangat Rahasia`.
-   - **Alur Approval Surat Keluar:** Konsep surat `pending_approval` menunggu Manager SPI (atau Super Admin) untuk `approved` (Disetujui) atau `rejected` (Revisi).
-3. **Lembar Disposisi Digital:**
-   - Manager SPI mendelegasikan instruksi (`Ditindaklanjuti`, `Dibalas`, dsb) pada surat masuk dengan derajat kecepatan dan batas waktu tertentu.
-   - **Filter Tahun Dinamis:** Dilengkapi dengan fitur dropdown Filter Tahun yang mengacu pada tanggal aktual (`due_date` atau `letter_date` surat terkait, bukan `created_at`) tanpa pembatasan rentang tahun statis.
+   - **Tingkat Kerahasiaan:** Opsi `Biasa`, `Terbatas`, `Rahasia`, dan `Sangat Rahasia`.
+   - **Alur Approval Surat Keluar:** Konsep surat `pending_approval` menunggu persetujuan (`approved`) atau revisi (`rejected`).
+3. **Lembar Disposisi Digital (Multi-Tujuan & Siap Cetak):**
+   - **Multi-Recipient (`Diteruskan Kepada`):** Pimpinan dapat memilih lebih dari satu tujuan sekaligus (misal 5–7 penerima: Komite Audit, SPI, Finance, dll.) dalam satu lembar disposisi.
+   - **Sifat Surat Resmi:** Opsi sifat surat terdiri dari **`Biasa`**, **`Segera`**, dan **`Rahasia`** (opsi `Kilat` ditiadakan).
+   - **Instruksi Pimpinan:** Mencakup *Untuk Ditindaklanjuti*, *Untuk Diketahui*, *Untuk Dibalas*, *Untuk Dikoordinasikan*, *Dipelajari*, dan *Diarsipkan*.
+   - **Notifikasi Akurat & Cetak PDF Resmi:** Notifikasi terkirim ke akun/dashboard seluruh penerima disposisi yang dipilih. Tersedia fitur **Unduh PDF Lembar Disposisi Resmi** ber-kop Dewan Komisaris yang rapi dan siap cetak.
+   - **Filter Tahun Dinamis:** Mengacu pada tanggal aktual (`due_date` atau `letter_date`).
 4. **Manajemen Dokumen Master (SOP & Kebijakan):**
-   - Perpustakaan digital pedoman perusahaan.
-   - **Versi Otomatis:** Sistem memberikan penomoran versi berurut (`01`, `02`, dst). Revisi baru akan otomatis mengubah status versi lama dari `TERKENDALI` menjadi `KADALUARSA` (arsip).
+   - Perpustakaan digital pedoman perusahaan dengan penomoran versi otomatis (`01`, `02`, dst.) dan pengarsipan otomatis versi lama menjadi `KADALUARSA`.
 
-### Modul 3: Manajemen Rapat & E-Notulen
-- **Jadwal & Undangan Rapat:** 
-  - **Filter Tahun Dinamis:** Dilengkapi *dropdown* Filter Tahun yang ditarik secara dinamis berdasarkan `meeting_date_start` (bukan `created_at`) tanpa batasan rentang tahun tertentu.
-  - Menggunakan Tanggal Mulai dan Tanggal Selesai (bisa untuk rapat multi-hari).
-  - Mode Rapat `Offline` mengambil dinamis dari Master Ruangan, sedangkan `Online` mengambil dari Master Platform Meeting.
-  - **Input Peserta Terintegrasi Master Pegawai:** Form pendaftaran audiens terintegrasi langsung dengan Master Data Pegawai. Pengguna cukup memilih nama dari *dropdown*, dan email otomatis masuk ke daftar undangan (*tag email*).
-  - **Dukungan Tamu Eksternal:** Fitur *Dynamic Tag Email* (ketik bebas) tetap dipertahankan HANYA untuk menambahkan tamu luar/eksternal yang tidak ada di Master Pegawai.
-  - **Siklus Status Rapat:** Otomatis berstatus `Terjadwal` saat dibuat, dan harus diubah menjadi `Selesai` setelah rapat usai. Field "Berlangsung" ditiadakan.
+### Modul 3: Manajemen Rapat, RSVP Kehadiran & E-Notulen
+- **Jadwal, Undangan Fisik & Konfirmasi Kehadiran (RSVP):**
+  - **Filter Tahun Dinamis:** Berdasarkan `meeting_date_start` tanpa batasan rentang tahun.
+  - Mendukung rapat multi-hari, mode `Offline` (Master Ruangan) dan `Online` (Master Platform).
+  - **Input Peserta Terintegrasi Master Pegawai & Tamu Eksternal:** Memilih dari dropdown Master Pegawai atau mengetik email bebas (*Dynamic Tag Email*).
+  - **Lampiran Dokumen Undangan Fisik di Email:** File dokumen fisik undangan resmi (beserta materi rapat) yang diunggah pada form rapat **otomatis ikut terlampir (*email attachment*)** saat email undangan/revisi dikirim ke peserta.
+  - **Fitur Konfirmasi Kehadiran (RSVP):** Di dalam email undangan, peserta dapat langsung mengklik tombol **Hadir** atau **Tidak Hadir** (status default: **Menunggu Konfirmasi / Pending**). Status konfirmasi langsung tercatat di database, tampil pada halaman detail rapat, dan mengirimkan notifikasi ke sekretariat/pembuat rapat jika ada peserta yang berhalangan hadir.
+  - **Siklus Status Rapat:** `Terjadwal` -> `Selesai` / `Dibatalkan`.
 - **E-Notulen (Pencatatan Hasil Rapat & Unduh PDF Resmi):**
-  - **Struktur Form E-Notulen Terpisah:** Pengisian notulen dipecah menjadi 6 *text-area* terpisah agar terstruktur: (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat. Form HANYA BISA diakses/diinput setelah rapat berstatus `Selesai`.
-  - **Keamanan Rapat (Kerahasiaan):** Menggunakan tingkat kerahasiaan `Biasa`, `Terbatas (Bawaan SPI)`, dan `Rahasia`.
-  - **Unduh PDF Ber-Kop Surat Komisaris:** Fitur cetak E-Notulen resmi ber-kop khusus "KOMISARIS PT. BUMI SIAK PUSAKO" (Logo SKK Migas di kiri, Logo PT BSP di kanan). Menggunakan font standar korporasi formal (Trebuchet MS / Times New Roman / Arial) yang rapi, dengan layout 6 poin notulen, dan dilengkapi blok tanda tangan ganda untuk Komisaris dan Direktur di bagian penutup.
+  - **Struktur Form E-Notulen 6 Poin Terpisah:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat. Hanya bisa diisi setelah status rapat `Selesai`.
+  - **Unduh PDF Ber-Kop Surat Komisaris:** Kop resmi "KOMISARIS PT. BUMI SIAK PUSAKO" (Logo SKK Migas kiri, Logo PT BSP kanan) berulang di tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda Komisaris & Direktur.
 
-### Modul 4: Pencatatan Indikator Kinerja Kunci (KPI) Fleksibel (Menu Mandiri)
-- **Pemisahan Menu Target KPI:** Modul Target dan Realisasi KPI dipisahkan dari halaman Dashboard utama dan ditempatkan sebagai menu tersendiri di bilah navigasi (*Sidebar*) agar pengelolaannya lebih terfokus.
-- **Pencatatan Target & Realisasi KPI SPI:** Memungkinkan Manager SPI mencatat dan mengevaluasi target indikator kinerja (merujuk sistem KPI perusahaan).
-- **Struktur Data Master:** Kategori KPI dan **Periode/Tahun KPI** wajib ditarik dari Master Data agar seragam dan bebas *typo*. 
-- **Fitur Pembaruan (*Update Progress*):** Pimpinan bisa merekam pembaruan pencatatan persentase, mengunggah file bukti kinerja (*evidence*), dan mengetik catatan. Bar capaian terisi otomatis seiring pergerakan nilai `realization_value`. Polarisasi (*Positive/Negative*) menentukan arah sukses target.
-- **Filter Tahun, Report Summary & Ekspor PDF Siap Cetak:** Tampilan default menyajikan KPI tahun berjalan, dilengkapi *Dropdown Filter* untuk melihat data tahun mundur (*back-date*). Terdapat tombol khusus untuk melihat laporan ringkasan (**Report Summary**) dari seluruh pencapaian KPI sekaligus **mengekspor/menerbitkannya ke dalam format file PDF yang terformat rapi**. Fitur PDF ini memudahkan tim SPI menyerahkan laporan fisik/digital kepada pihak atau audiens meeting yang tidak memiliki akses langsung ke dalam sistem.
+### Modul 4: Target & Capaian Kinerja (RKA / KPI Dewan Komisaris)
+- **Menu Mandiri:** Ditempatkan sebagai menu tersendiri di *Sidebar* agar pengelolaan Rencana Kerja dan Anggaran (RKA) / KPI Dewan Komisaris dan Komite Audit lebih terfokus.
+- **Fleksibilitas Jumlah Indikator:** Tampilan kartu indikator bersifat **100% dinamis** (tidak dibatasi hanya 4 kotak), mampu menampung 10 atau lebih indikator beserta sub-indikator/catatan sesuai dokumen RKA Komisaris.
+- **Struktur Data Master & Update Progres:** Kategori dan Periode/Tahun ditarik dari Data Master, mendukung pembaruan realisasi berkala, polaritas (*Positive/Negative*), serta unggah bukti (*evidence*).
+- **Report Summary & Ekspor PDF Siap Cetak:** Rekapitulasi capaian RKA/KPI dapat diekspor menjadi file PDF resmi ber-Kop Dewan Komisaris untuk diserahkan kepada pihak/audiens rapat.
 
 ## 4. Alur Kerja Sistem (End-to-End Workflow)
-1. **Input & Approval:** Staf/Auditor menginput konsep surat atau Manager menjadwalkan rapat (Offline/Online) -> Manager SPI menyetujui surat keluar -> Sistem mengunci nomor otomatis dan mengatur hak akses berdasarkan tingkat kerahasiaan serta departemen tujuan.
-2. **Proses & Disposisi:** Surat masuk atau hasil keputusan rapat diteruskan menjadi instruksi (Disposisi) oleh Manager kepada Auditor dengan tenggat waktu.
-3. **Tindak Lanjut (Follow-Up):** Auditor menindaklanjuti disposisi, sedangkan Auditee mengunggah bukti penyelesaian/tanggapan pada surat eksternal yang ditujukan ke departemennya.
-4. **Pengarsipan & Cetak:** Dokumen, E-Notulen, dan Report Summary KPI yang selesai diproses tersimpan permanen di arsip elektronik sistem, dapat diunduh sebagai PDF resmi ber-kop surat, dan dapat dicari melalui fitur *Global Search* dan *Filter*.
+1. **Input & Approval:** Staf Sekretariat menginput konsep surat, surat masuk/tembusan, atau menjadwalkan rapat (dengan lampiran undangan fisik) -> Pimpinan menyetujui surat keluar -> Sistem mengunci nomor otomatis dan mengatur hak akses.
+2. **Proses & Disposisi Multi-Tujuan:** Surat masuk/tembusan didisposisikan oleh Pimpinan ke satu atau banyak penerima sekaligus -> Notifikasi langsung masuk ke akun masing-masing penerima -> Lembar disposisi dapat dicetak sebagai PDF resmi.
+3. **Konfirmasi Rapat & Tindak Lanjut:** Peserta rapat mengonfirmasi kehadiran (Hadir/Tidak Hadir) langsung dari email undangan -> Penerima disposisi dan PIC Departemen melaporkan tindak lanjut (*follow-up*).
+4. **Pengarsipan & Cetak:** Dokumen, Lembar Disposisi, E-Notulen, dan Report Summary RKA/KPI tersimpan permanen di arsip elektronik dan dapat diunduh sebagai PDF resmi ber-kop Dewan Komisaris.

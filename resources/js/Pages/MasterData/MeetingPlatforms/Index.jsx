@@ -32,7 +32,7 @@ export default function Index({ meetingPlatforms, filters }) {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Master Platform Meeting Online</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Kelola daftar opsi platform telekonferensi virtual SPI PT Bumi Siak Pusako</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Kelola daftar opsi platform telekonferensi virtual Dewan Komisaris PT Bumi Siak Pusako</p>
                     </div>
                     <button
                         onClick={() => { setSelectedPlatform(null); setIsModalOpen(true); }}
@@ -44,7 +44,7 @@ export default function Index({ meetingPlatforms, filters }) {
                 </div>
             }
         >
-            <Head title="Master Platform Rapat - SPI PT BSP" />
+            <Head title="Master Platform Rapat - Dewan Komisaris PT BSP" />
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <div className="relative max-w-md">

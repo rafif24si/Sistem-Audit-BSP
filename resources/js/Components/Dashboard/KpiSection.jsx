@@ -40,11 +40,16 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                         <Target className="h-5 w-5" />
                     </div>
                     <div>
-                        <h3 className="text-base font-bold text-gray-900 leading-tight">
-                            Indikator Kinerja Kunci (KPI) Satuan Pengawasan Intern
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base font-bold text-gray-900 leading-tight">
+                                Target &amp; Capaian Kinerja (RKA Dewan Komisaris &amp; Komite Audit)
+                            </h3>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                {kpis.length} Indikator
+                            </span>
+                        </div>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Pencatatan target & realisasi capaian pengawasan audit tahunan secara fleksibel
+                            Pencatatan target &amp; realisasi capaian kinerja tahunan Dewan Komisaris secara fleksibel tanpa batas jumlah indikator
                         </p>
                     </div>
                 </div>

@@ -2,8 +2,10 @@
 
 namespace App\Services;
 
+use App\Models\Disposition;
 use App\Models\Letter;
 use App\Models\Meeting;
+use App\Models\MeetingAttendance;
 use App\Models\User;
 use App\Notifications\GeneralSystemNotification;
 use Carbon\Carbon;
@@ -39,8 +41,8 @@ class NotificationService
                 }
             }
 
-            // 2. Pending Dispositions for Incoming Letters
-            $pendingDispositions = Letter::where('direction', 'incoming')
+            // 2. Pending Dispositions for Incoming / CC Letters
+            $pendingDispositions = Letter::whereIn('direction', ['incoming', 'cc'])
                 ->doesntHave('dispositions')
                 ->latest()
                 ->take(5)
@@ -49,7 +51,7 @@ class NotificationService
             foreach ($pendingDispositions as $letter) {
                 if (! self::hasNotification($user, 'letter_disposition', (string) $letter->id)) {
                     $user->notify(new GeneralSystemNotification([
-                        'title' => 'Disposisi Surat Masuk',
+                        'title' => 'Disposisi Surat Masuk / Tembusan',
                         'message' => "Surat {$letter->letter_number} dari {$letter->sender} belum diberi lembar arahan disposisi.",
                         'url' => route('dispositions.index'),
                         'type' => 'disposition',
@@ -60,12 +62,42 @@ class NotificationService
             }
         }
 
-        // 3. Pending Follow-Up for External Letters (Hanya surat yang sudah disetujui / sah atau surat masuk)
+        // 2b. Assigned Pending Dispositions (Multi-Recipient Sync)
+        $assignedDispositions = Disposition::with(['letter', 'sender'])
+            ->where(function ($q) use ($user) {
+                $q->whereHas('recipients', function ($rq) use ($user) {
+                    $rq->where('user_id', $user->id)
+                        ->whereIn('status', ['pending', 'in_progress']);
+                })->orWhere(function ($legacy) use ($user) {
+                    $legacy->where('to_user_id', $user->id)
+                        ->whereIn('status', ['pending', 'in_progress']);
+                });
+            })
+            ->latest()
+            ->take(5)
+            ->get();
+
+        foreach ($assignedDispositions as $disp) {
+            if (! self::hasNotification($user, 'disposition_assigned', (string) $disp->id)) {
+                $letterNum = $disp->letter?->letter_number ?? '-';
+                $senderName = $disp->sender?->name ?? 'Pimpinan';
+                $user->notify(new GeneralSystemNotification([
+                    'title' => "Disposisi Baru: {$disp->instruction}",
+                    'message' => "{$senderName} meneruskan disposisi surat {$letterNum} (Sifat: {$disp->urgency}).",
+                    'url' => route('dispositions.index'),
+                    'type' => 'disposition',
+                    'reference_type' => 'disposition_assigned',
+                    'reference_id' => (string) $disp->id,
+                ]));
+            }
+        }
+
+        // 3. Pending Follow-Up for External Letters (Hanya surat yang sudah disetujui / sah atau masuk/tembusan)
         $followupQuery = Letter::where('scope', 'external')
             ->whereIn('followup_status', ['pending', 'in_progress'])
             ->where(function ($q) {
-                $q->where('direction', 'incoming')
-                  ->orWhere('approval_status', 'approved');
+                $q->whereIn('direction', ['incoming', 'cc'])
+                    ->orWhere('approval_status', 'approved');
             });
 
         if ($user->role === 'auditee') {
@@ -80,8 +112,8 @@ class NotificationService
         foreach ($pendingFollowups as $letter) {
             if (! self::hasNotification($user, 'letter_followup', (string) $letter->id)) {
                 $user->notify(new GeneralSystemNotification([
-                    'title' => 'Tindak Lanjut Audit Eksternal',
-                    'message' => "Tindak lanjut rekomendasi surat {$letter->letter_number}: {$letter->subject}",
+                    'title' => 'Tindak Lanjut Surat Eksternal',
+                    'message' => "Tindak lanjut surat {$letter->letter_number}: {$letter->subject}",
                     'url' => route('letters.external'),
                     'type' => 'followup',
                     'reference_type' => 'letter_followup',
@@ -118,7 +150,88 @@ class NotificationService
     }
 
     /**
-     * Notify Manager SPI & Super Admin when an auditor revises and resubmits a rejected letter.
+     * Notify all selected recipients immediately when a disposition is issued or updated.
+     */
+    public static function notifyDispositionRecipients(Disposition $disposition, array $recipientUserIds): void
+    {
+        if (empty($recipientUserIds)) {
+            return;
+        }
+
+        $disposition->loadMissing(['letter', 'sender']);
+        $letterNum = $disposition->letter?->letter_number ?? '-';
+        $subject = $disposition->letter?->subject ?? '';
+        $senderName = $disposition->sender?->name ?? 'Dewan Komisaris';
+        $dueText = $disposition->due_date ? Carbon::parse($disposition->due_date)->format('d/m/Y') : '-';
+
+        $recipients = User::whereIn('id', array_unique($recipientUserIds))->get();
+
+        foreach ($recipients as $recipient) {
+            // Hapus notifikasi lama untuk disposisi ini agar muncul sebagai unread segar
+            $recipient->notifications()
+                ->where('data', 'like', '%"reference_id":"' . $disposition->id . '"%')
+                ->where('data', 'like', '%"reference_type":"disposition_assigned"%')
+                ->delete();
+
+            $recipient->notify(new GeneralSystemNotification([
+                'title' => "Disposisi Baru: {$disposition->instruction}",
+                'message' => "{$senderName} meneruskan disposisi surat {$letterNum}" . ($subject ? " ({$subject})" : '') . " • Sifat: {$disposition->urgency} • Tenggat: {$dueText}.",
+                'url' => route('dispositions.index'),
+                'type' => 'disposition',
+                'reference_type' => 'disposition_assigned',
+                'reference_id' => (string) $disposition->id,
+            ]));
+        }
+    }
+
+    /**
+     * Notify meeting creator (and sekretariat/super_admin) when an invitee responds via RSVP link.
+     */
+    public static function notifyMeetingRsvp(Meeting $meeting, MeetingAttendance $attendance): void
+    {
+        $participantLabel = $attendance->name ? "{$attendance->name} ({$attendance->email})" : $attendance->email;
+        $isDeclined = $attendance->status === 'declined';
+
+        $title = $isDeclined
+            ? 'Peserta Berhalangan Hadir (RSVP)'
+            : 'Konfirmasi Kehadiran Rapat (RSVP)';
+
+        $message = $isDeclined
+            ? "{$participantLabel} menyatakan TIDAK HADIR pada rapat \"{$meeting->title}\"."
+            : "{$participantLabel} telah mengonfirmasi HADIR pada rapat \"{$meeting->title}\".";
+
+        $targetUsers = collect();
+        if ($meeting->creator) {
+            $targetUsers->push($meeting->creator);
+        }
+
+        $superAdmins = User::where('role', 'super_admin')->get();
+        foreach ($superAdmins as $admin) {
+            if (! $targetUsers->contains('id', $admin->id)) {
+                $targetUsers->push($admin);
+            }
+        }
+
+        $refId = "{$meeting->id}_{$attendance->id}";
+        foreach ($targetUsers as $target) {
+            $target->notifications()
+                ->where('data', 'like', '%"reference_type":"meeting_rsvp"%')
+                ->where('data', 'like', '%"reference_id":"' . $refId . '"%')
+                ->delete();
+
+            $target->notify(new GeneralSystemNotification([
+                'title' => $title,
+                'message' => $message,
+                'url' => route('meetings.show', $meeting->id),
+                'type' => 'meeting',
+                'reference_type' => 'meeting_rsvp',
+                'reference_id' => $refId,
+            ]));
+        }
+    }
+
+    /**
+     * Notify Manager / Pimpinan & Super Admin when a rejected letter is revised and resubmitted.
      */
     public static function notifyResubmittedLetter(Letter $letter): void
     {
@@ -135,7 +248,6 @@ class NotificationService
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
         foreach ($managers as $mgr) {
-            // Hapus notifikasi approval lama untuk surat ini agar notifikasi baru masuk sebagai notifikasi segar/unread
             $mgr->notifications()
                 ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
                 ->where('data', 'like', '%"reference_type":"letter_approval"%')
@@ -143,7 +255,7 @@ class NotificationService
 
             $mgr->notify(new GeneralSystemNotification([
                 'title' => 'Revisi Surat Keluar Diajukan Kembali',
-                'message' => "Surat {$letter->letter_number} ({$letter->subject}) telah direvisi oleh Auditor dan diajukan kembali untuk persetujuan Anda.",
+                'message' => "Surat {$letter->letter_number} ({$letter->subject}) telah direvisi dan diajukan kembali untuk persetujuan Anda.",
                 'url' => $url,
                 'type' => 'approval',
                 'reference_type' => 'letter_approval',
@@ -153,7 +265,7 @@ class NotificationService
     }
 
     /**
-     * Notify letter creator (Auditor) about manager's approval or rejection decision.
+     * Notify letter creator about approval or rejection decision.
      */
     public static function notifyApprovalDecision(Letter $letter): void
     {
@@ -165,7 +277,6 @@ class NotificationService
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
         if ($letter->approval_status === 'rejected') {
-            // Hapus notifikasi revisi sebelumnya untuk surat ini jika ada
             $creator->notifications()
                 ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
                 ->where('data', 'like', '%"reference_type":"letter_revision"%')
@@ -173,7 +284,7 @@ class NotificationService
 
             $creator->notify(new GeneralSystemNotification([
                 'title' => 'Surat Keluar Perlu Revisi',
-                'message' => "Surat {$letter->letter_number} ditolak oleh Manager SPI" . ($letter->approval_notes ? ": \"{$letter->approval_notes}\"" : " dan memerlukan revisi."),
+                'message' => "Surat {$letter->letter_number} ditolak/diminta revisi oleh Pimpinan" . ($letter->approval_notes ? ": \"{$letter->approval_notes}\"" : '.'),
                 'url' => $url,
                 'type' => 'approval',
                 'reference_type' => 'letter_revision',
@@ -182,14 +293,13 @@ class NotificationService
         } elseif ($letter->approval_status === 'approved') {
             $creator->notify(new GeneralSystemNotification([
                 'title' => 'Surat Keluar Disetujui',
-                'message' => "Surat {$letter->letter_number} telah disetujui resmi oleh Manager SPI.",
+                'message' => "Surat {$letter->letter_number} telah disetujui resmi oleh Pimpinan.",
                 'url' => $url,
                 'type' => 'approval',
                 'reference_type' => 'letter_approved',
                 'reference_id' => (string) $letter->id,
             ]));
 
-            // Jika surat keluar ditujukan ke unit kerja/departemen Auditee, kirimkan pemberitahuan resmi
             if ($letter->recipient_department_id) {
                 $auditees = User::where('role', 'auditee')
                     ->where('department_id', $letter->recipient_department_id)
@@ -199,9 +309,9 @@ class NotificationService
                     if (! self::hasNotification($auditee, 'letter_received', (string) $letter->id)) {
                         $isFollowup = in_array($letter->followup_status, ['pending', 'in_progress']);
                         $auditee->notify(new GeneralSystemNotification([
-                            'title' => $isFollowup ? 'Tindak Lanjut Audit Eksternal' : 'Surat Keluar SPI Diterima',
+                            'title' => $isFollowup ? 'Tindak Lanjut Surat Eksternal' : 'Surat Resmi Diterima',
                             'message' => $isFollowup
-                                ? "Surat resmi {$letter->letter_number} telah disahkan Manager SPI. Mohon tindak lanjuti rekomendasi audit."
+                                ? "Surat resmi {$letter->letter_number} telah disahkan. Mohon tindak lanjuti arahan terkait."
                                 : "Surat resmi {$letter->letter_number} ({$letter->subject}) telah diterbitkan untuk unit kerja Anda.",
                             'url' => $url,
                             'type' => $isFollowup ? 'followup' : 'approval',
@@ -225,4 +335,3 @@ class NotificationService
             ->exists();
     }
 }
-

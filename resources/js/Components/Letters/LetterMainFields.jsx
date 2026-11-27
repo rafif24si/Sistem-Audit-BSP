@@ -40,6 +40,7 @@ export default function LetterMainFields({
                     >
                         <option value="incoming">Surat Masuk</option>
                         <option value="outgoing">Surat Keluar</option>
+                        <option value="cc">Surat Tembusan (CC)</option>
                     </select>
                 </div>
                 <div>
@@ -81,7 +82,7 @@ export default function LetterMainFields({
                 <TextInput
                     id="letter_number"
                     value={data.letter_number}
-                    placeholder="Contoh: 001/SPI/ST/X/2026"
+                    placeholder="Contoh: 001/DK-BSP/UM/X/2026"
                     className="mt-1 block w-full font-mono text-sm"
                     onChange={(e) => setData('letter_number', e.target.value)}
                     required
@@ -113,11 +114,11 @@ export default function LetterMainFields({
                     {data.direction === 'outgoing' && (
                         <button
                             type="button"
-                            onClick={() => setData('sender', 'Satuan Pengawasan Intern (SPI) PT BSP')}
+                            onClick={() => setData('sender', 'Dewan Komisaris PT Bumi Siak Pusako')}
                             className="text-[11px] font-semibold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded shadow-2xs transition"
-                            title="Set pengirim otomatis ke SPI PT BSP"
+                            title="Set pengirim otomatis ke Dewan Komisaris PT BSP"
                         >
-                            + Set: SPI PT BSP
+                            + Set: Dewan Komisaris PT BSP
                         </button>
                     )}
                 </div>

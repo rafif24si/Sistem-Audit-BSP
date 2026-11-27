@@ -52,7 +52,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                         </Link>
                         <div>
                             <h2 className="text-xl font-bold text-gray-900 leading-tight">Risalah E-Notulen Rapat</h2>
-                            <p className="text-xs text-gray-500 mt-0.5">{meeting.meeting_type} &bull; Satuan Pengawasan Intern PT BSP</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{meeting.meeting_type} &bull; Dewan Komisaris PT Bumi Siak Pusako</p>
                         </div>
                     </div>
                     <div className="flex items-center space-x-2.5">
@@ -72,7 +72,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                 </div>
             }
         >
-            <Head title={`E-Notulen: ${meeting.title} - SPI PT BSP`} />
+            <Head title={`E-Notulen: ${meeting.title} - Dewan Komisaris PT BSP`} />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <MeetingInfoSidebar meeting={meeting} inviteesList={inviteesList} />
@@ -82,7 +82,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                     <div className="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100">
                         <div className="border-b border-gray-100 pb-4 mb-6">
                             <h3 className="text-lg font-bold text-gray-900">Catatan E-Notulen Digital (Level Eksekutif)</h3>
-                            <p className="text-xs text-gray-500 mt-0.5">Hasil resmi musyawarah 6 poin notulen Dewan Komisaris, Direksi, dan Pengawas SPI</p>
+                            <p className="text-xs text-gray-500 mt-0.5">Hasil resmi musyawarah 6 poin notulen Dewan Komisaris, Direksi, dan Komite Audit PT BSP</p>
                         </div>
 
                         {!isSelesai ? (

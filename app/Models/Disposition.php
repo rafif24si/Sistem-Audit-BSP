@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Disposition extends Model
@@ -45,5 +46,10 @@ class Disposition extends Model
     public function recipient(): BelongsTo
     {
         return $this->belongsTo(User::class, 'to_user_id')->withTrashed();
+    }
+
+    public function recipients(): HasMany
+    {
+        return $this->hasMany(DispositionRecipient::class);
     }
 }

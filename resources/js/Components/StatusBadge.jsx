@@ -77,13 +77,52 @@ export default function StatusBadge({ status, type = 'status' }) {
             label = map[status].label;
             style = map[status].style;
         }
+    } else if (type === 'direction') {
+        const map = {
+            incoming: {
+                label: 'Surat Masuk',
+                style: 'bg-blue-100 text-blue-800 border-blue-200',
+            },
+            outgoing: {
+                label: 'Surat Keluar',
+                style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            },
+            cc: {
+                label: 'Tembusan',
+                style: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            },
+        };
+        if (map[status]) {
+            label = map[status].label;
+            style = map[status].style;
+        }
     } else if (type === 'urgency') {
         const map = {
             Biasa: 'bg-emerald-100 text-emerald-800 border-emerald-200',
             Segera: 'bg-blue-100 text-blue-800 border-blue-200',
+            Rahasia: 'bg-red-100 text-red-800 border-red-200 font-bold',
             Kilat: 'bg-red-100 text-red-800 border-red-200 font-bold',
         };
         if (map[status]) style = map[status];
+    } else if (type === 'rsvp_status') {
+        const map = {
+            attending: {
+                label: 'Hadir',
+                style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            },
+            declined: {
+                label: 'Tidak Hadir',
+                style: 'bg-red-100 text-red-800 border-red-200',
+            },
+            pending: {
+                label: 'Menunggu Konfirmasi',
+                style: 'bg-amber-100 text-amber-800 border-amber-200',
+            },
+        };
+        if (map[status]) {
+            label = map[status].label;
+            style = map[status].style;
+        }
     } else if (type === 'meeting_status') {
         const map = {
             Terjadwal: 'bg-blue-100 text-blue-800 border-blue-200',

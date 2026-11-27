@@ -134,7 +134,7 @@ export default function PermissionCrudMatrix({ user, allPermissions = [] }) {
                 <table className="min-w-full divide-y divide-gray-200 text-xs">
                     <thead className="bg-slate-50 text-gray-700 font-bold uppercase tracking-wider">
                         <tr>
-                            <th className="px-4 py-3 text-left">Modul Fitur SPI</th>
+                            <th className="px-4 py-3 text-left">Modul Fitur Sistem</th>
                             <th className="px-3 py-3 text-center w-20">Lihat (R)</th>
                             <th className="px-3 py-3 text-center w-20">Tambah (C)</th>
                             <th className="px-3 py-3 text-center w-20">Ubah (U)</th>

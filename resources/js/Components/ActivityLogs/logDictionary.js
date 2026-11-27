@@ -90,6 +90,7 @@ export const VALUE_LABELS = {
     external: 'Surat Eksternal',
     incoming: 'Surat Masuk',
     outgoing: 'Surat Keluar',
+    cc: 'Surat Tembusan',
 
     // Status Tindak Lanjut
     not_required: 'Tidak Diperlukan',
@@ -112,10 +113,10 @@ export const VALUE_LABELS = {
     cancelled: 'Dibatalkan',
 
     // Role
-    super_admin: 'Super Admin',
-    manager_spi: 'Manager SPI',
-    auditor: 'Auditor SPI',
-    auditee: 'Auditee (PIC Departemen)',
+    super_admin: 'Super Admin Komisaris',
+    manager_spi: 'Komisaris / Komite Audit',
+    auditor: 'Staf Sekretariat',
+    auditee: 'PIC Departemen',
 
     // Polarisasi KPI
     maximize: 'Maksimal (Semakin tinggi semakin baik)',

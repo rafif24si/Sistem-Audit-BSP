@@ -67,8 +67,8 @@ export default function Internal({ letters, departments = [], employees = [], se
             header={
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Internal SPI</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pencatatan korespondensi surat masuk & keluar antar departemen internal PT BSP</p>
+                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Internal Dewan Komisaris</h2>
+                        <p className="text-xs text-gray-500 mt-0.5">Pencatatan korespondensi surat masuk, keluar &amp; tembusan antar departemen internal PT BSP</p>
                     </div>
                     {canManage && (
                         <button
@@ -82,7 +82,7 @@ export default function Internal({ letters, departments = [], employees = [], se
                 </div>
             }
         >
-            <Head title="Surat Internal - SPI PT BSP" />
+            <Head title="Surat Internal - Dewan Komisaris PT BSP" />
 
             <FilterBar
                 search={search}
@@ -109,6 +109,7 @@ export default function Internal({ letters, departments = [], employees = [], se
                     <option value="">Semua Arah</option>
                     <option value="incoming">Surat Masuk</option>
                     <option value="outgoing">Surat Keluar</option>
+                    <option value="cc">Surat Tembusan (CC)</option>
                 </FilterSelect>
 
                 <FilterSelect

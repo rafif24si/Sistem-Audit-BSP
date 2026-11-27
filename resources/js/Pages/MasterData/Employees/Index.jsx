@@ -46,7 +46,7 @@ export default function Index({ employees, departments = [], filters }) {
                 </div>
             }
         >
-            <Head title="Master Pegawai - SPI PT BSP" />
+            <Head title="Master Pegawai - Dewan Komisaris PT BSP" />
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -17,7 +17,7 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                         <div>
                             <h3 className="text-base font-bold">Detail Lengkap {isInternal ? 'Surat Internal' : 'Surat Eksternal'}</h3>
                             <p className="text-xs text-emerald-200">
-                                {letter.letter_number} • {letter.direction === 'incoming' ? 'Surat Masuk' : 'Surat Keluar'}
+                                {letter.letter_number} • {letter.direction === 'incoming' ? 'Surat Masuk' : letter.direction === 'cc' ? 'Surat Tembusan' : 'Surat Keluar'}
                             </p>
                         </div>
                     </div>
@@ -40,7 +40,7 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                             <div>
                                 {isInternal ? (
                                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">
-                                        Internal SPI
+                                        Internal PT BSP
                                     </span>
                                 ) : (
                                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-purple-100 text-purple-800">
@@ -57,18 +57,14 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                         <div className="space-y-1">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Arah Dokumen</span>
                             <div>
-                                {letter.direction === 'incoming' ? (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-blue-100 text-blue-800">
-                                        <ArrowDownLeft className="h-3 w-3 me-1" /> Surat Masuk
-                                    </span>
-                                ) : (
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">
-                                        <ArrowUpRight className="h-3 w-3 me-1" /> Surat Keluar
-                                    </span>
-                                )}
+                                <StatusBadge status={letter.direction} type="direction" />
                             </div>
                             <p className="text-[10px] text-gray-500 leading-tight">
-                                {letter.direction === 'incoming' ? 'Diterima oleh SPI PT BSP' : 'Diterbitkan keluar oleh SPI'}
+                                {letter.direction === 'incoming'
+                                    ? 'Diterima Dewan Komisaris'
+                                    : letter.direction === 'cc'
+                                        ? 'Tembusan untuk diketahui'
+                                        : 'Diterbitkan Dewan Komisaris'}
                             </p>
                         </div>
 
@@ -80,9 +76,9 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                             </div>
                             <p className="text-[10px] text-gray-500 leading-tight">
                                 {letter.confidentiality === 'Biasa' && 'Informasi terbuka umum'}
-                                {letter.confidentiality === 'Terbatas' && 'Terbatas SPI & auditee'}
+                                {letter.confidentiality === 'Terbatas' && 'Terbatas Komisaris & PIC'}
                                 {letter.confidentiality === 'Rahasia' && 'Akses pejabat berwenang'}
-                                {letter.confidentiality === 'Sangat Rahasia' && 'Klasifikasi audit tertinggi'}
+                                {letter.confidentiality === 'Sangat Rahasia' && 'Klasifikasi kerahasiaan tertinggi'}
                                 {!['Biasa', 'Terbatas', 'Rahasia', 'Sangat Rahasia'].includes(letter.confidentiality) && 'Tingkat akses dokumen'}
                             </p>
                         </div>
@@ -94,12 +90,12 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                                 <StatusBadge status={letter.approval_status} type="approval_status" />
                             </div>
                             <p className="text-[10px] text-gray-500 leading-tight">
-                                {letter.direction === 'incoming'
+                                {letter.direction === 'incoming' || letter.direction === 'cc'
                                     ? 'Tercatat sah dalam arsip'
                                     : letter.approval_status === 'approved'
-                                        ? 'Disahkan Pimpinan SPI'
+                                        ? 'Disahkan Pimpinan Komisaris'
                                         : letter.approval_status === 'pending_approval' || letter.approval_status === 'pending'
-                                            ? 'Menunggu review Manager'
+                                            ? 'Menunggu review Pimpinan'
                                             : 'Perlu revisi arahan'}
                             </p>
                         </div>

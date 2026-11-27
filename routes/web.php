@@ -13,6 +13,11 @@ Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'ind
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
+// Konfirmasi Kehadiran Rapat (RSVP Publik via Token Email)
+Route::get('/meetings/rsvp/{token}/{status}', [\App\Http\Controllers\MeetingController::class, 'respondRsvp'])
+    ->whereIn('status', ['attending', 'declined'])
+    ->name('meetings.rsvp');
+
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -44,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/dispositions', [\App\Http\Controllers\DispositionController::class, 'store'])->name('dispositions.store');
     Route::put('/dispositions/{disposition}', [\App\Http\Controllers\DispositionController::class, 'update'])->name('dispositions.update');
     Route::patch('/dispositions/{disposition}/status', [\App\Http\Controllers\DispositionController::class, 'updateStatus'])->name('dispositions.update-status');
+    Route::get('/dispositions/{disposition}/pdf', [\App\Http\Controllers\DispositionController::class, 'exportPdf'])->name('dispositions.pdf');
     Route::delete('/dispositions/{disposition}', [\App\Http\Controllers\DispositionController::class, 'destroy'])->name('dispositions.destroy');
 
     // Manajemen Rapat & E-Notulen
@@ -53,6 +59,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'update'])->name('meetings.update');
     Route::patch('/meetings/{meeting}/status', [\App\Http\Controllers\MeetingController::class, 'updateStatus'])->name('meetings.update-status');
     Route::patch('/meetings/{meeting}/minutes', [\App\Http\Controllers\MeetingController::class, 'updateMinutes'])->name('meetings.update-minutes');
+    Route::patch('/meetings/{meeting}/rsvp', [\App\Http\Controllers\MeetingController::class, 'respondRsvpInApp'])->name('meetings.rsvp-self');
     Route::delete('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'destroy'])->name('meetings.destroy');
     Route::get('/meetings/{meeting}/download', [\App\Http\Controllers\MeetingController::class, 'downloadAttachment'])->name('meetings.download');
     Route::get('/meetings/{meeting}/pdf', [\App\Http\Controllers\MeetingController::class, 'exportPdf'])->name('meetings.pdf');

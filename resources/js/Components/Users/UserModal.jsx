@@ -176,10 +176,10 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
                                     ))
                                 ) : (
                                     <>
-                                        <option value="super_admin">Super Admin</option>
-                                        <option value="manager_spi">Manager SPI</option>
-                                        <option value="auditor">Auditor / Staf SPI</option>
-                                        <option value="auditee">Auditee (PIC Dept)</option>
+                                        <option value="super_admin">Super Admin Komisaris</option>
+                                        <option value="manager_spi">Komisaris / Komite Audit</option>
+                                        <option value="auditor">Staf Sekretariat</option>
+                                        <option value="auditee">PIC Departemen</option>
                                     </>
                                 )}
                             </select>

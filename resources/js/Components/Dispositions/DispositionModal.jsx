@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import RecipientMultiSelect from '@/Components/Dispositions/RecipientMultiSelect';
 import { X, Send } from 'lucide-react';
 
 export default function DispositionModal({
@@ -14,11 +15,11 @@ export default function DispositionModal({
     dispositionInstructions = [],
 }) {
     const isEdit = !!disposition;
-    const defaultInstruction = dispositionInstructions[0]?.name || 'Ditindaklanjuti';
+    const defaultInstruction = dispositionInstructions[0]?.name || 'Untuk Ditindaklanjuti';
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         letter_id: incomingLetters[0]?.id || '',
-        to_user_id: staffUsers[0]?.id || '',
+        recipient_ids: staffUsers[0]?.id ? [Number(staffUsers[0].id)] : [],
         urgency: 'Biasa',
         instruction: defaultInstruction,
         due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -26,12 +27,19 @@ export default function DispositionModal({
     });
 
     useEffect(() => {
-        const initialInstruction = dispositionInstructions[0]?.name || 'Ditindaklanjuti';
+        const initialInstruction = dispositionInstructions[0]?.name || 'Untuk Ditindaklanjuti';
         if (disposition) {
+            const existingRecipientIds =
+                Array.isArray(disposition.recipients) && disposition.recipients.length > 0
+                    ? disposition.recipients.map((r) => Number(r.user_id))
+                    : disposition.to_user_id
+                      ? [Number(disposition.to_user_id)]
+                      : [];
+
             setData({
                 letter_id: disposition.letter_id || '',
-                to_user_id: disposition.to_user_id || '',
-                urgency: disposition.urgency || 'Biasa',
+                recipient_ids: existingRecipientIds,
+                urgency: disposition.urgency === 'Kilat' ? 'Rahasia' : (disposition.urgency || 'Biasa'),
                 instruction: disposition.instruction || initialInstruction,
                 due_date: disposition.due_date ? disposition.due_date.substring(0, 10) : '',
                 notes: disposition.notes || '',
@@ -40,7 +48,7 @@ export default function DispositionModal({
             reset();
             setData({
                 letter_id: incomingLetters[0]?.id || '',
-                to_user_id: staffUsers[0]?.id || '',
+                recipient_ids: staffUsers[0]?.id ? [Number(staffUsers[0].id)] : [],
                 urgency: 'Biasa',
                 instruction: initialInstruction,
                 due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -50,6 +58,12 @@ export default function DispositionModal({
     }, [disposition, isOpen, dispositionInstructions]);
 
     if (!isOpen) return null;
+
+    const getDirectionLabel = (dir) => {
+        if (dir === 'incoming') return 'Masuk';
+        if (dir === 'cc') return 'Tembusan';
+        return 'Keluar';
+    };
 
     const submit = (e) => {
         e.preventDefault();
@@ -85,7 +99,7 @@ export default function DispositionModal({
                     </button>
                 </div>
 
-                <form onSubmit={submit} className="p-6 space-y-4">
+                <form onSubmit={submit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
                     <div>
                         <InputLabel htmlFor="letter_id" value="Pilih Surat yang Didisposisikan" />
                         <select
@@ -100,7 +114,7 @@ export default function DispositionModal({
                             ) : (
                                 incomingLetters.map((l) => (
                                     <option key={l.id} value={l.id}>
-                                        [{l.scope === 'internal' ? 'Internal' : 'Eksternal'} - {l.direction === 'incoming' ? 'Masuk' : 'Keluar'}] {l.letter_number} — {l.subject} ({l.sender})
+                                        [{l.scope === 'internal' ? 'Internal' : 'Eksternal'} - {getDirectionLabel(l.direction)}] {l.letter_number} — {l.subject} ({l.sender})
                                     </option>
                                 ))
                             )}
@@ -108,26 +122,16 @@ export default function DispositionModal({
                         <InputError message={errors.letter_id} className="mt-1" />
                     </div>
 
-                    <div>
-                        <InputLabel htmlFor="to_user_id" value="Diteruskan Kepada (Auditor / Staf SPI)" />
-                        <select
-                            id="to_user_id"
-                            value={data.to_user_id}
-                            onChange={(e) => setData('to_user_id', e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
-                        >
-                            {staffUsers.map((u) => (
-                                <option key={u.id} value={u.id}>
-                                    {u.name} — {u.role.toUpperCase()} {u.department ? `(${u.department.code})` : ''}
-                                </option>
-                            ))}
-                        </select>
-                        <InputError message={errors.to_user_id} className="mt-1" />
-                    </div>
+                    <RecipientMultiSelect
+                        staffUsers={staffUsers}
+                        selectedIds={data.recipient_ids}
+                        onChange={(ids) => setData('recipient_ids', ids)}
+                        error={errors.recipient_ids || errors.to_user_id}
+                    />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <InputLabel htmlFor="urgency" value="Derajat Kecepatan" />
+                            <InputLabel htmlFor="urgency" value="Sifat Surat" />
                             <select
                                 id="urgency"
                                 value={data.urgency}
@@ -136,7 +140,7 @@ export default function DispositionModal({
                             >
                                 <option value="Biasa">Biasa</option>
                                 <option value="Segera">Segera</option>
-                                <option value="Kilat">Kilat</option>
+                                <option value="Rahasia">Rahasia</option>
                             </select>
                             <InputError message={errors.urgency} className="mt-1" />
                         </div>
@@ -156,10 +160,10 @@ export default function DispositionModal({
                                     ))
                                 ) : (
                                     <>
-                                        <option value="Ditindaklanjuti">Ditindaklanjuti</option>
+                                        <option value="Untuk Ditindaklanjuti">Untuk Ditindaklanjuti</option>
                                         <option value="Untuk Diketahui">Untuk Diketahui</option>
-                                        <option value="Dibalas">Dibalas</option>
-                                        <option value="Dikoordinasikan">Dikoordinasikan</option>
+                                        <option value="Untuk Dibalas">Untuk Dibalas</option>
+                                        <option value="Untuk Dikoordinasikan">Untuk Dikoordinasikan</option>
                                         <option value="Dipelajari">Dipelajari</option>
                                         <option value="Diarsipkan">Diarsipkan</option>
                                     </>
@@ -188,7 +192,7 @@ export default function DispositionModal({
                             id="notes"
                             rows={3}
                             value={data.notes}
-                            placeholder="Tuliskan arahan spesifik Manager SPI untuk staf..."
+                            placeholder="Tuliskan arahan spesifik Dewan Komisaris / Pimpinan untuk penerima disposisi..."
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             onChange={(e) => setData('notes', e.target.value)}
                         />
@@ -205,8 +209,8 @@ export default function DispositionModal({
                         </button>
                         <button
                             type="submit"
-                            disabled={processing}
-                            className="rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20] disabled:opacity-75"
+                            disabled={processing || data.recipient_ids.length === 0}
+                            className="rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20] disabled:opacity-50"
                         >
                             {processing ? 'Memproses...' : (isEdit ? 'Simpan Perubahan' : 'Terbitkan Disposisi')}
                         </button>

@@ -56,14 +56,16 @@ export default function Index({
         <AuthenticatedLayout
             header={
                 <div>
-                    <h2 className="text-xl font-bold text-gray-900 leading-tight">Target & Capaian KPI SPI</h2>
+                    <h2 className="text-xl font-bold text-gray-900 leading-tight">
+                        Target &amp; Capaian Kinerja (RKA Dewan Komisaris)
+                    </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
-                        Pengelolaan indikator kinerja kunci tahunan dan monitoring realisasi capaian pengawasan
+                        Pengelolaan indikator kinerja RKA Dewan Komisaris &amp; Komite Audit serta monitoring realisasi capaian tahunan
                     </p>
                 </div>
             }
         >
-            <Head title="Target & Capaian KPI - SPI PT BSP" />
+            <Head title="Target & Capaian Kinerja (RKA) - Dewan Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

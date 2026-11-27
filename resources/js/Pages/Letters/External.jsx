@@ -67,8 +67,8 @@ export default function External({ letters, departments = [], employees = [], se
             header={
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Eksternal & Audit Follow-Up</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pelacakan korespondensi pihak eksternal, audit komite, dan pemantauan tindak lanjut</p>
+                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Eksternal &amp; Tindak Lanjut</h2>
+                        <p className="text-xs text-gray-500 mt-0.5">Pelacakan korespondensi pihak eksternal, tembusan, komite audit, dan pemantauan tindak lanjut</p>
                     </div>
                     {canManage && (
                         <button
@@ -82,7 +82,7 @@ export default function External({ letters, departments = [], employees = [], se
                 </div>
             }
         >
-            <Head title="Surat Eksternal & Follow-Up - SPI PT BSP" />
+            <Head title="Surat Eksternal & Follow-Up - Dewan Komisaris PT BSP" />
 
             <FilterBar
                 search={search}
@@ -120,6 +120,7 @@ export default function External({ letters, departments = [], employees = [], se
                     <option value="">Semua Arah</option>
                     <option value="incoming">Surat Masuk</option>
                     <option value="outgoing">Surat Keluar</option>
+                    <option value="cc">Surat Tembusan (CC)</option>
                 </FilterSelect>
             </FilterBar>
 

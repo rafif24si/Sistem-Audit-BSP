@@ -13,7 +13,10 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
     const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMeeting, setSelectedMeeting] = useState(null);
-    const [selectedDetailMeeting, setSelectedDetailMeeting] = useState(null);
+    const [selectedDetailMeetingId, setSelectedDetailMeetingId] = useState(null);
+    const selectedDetailMeeting = selectedDetailMeetingId
+        ? meetings.data.find((m) => m.id === selectedDetailMeetingId) || null
+        : null;
     const [search, setSearch] = useState(filters.search || '');
     const [statusFilter, setStatusFilter] = useState(filters.status || '');
     const [typeFilter, setTypeFilter] = useState(filters.meeting_type || '');
@@ -58,8 +61,8 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
             header={
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Jadwal Rapat & E-Notulen</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pengelolaan agenda rapat audit (Entry/Exit Meeting) dan pencatatan notulen digital</p>
+                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Jadwal Rapat &amp; E-Notulen</h2>
+                        <p className="text-xs text-gray-500 mt-0.5">Pengelolaan agenda rapat Dewan Komisaris &amp; Komite Audit, RSVP kehadiran, dan notulen digital</p>
                     </div>
                     {canManage && (
                         <button
@@ -73,7 +76,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                 </div>
             }
         >
-            <Head title="Jadwal Rapat & E-Notulen - SPI PT BSP" />
+            <Head title="Jadwal Rapat & E-Notulen - Dewan Komisaris PT BSP" />
 
             <FilterBar
                 search={search}
@@ -126,7 +129,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                         key={m.id}
                         meeting={m}
                         canManage={canManage}
-                        onDetail={setSelectedDetailMeeting}
+                        onDetail={(item) => setSelectedDetailMeetingId(item.id)}
                         onEdit={(item) => { setSelectedMeeting(item); setIsModalOpen(true); }}
                         onDelete={handleDelete}
                     />
@@ -146,7 +149,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
 
             <MeetingDetailModal
                 isOpen={!!selectedDetailMeeting}
-                onClose={() => setSelectedDetailMeeting(null)}
+                onClose={() => setSelectedDetailMeetingId(null)}
                 meeting={selectedDetailMeeting}
             />
         </AuthenticatedLayout>

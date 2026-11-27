@@ -12,6 +12,9 @@ export default function MeetingTableRow({
     onDelete,
 }) {
     const inviteesList = Array.isArray(meeting.invitees) ? meeting.invitees : [];
+    const attendances = Array.isArray(meeting.attendances) ? meeting.attendances : [];
+    const attendingCount = attendances.filter((a) => a.status === 'attending').length;
+    const declinedCount = attendances.filter((a) => a.status === 'declined').length;
 
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
@@ -78,8 +81,20 @@ export default function MeetingTableRow({
                 </div>
                 <div className="flex items-center text-gray-500 mt-1">
                     <Users className="h-3.5 w-3.5 me-1 text-gray-400 shrink-0" />
-                    <span>{inviteesList.length} Peserta Undangan</span>
+                    <span>{attendances.length || inviteesList.length} Peserta Undangan</span>
                 </div>
+                {attendances.length > 0 && (
+                    <div className="flex items-center gap-1.5 mt-1 text-[10px]">
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
+                            Hadir: {attendingCount}
+                        </span>
+                        {declinedCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">
+                                Tolak: {declinedCount}
+                            </span>
+                        )}
+                    </div>
+                )}
             </td>
             <td className="px-6 py-4 whitespace-nowrap">
                 <StatusBadge status={meeting.confidentiality} type="confidentiality" />

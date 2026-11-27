@@ -14,7 +14,7 @@ export default function Sidebar({ isOpen, onClose }) {
 
     const navItems = [
         { name: 'Dashboard', href: route('dashboard'), icon: LayoutDashboard, active: url === '/dashboard' },
-        { name: 'Target & Capaian KPI', href: route('kpis.index'), icon: Target, active: url.startsWith('/kpis') },
+        { name: 'Target & Capaian Kinerja', href: route('kpis.index'), icon: Target, active: url.startsWith('/kpis') },
         { name: 'Dokumen Master SOP', href: route('documents.index'), icon: FileText, active: url.startsWith('/documents') },
         { name: 'Surat Internal', href: route('letters.internal'), icon: Mail, active: url.startsWith('/letters/internal') },
         { name: 'Surat Eksternal', href: route('letters.external'), icon: Send, active: url.startsWith('/letters/external') },
@@ -149,8 +149,8 @@ export default function Sidebar({ isOpen, onClose }) {
                 {/* Branding Footer */}
                 <div className="border-t border-white/10 p-3.5 flex-shrink-0">
                     <div className="rounded-xl bg-white/5 px-3 py-2 text-center ring-1 ring-white/10">
-                        <p className="text-xs font-bold tracking-wider text-white uppercase">SPI PT BSP</p>
-                        <p className="mt-0.5 text-[10px] font-medium text-emerald-200/80">Sistem Integrasi Audit</p>
+                        <p className="text-xs font-bold tracking-wider text-white uppercase">Dewan Komisaris PT BSP</p>
+                        <p className="mt-0.5 text-[10px] font-medium text-emerald-200/80">Sistem Integrasi Dewan Komisaris</p>
                     </div>
                 </div>
             </aside>

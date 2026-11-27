@@ -1,7 +1,7 @@
 import StatusBadge from '@/Components/StatusBadge';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { CheckSquare, CheckCircle2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { CheckSquare, CheckCircle2, ArrowDownLeft, ArrowUpRight, Copy } from 'lucide-react';
 
 export default function ExternalTableRow({
     letter,
@@ -55,6 +55,10 @@ export default function ExternalTableRow({
                     {letter.direction === 'incoming' ? (
                         <span className="inline-flex items-center font-semibold text-blue-700">
                             <ArrowDownLeft className="h-3 w-3 me-0.5 text-blue-500" /> Masuk
+                        </span>
+                    ) : letter.direction === 'cc' ? (
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold text-[10px]">
+                            <Copy className="h-2.5 w-2.5 me-0.5" /> Tembusan
                         </span>
                     ) : (
                         <span className="inline-flex items-center font-semibold text-emerald-700">

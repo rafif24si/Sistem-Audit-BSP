@@ -63,7 +63,7 @@ export default function PjsAssignmentCard({ user }) {
                     {isActive ? (
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                             <ShieldCheck className="h-3.5 w-3.5 me-1 text-emerald-600" />
-                            PJS AKTIF ({user.pjs_role === 'manager_spi' ? 'Manager SPI' : user.pjs_role})
+                            PJS AKTIF ({user.pjs_role === 'manager_spi' ? 'Pimpinan / Komite Audit' : user.pjs_role})
                         </span>
                     ) : isExpired ? (
                         <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">
@@ -93,7 +93,7 @@ export default function PjsAssignmentCard({ user }) {
                             onChange={(e) => setData('pjs_role', e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-xs font-semibold"
                         >
-                            <option value="manager_spi">Manager SPI (Satuan Pengawasan Intern)</option>
+                            <option value="manager_spi">Pimpinan / Komite Audit (Dewan Komisaris)</option>
                         </select>
                         <InputError message={errors.pjs_role} className="mt-1" />
                     </div>
@@ -126,7 +126,7 @@ export default function PjsAssignmentCard({ user }) {
                 </div>
 
                 <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs text-emerald-900 leading-relaxed">
-                    <strong>Ketentuan Otoritas PJS:</strong> Pengguna yang ditugaskan sebagai PJS akan memiliki hak akses penuh setara <em>Manager SPI</em> (menyetujui konsep surat keluar, menerbitkan disposisi, memimpin rapat). Setelah tanggal akhir penugasan terlewati, sistem secara otomatis menggugurkan seluruh hak akses PJS tersebut.
+                    <strong>Ketentuan Otoritas PJS:</strong> Pengguna yang ditugaskan sebagai PJS akan memiliki hak akses penuh setara <em>Pimpinan / Komite Audit</em> (menyetujui konsep surat keluar, menerbitkan disposisi, memimpin rapat). Setelah tanggal akhir penugasan terlewati, sistem secara otomatis menggugurkan seluruh hak akses PJS tersebut.
                 </div>
 
                 <div className="flex items-center justify-between pt-2">

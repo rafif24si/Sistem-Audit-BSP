@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Undangan Rapat - SPI PT Bumi Siak Pusako</title>
+    <title>Undangan Rapat - Dewan Komisaris PT Bumi Siak Pusako</title>
     <style>
         body {
             font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -137,7 +137,7 @@
                 <img src="{{ $message->embed(public_path('images/logo.png')) }}" alt="Logo PT Bumi Siak Pusako" />
             @endif
             <h1>PT BUMI SIAK PUSAKO</h1>
-            <p>Satuan Pengawasan Intern (SPI) &bull; Sistem Integrasi Pengawasan</p>
+            <p>Dewan Komisaris &bull; Sistem Integrasi Dewan Komisaris</p>
         </div>
 
         <!-- Main Content -->
@@ -145,12 +145,12 @@
             <span class="badge-title">Undangan Rapat Resmi</span>
             
             <p style="font-size: 14px; margin-top: 0;">
-                Kepada Yth. <strong>Bapak/Ibu Peserta Rapat</strong>,<br>
+                Kepada Yth. <strong>{{ isset($attendance) && $attendance ? ($attendance->name ?: $attendance->email) : 'Bapak/Ibu Peserta Rapat' }}</strong>,<br>
                 Di Tempat
             </p>
 
             <p style="font-size: 13px; line-height: 1.6; color: #334155;">
-                Dengan hormat, bersama ini Satuan Pengawasan Intern (SPI) PT Bumi Siak Pusako mengundang Bapak/Ibu untuk menghadiri agenda rapat audit internal dengan rincian sebagai berikut:
+                Dengan hormat, bersama ini Sekretariat Dewan Komisaris PT Bumi Siak Pusako mengundang Bapak/Ibu untuk menghadiri agenda rapat dengan rincian sebagai berikut:
             </p>
 
             <!-- Agenda Box -->
@@ -219,13 +219,38 @@
                 @endif
             </table>
 
+            @if($meeting->attachment_path)
+                <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 12px; color: #166534;">
+                    <strong>&#128206; Lampiran Undangan Fisik:</strong> Surat undangan / materi pendukung telah dilampirkan langsung pada email ini. Silakan unduh berkas lampiran untuk rincian lebih lanjut.
+                </div>
+            @endif
+
+            @if(isset($attendance) && $attendance && $attendance->token)
+                <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; text-align: center;">
+                    <div style="font-size: 13px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Konfirmasi Kehadiran (RSVP)</div>
+                    <div style="font-size: 12px; color: #64748b; margin-bottom: 14px;">
+                        Mohon konfirmasi kehadiran Bapak/Ibu dengan memilih salah satu tombol di bawah ini:
+                    </div>
+                    <div>
+                        <a href="{{ route('meetings.rsvp', ['token' => $attendance->token, 'status' => 'attending']) }}"
+                           style="display: inline-block; background-color: #16a34a; color: #ffffff !important; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-size: 13px; font-weight: 700; margin: 4px 6px;">
+                            &#10003; Saya Hadir
+                        </a>
+                        <a href="{{ route('meetings.rsvp', ['token' => $attendance->token, 'status' => 'declined']) }}"
+                           style="display: inline-block; background-color: #dc2626; color: #ffffff !important; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-size: 13px; font-weight: 700; margin: 4px 6px;">
+                            &#10005; Tidak Hadir
+                        </a>
+                    </div>
+                </div>
+            @endif
+
             <p style="font-size: 13px; line-height: 1.6; color: #334155;">
                 Mengingat pentingnya materi dan hasil keputusan yang akan disepakati, kami mengharapkan kehadiran Bapak/Ibu tepat pada waktu yang telah ditentukan.
             </p>
 
             <div style="margin-top: 28px; font-size: 13px; color: #334155;">
                 Hormat kami,<br>
-                <strong>Satuan Pengawasan Intern (SPI)</strong><br>
+                <strong>Sekretariat Dewan Komisaris</strong><br>
                 <span>PT Bumi Siak Pusako</span>
             </div>
         </div>
@@ -237,7 +262,7 @@
             Gedung Surya Dumai Lt. 4, 6 & 8, Jl. Jend. Sudirman No. 395, Pekanbaru, Riau 28116<br>
             Telp: (62-761) 855-764 &bull; Email: helpdesk@bsp.co.id &bull; Website: ptbsp.id<br>
             <span style="font-size: 10px; color: #94a3b8; display: block; margin-top: 8px;">
-                Email ini dibuat dan dikirim secara otomatis oleh Sistem Integrasi SPI PT BSP. Mohon tidak membalas langsung ke alamat ini.
+                Email ini dibuat dan dikirim secara otomatis oleh Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako. Mohon tidak membalas langsung ke alamat ini.
             </span>
         </div>
     </div>

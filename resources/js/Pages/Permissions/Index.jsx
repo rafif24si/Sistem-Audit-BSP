@@ -30,11 +30,11 @@ export default function Index({ users = [], selectedUser = null, permissions = [
             case 'super_admin':
                 return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">Super Admin</span>;
             case 'manager_spi':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Manager SPI</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Komisaris / Komite</span>;
             case 'auditor':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Auditor SPI</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Staf Sekretariat</span>;
             default:
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Auditee</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">PIC Departemen</span>;
         }
     };
 
@@ -51,7 +51,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                 </div>
             }
         >
-            <Head title="Kelola Hak Akses & PJS - SPI PT BSP" />
+            <Head title="Kelola Hak Akses & PJS - Dewan Komisaris PT BSP" />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Column: User Selection Directory */}
@@ -105,7 +105,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                                                     {getRoleBadge(u.role)}
                                                     {u.is_pjs_active || u.pjs_role ? (
                                                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                                            PJS SPI
+                                                            PJS Aktif
                                                         </span>
                                                     ) : null}
                                                 </div>

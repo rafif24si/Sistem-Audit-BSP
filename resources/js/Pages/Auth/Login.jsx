@@ -52,11 +52,11 @@ export default function Login({ status, canResetPassword }) {
 
     return (
         <GuestLayout
-            title="Masuk ke Akun Anda"
-            subtitle="Gunakan kredensial resmi internal SPI PT BSP"
+            title="Sistem Integrasi Dewan Komisaris"
+            subtitle="Masuk menggunakan kredensial resmi Dewan Komisaris PT Bumi Siak Pusako"
             logo="/images/logo.png"
         >
-            <Head title="Masuk - Sistem Integrasi SPI" />
+            <Head title="Masuk - Sistem Integrasi Dewan Komisaris PT BSP" />
 
             {status && (
                 <div className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm font-medium text-emerald-800 border border-emerald-200">

@@ -1,7 +1,7 @@
 import StatusBadge from '@/Components/StatusBadge';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
-import { CheckCircle2, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+import { CheckCircle2, ArrowDownLeft, ArrowUpRight, Copy } from 'lucide-react';
 
 export default function DispositionTableRow({
     disp,
@@ -12,7 +12,17 @@ export default function DispositionTableRow({
     onEdit,
     onDelete,
 }) {
-    const isRecipient = user?.id === disp.to_user_id;
+    const recipientsList =
+        Array.isArray(disp.recipients) && disp.recipients.length > 0
+            ? disp.recipients
+            : disp.recipient
+              ? [{ user_id: disp.to_user_id, user: disp.recipient }]
+              : [];
+
+    const recipientNames = recipientsList.map((r) => r.user?.name).filter(Boolean);
+    const isRecipient =
+        user?.id === disp.to_user_id ||
+        recipientsList.some((r) => Number(r.user_id) === Number(user?.id));
     const isSender = (user?.id === disp.from_user_id || user?.role === 'super_admin') && canManage;
 
     return (
@@ -21,6 +31,8 @@ export default function DispositionTableRow({
                 <ActionButtons
                     onView={() => onDetail(disp)}
                     viewTitle="Lihat Detail Lengkap"
+                    downloadHref={route('dispositions.pdf', disp.id)}
+                    downloadTitle="Unduh PDF Lembar Disposisi"
                     onEdit={isSender ? () => onEdit(disp) : undefined}
                     editTitle="Ubah Disposisi"
                     onDelete={isSender ? () => onDelete(disp) : undefined}
@@ -62,6 +74,10 @@ export default function DispositionTableRow({
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
                                 <ArrowDownLeft className="h-3 w-3 me-0.5 text-blue-600" /> Surat Masuk
                             </span>
+                        ) : disp.letter.direction === 'cc' ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                <Copy className="h-2.5 w-2.5 me-0.5 text-indigo-600" /> Tembusan
+                            </span>
                         ) : (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
                                 <ArrowUpRight className="h-3 w-3 me-0.5 text-amber-600" /> Surat Keluar
@@ -79,9 +95,25 @@ export default function DispositionTableRow({
                     </div>
                 )}
             </td>
-            <td className="px-6 py-4 whitespace-nowrap text-xs">
+            <td className="px-6 py-4 text-xs">
                 <div><span className="text-gray-400">Dari:</span> <span className="font-medium text-gray-800">{disp.sender?.name}</span></div>
-                <div className="mt-1"><span className="text-gray-400">Kepada:</span> <span className="font-medium text-emerald-800">{disp.recipient?.name}</span></div>
+                <div className="mt-1 flex flex-wrap items-center gap-1" title={recipientNames.join(', ')}>
+                    <span className="text-gray-400">Kepada:</span>
+                    {recipientNames.length === 0 ? (
+                        <span className="text-gray-400">-</span>
+                    ) : (
+                        <>
+                            <span className="font-medium text-emerald-800">
+                                {recipientNames.slice(0, 2).join(', ')}
+                            </span>
+                            {recipientNames.length > 2 && (
+                                <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    +{recipientNames.length - 2} lainnya
+                                </span>
+                            )}
+                        </>
+                    )}
+                </div>
             </td>
             <td className="px-6 py-4 whitespace-nowrap">
                 <StatusBadge status={disp.urgency} type="urgency" />

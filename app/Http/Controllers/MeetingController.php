@@ -4,15 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MeetingMinutesRequest;
 use App\Http\Requests\MeetingRequest;
+use App\Http\Requests\MeetingRsvpRequest;
 use App\Mail\MeetingInvitationMail;
 use App\Mail\MeetingUpdatedMail;
 use App\Models\Employee;
 use App\Models\Meeting;
+use App\Models\MeetingAttendance;
 use App\Models\MeetingPlatform;
 use App\Models\MeetingRoom;
 use App\Models\MeetingType;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\MeetingMailService;
+use App\Services\NotificationService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -39,7 +44,7 @@ class MeetingController extends Controller
         $meetingType = $request->input('meeting_type');
         $year = $request->input('year');
 
-        $query = Meeting::with('creator');
+        $query = Meeting::with(['creator', 'attendances']);
 
         if ($year) {
             $query->whereYear('meeting_date_start', $year);
@@ -47,10 +52,20 @@ class MeetingController extends Controller
 
         // Access filter: Auditee can only view meetings they are invited to or created
         if ($user->role === 'auditee') {
-            $query->where(function ($q) use ($user) {
+            $userEmails = $this->getUserMeetingEmails($user);
+            $query->where(function ($q) use ($user, $userEmails) {
                 $q->where('created_by', $user->id)
-                    ->orWhereJsonContains('invitees', $user->name)
-                    ->orWhereJsonContains('invitees', $user->email);
+                    ->orWhereJsonContains('invitees', $user->name);
+
+                foreach ($userEmails as $email) {
+                    $q->orWhereJsonContains('invitees', $email);
+                }
+
+                if (! empty($userEmails)) {
+                    $q->orWhereHas('attendances', function ($aq) use ($userEmails) {
+                        $aq->whereIn('email', $userEmails);
+                    });
+                }
             });
         }
 
@@ -130,21 +145,17 @@ class MeetingController extends Controller
 
         // Enforce Meeting Security (Auditee access check)
         if ($user->role === 'auditee') {
-            $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
-            $isInvited = in_array($user->name, $invitees) || in_array($user->email, $invitees);
-            $isCreator = $user->id === $meeting->created_by;
-
-            if (! $isInvited && ! $isCreator) {
+            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
                 abort(403, 'Akses Ditolak: Anda tidak terdaftar sebagai peserta dalam agenda rapat terbatas ini.');
             }
         }
 
-        $meeting->load('creator');
+        $meeting->load(['creator', 'attendances']);
 
         return Inertia::render('Meetings/Show', [
             'meeting' => $meeting,
             'canEditNotulen' => in_array($user->role, ['super_admin', 'manager_spi', 'auditor']) && $meeting->status === 'Selesai',
-            'canChangeStatus' => in_array($user->role, ['super_admin', 'manager_spi']),
+            'canChangeStatus' => in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs_active,
         ]);
     }
 
@@ -179,30 +190,23 @@ class MeetingController extends Controller
         $data['created_by'] = Auth::id();
         $meeting = Meeting::create($data);
 
-        // Distribusi email undangan otomatis ke setiap peserta rapat
-        $inviteeEmails = is_array($meeting->invitees) ? $meeting->invitees : [];
-        $sentCount = 0;
+        // Sinkronisasi daftar peserta ke tabel meeting_attendances (token RSVP unik)
+        $attendances = $this->syncMeetingAttendances($meeting);
+        $recipientCount = $attendances->count();
 
-        foreach ($inviteeEmails as $email) {
-            $email = trim((string) $email);
-            if (! empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                try {
-                    Mail::to($email)->send(new MeetingInvitationMail($meeting));
-                    $sentCount++;
-                } catch (\Throwable $e) {
-                    Log::warning("Gagal mengirim notifikasi email undangan rapat #{$meeting->id} ke {$email}: " . $e->getMessage());
-                }
-            }
+        // Distribusi email undangan secara asynchronous di background agar respon form instan
+        if ($recipientCount > 0) {
+            MeetingMailService::dispatchMeetingEmails($meeting, 'invitation');
         }
 
         $dateInfo = $meeting->meeting_date_start . ($meeting->meeting_date_end ? " s/d {$meeting->meeting_date_end}" : '');
         ActivityLogger::log(
             'CREATE_MEETING',
-            "Menjadwalkan rapat: {$meeting->title} ({$meeting->meeting_type}) pada {$dateInfo} (Email terkirim: {$sentCount})"
+            "Menjadwalkan rapat: {$meeting->title} ({$meeting->meeting_type}) pada {$dateInfo} (Antrean email: {$recipientCount} peserta)"
         );
 
         return redirect()->route('meetings.index')
-            ->with('success', "Jadwal rapat '{$meeting->title}' berhasil diterbitkan dan notifikasi email telah dikirim.");
+            ->with('success', "Jadwal rapat '{$meeting->title}' berhasil diterbitkan" . ($recipientCount > 0 ? " dan email undangan sedang dikirim ke {$recipientCount} peserta." : '.'));
     }
 
     /**
@@ -243,38 +247,31 @@ class MeetingController extends Controller
 
         $meeting->update($data);
 
+        // Sinkronisasi daftar peserta & token RSVP
+        $attendances = $this->syncMeetingAttendances($meeting);
+
         $newValues = $meeting->only([
             'title', 'meeting_type', 'meeting_mode', 'platform',
             'meeting_date_start', 'meeting_date_end', 'start_time', 'end_time',
             'location', 'confidentiality', 'status',
         ]);
 
-        // Kirim ulang notifikasi email revisi jika opsi dicentang
-        $sentCount = 0;
-        if ($isResendEmail) {
-            $inviteeEmails = is_array($meeting->invitees) ? $meeting->invitees : [];
-            foreach ($inviteeEmails as $email) {
-                $email = trim((string) $email);
-                if (! empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                    try {
-                        Mail::to($email)->send(new MeetingUpdatedMail($meeting));
-                        $sentCount++;
-                    } catch (\Throwable $e) {
-                        Log::warning("Gagal mengirim email revisi jadwal rapat #{$meeting->id} ke {$email}: " . $e->getMessage());
-                    }
-                }
-            }
+        // Kirim ulang notifikasi email revisi secara asynchronous di background jika opsi dicentang
+        $recipientCount = $attendances->count();
+        $dispatchedRevision = $isResendEmail && $recipientCount > 0;
+        if ($dispatchedRevision) {
+            MeetingMailService::dispatchMeetingEmails($meeting, 'updated');
         }
 
         ActivityLogger::logChange(
             'UPDATE_MEETING',
-            "Memperbarui agenda rapat: {$meeting->title}" . ($sentCount > 0 ? " (Email revisi terkirim: {$sentCount})" : ''),
+            "Memperbarui agenda rapat: {$meeting->title}" . ($dispatchedRevision ? " (Antrean email revisi: {$recipientCount} peserta)" : ''),
             $oldValues,
             $newValues
         );
 
         $successMessage = "Agenda rapat '{$meeting->title}' berhasil diperbarui" .
-            ($sentCount > 0 ? " dan email pemberitahuan revisi telah dikirim ke {$sentCount} peserta." : ".");
+            ($dispatchedRevision ? " dan email revisi sedang dikirim ke {$recipientCount} peserta." : '.');
 
         return redirect()->back()
             ->with('success', $successMessage);
@@ -387,10 +384,7 @@ class MeetingController extends Controller
         $user = Auth::user();
 
         if ($user->role === 'auditee') {
-            $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
-            $isInvited = in_array($user->name, $invitees) || in_array($user->email, $invitees);
-
-            if (! $isInvited && $user->id !== $meeting->created_by) {
+            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran rapat ini.');
             }
         }
@@ -416,10 +410,7 @@ class MeetingController extends Controller
 
         // Enforce Meeting Security (Auditee access check)
         if ($user->role === 'auditee') {
-            $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
-            $isInvited = in_array($user->name, $invitees) || in_array($user->email, $invitees);
-
-            if (! $isInvited && $user->id !== $meeting->created_by) {
+            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh PDF notulen rapat ini.');
             }
         }
@@ -457,5 +448,181 @@ class MeetingController extends Controller
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download($fileName);
+    }
+
+    /**
+     * Public RSVP response handler triggered from email invitation buttons.
+     */
+    public function respondRsvp(string $token, string $status): View
+    {
+        if (! in_array($status, ['attending', 'declined'], true)) {
+            abort(404, 'Status konfirmasi kehadiran tidak valid.');
+        }
+
+        $attendance = MeetingAttendance::with(['meeting.creator'])
+            ->where('token', $token)
+            ->firstOrFail();
+
+        $attendance->update([
+            'status' => $status,
+            'responded_at' => now(),
+        ]);
+
+        $meeting = $attendance->meeting;
+        if ($meeting) {
+            NotificationService::notifyMeetingRsvp($meeting, $attendance);
+
+            $statusText = $status === 'attending' ? 'HADIR' : 'TIDAK HADIR';
+            ActivityLogger::log(
+                'MEETING_RSVP',
+                "Konfirmasi RSVP ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}"
+            );
+        }
+
+        return view('meetings.rsvp_confirmation', [
+            'attendance' => $attendance,
+            'meeting' => $meeting,
+        ]);
+    }
+
+    /**
+     * In-app RSVP confirmation for logged-in invited participants.
+     */
+    public function respondRsvpInApp(MeetingRsvpRequest $request, Meeting $meeting): RedirectResponse
+    {
+        if ($meeting->status === 'Dibatalkan') {
+            return redirect()->back()
+                ->with('error', 'Konfirmasi kehadiran tidak dapat dilakukan karena agenda rapat telah dibatalkan.');
+        }
+
+        $user = Auth::user();
+        $userEmails = $this->getUserMeetingEmails($user);
+
+        $attendance = $meeting->attendances()
+            ->whereIn('email', $userEmails)
+            ->first();
+
+        if (! $attendance) {
+            abort(403, 'Akses Ditolak: Akun Anda tidak terdaftar dalam daftar undangan rapat ini.');
+        }
+
+        $status = $request->validated('status');
+        $oldStatus = $attendance->status;
+
+        $attendance->update([
+            'status' => $status,
+            'responded_at' => now(),
+        ]);
+
+        $meeting->loadMissing('creator');
+        NotificationService::notifyMeetingRsvp($meeting, $attendance);
+
+        $statusText = $status === 'attending' ? 'HADIR' : 'TIDAK HADIR';
+        ActivityLogger::logChange(
+            'MEETING_RSVP',
+            "Konfirmasi RSVP dalam aplikasi ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}",
+            ['status' => $oldStatus],
+            ['status' => $status]
+        );
+
+        $friendlyStatus = $status === 'attending' ? 'Hadir' : 'Tidak Hadir';
+
+        return redirect()->back()
+            ->with('success', "Konfirmasi kehadiran Anda sebagai '{$friendlyStatus}' berhasil disimpan.");
+    }
+
+    /**
+     * Collect normalized emails linked to a user (account email & employee master email).
+     *
+     * @return array<int, string>
+     */
+    private function getUserMeetingEmails(User $user): array
+    {
+        $user->loadMissing('employee');
+        $emails = array_filter([
+            strtolower(trim((string) $user->email)),
+            strtolower(trim((string) ($user->employee?->email ?? ''))),
+        ]);
+
+        return array_values(array_unique($emails));
+    }
+
+    /**
+     * Check whether a user is invited to a meeting by name, account email, or employee email.
+     */
+    private function isUserInvitedToMeeting(User $user, Meeting $meeting): bool
+    {
+        $userEmails = $this->getUserMeetingEmails($user);
+        $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
+        $normalizedInvitees = array_map(fn ($v) => strtolower(trim((string) $v)), $invitees);
+
+        if (in_array(strtolower(trim((string) $user->name)), $normalizedInvitees, true)) {
+            return true;
+        }
+
+        foreach ($userEmails as $email) {
+            if (in_array($email, $normalizedInvitees, true)) {
+                return true;
+            }
+        }
+
+        if (! empty($userEmails) && $meeting->attendances()->whereIn('email', $userEmails)->exists()) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Sync meeting invitee emails into meeting_attendances with unique tokens.
+     *
+     * @return \Illuminate\Database\Eloquent\Collection<int, MeetingAttendance>
+     */
+    private function syncMeetingAttendances(Meeting $meeting)
+    {
+        $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
+        $validEmails = [];
+        foreach ($invitees as $raw) {
+            $email = strtolower(trim((string) $raw));
+            if (! empty($email) && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $validEmails[$email] = $email;
+            }
+        }
+
+        $employeeNames = Employee::whereIn('email', array_values($validEmails))
+            ->get(['email', 'name'])
+            ->mapWithKeys(fn ($e) => [strtolower(trim($e->email)) => $e->name])
+            ->all();
+
+        $existing = $meeting->attendances()->get()->keyBy(fn ($a) => strtolower(trim($a->email)));
+
+        // Hapus peserta yang sudah dicabut dari daftar undangan
+        $emailsToKeep = array_keys($validEmails);
+        if (empty($emailsToKeep)) {
+            $meeting->attendances()->delete();
+        } else {
+            $meeting->attendances()
+                ->whereNotIn('email', $emailsToKeep)
+                ->delete();
+        }
+
+        foreach ($validEmails as $email) {
+            if ($existing->has($email)) {
+                $att = $existing->get($email);
+                if (! $att->name && isset($employeeNames[$email])) {
+                    $att->update(['name' => $employeeNames[$email]]);
+                }
+            } else {
+                MeetingAttendance::create([
+                    'meeting_id' => $meeting->id,
+                    'email' => $email,
+                    'name' => $employeeNames[$email] ?? null,
+                    'status' => 'pending',
+                    'token' => Str::random(40),
+                ]);
+            }
+        }
+
+        return $meeting->attendances()->orderBy('id')->get();
     }
 }

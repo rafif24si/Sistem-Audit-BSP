@@ -16,8 +16,10 @@ class DispositionRequest extends FormRequest
     {
         return [
             'letter_id' => ['required', 'exists:letters,id'],
-            'to_user_id' => ['required', 'exists:users,id'],
-            'urgency' => ['required', Rule::in(['Biasa', 'Segera', 'Kilat'])],
+            'to_user_id' => ['nullable', 'exists:users,id'],
+            'recipient_ids' => ['required_without:to_user_id', 'array', 'min:1'],
+            'recipient_ids.*' => ['integer', 'exists:users,id'],
+            'urgency' => ['required', Rule::in(['Biasa', 'Segera', 'Rahasia'])],
             'instruction' => ['required', 'string', 'max:100'],
             'notes' => ['nullable', 'string'],
             'due_date' => ['required', 'date'],
@@ -28,8 +30,10 @@ class DispositionRequest extends FormRequest
     {
         return [
             'letter_id.required' => 'Surat yang akan didisposisikan wajib dipilih.',
-            'to_user_id.required' => 'Auditor / staf penerima disposisi wajib dipilih.',
-            'urgency.required' => 'Derajat urgensi disposisi wajib dipilih.',
+            'recipient_ids.required_without' => 'Minimal satu penerima disposisi wajib dipilih.',
+            'recipient_ids.min' => 'Minimal satu penerima disposisi wajib dipilih.',
+            'urgency.required' => 'Sifat surat disposisi wajib dipilih.',
+            'urgency.in' => 'Sifat surat harus salah satu dari: Biasa, Segera, atau Rahasia.',
             'instruction.required' => 'Instruksi pimpinan wajib dipilih.',
             'due_date.required' => 'Tenggat waktu penyelesaian disposisi wajib diisi.',
         ];

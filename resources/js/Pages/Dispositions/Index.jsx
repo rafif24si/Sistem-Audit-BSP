@@ -53,7 +53,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
         { key: 'letter', label: 'Surat Terkait' },
         { key: 'instruction', label: 'Instruksi & Catatan' },
         { key: 'parties', label: 'Pemberi & Penerima' },
-        { key: 'urgency', label: 'Derajat' },
+        { key: 'urgency', label: 'Sifat Surat' },
         { key: 'status', label: 'Status' },
     ];
 
@@ -63,7 +63,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Lembar Disposisi Digital</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pendelegasian instruksi dan tindak lanjut pimpinan audit pada surat masuk SPI PT BSP</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Pendelegasian instruksi dan tindak lanjut pimpinan Dewan Komisaris PT Bumi Siak Pusako</p>
                     </div>
                     {canManage && (
                         <button
@@ -77,7 +77,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                 </div>
             }
         >
-            <Head title="Lembar Disposisi - SPI PT BSP" />
+            <Head title="Lembar Disposisi - Dewan Komisaris PT BSP" />
 
             {canManage && (
                 <div className="border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">
@@ -121,10 +121,10 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                     value={urgencyFilter}
                     onChange={(e) => { setUrgencyFilter(e.target.value); handleFilterChange({ urgency: e.target.value }); }}
                 >
-                    <option value="">Semua Derajat</option>
+                    <option value="">Semua Sifat Surat</option>
                     <option value="Biasa">Biasa</option>
                     <option value="Segera">Segera</option>
-                    <option value="Kilat">Kilat</option>
+                    <option value="Rahasia">Rahasia</option>
                 </FilterSelect>
 
                 <FilterSelect

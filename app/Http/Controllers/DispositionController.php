@@ -6,15 +6,19 @@ use App\Http\Requests\DispositionCompletionRequest;
 use App\Http\Requests\DispositionRequest;
 use App\Models\Disposition;
 use App\Models\DispositionInstruction;
+use App\Models\DispositionRecipient;
 use App\Models\Letter;
 use App\Models\User;
 use App\Services\ActivityLogger;
+use App\Services\NotificationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class DispositionController extends Controller
 {
@@ -36,33 +40,42 @@ class DispositionController extends Controller
         $status = $request->input('status');
         $year = $request->input('year');
 
-        $query = Disposition::with(['letter', 'sender', 'recipient']);
+        $query = Disposition::with([
+            'letter',
+            'sender.department',
+            'recipient.department',
+            'recipients.user.department',
+            'recipients.user.employee.department',
+        ]);
 
         if ($year) {
             $query->where(function ($q) use ($year) {
                 $q->whereHas('letter', function ($lq) use ($year) {
                     $lq->where('letter_number', 'like', "%/{$year}")
-                       ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
-                       ->orWhere(function ($fallback) use ($year) {
-                           $fallback->where('letter_number', 'not like', '%/%')
-                                    ->whereYear('letter_date', $year);
-                       });
+                        ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
+                        ->orWhere(function ($fallback) use ($year) {
+                            $fallback->where('letter_number', 'not like', '%/%')
+                                ->whereYear('letter_date', $year);
+                        });
                 })
                 ->orWhere(function ($fallback) use ($year) {
                     $fallback->whereDoesntHave('letter')
-                             ->whereYear('due_date', $year);
+                        ->whereYear('due_date', $year);
                 });
             });
         }
 
         if ($user->role === 'auditee' || $tab === 'received') {
-            $query->where('to_user_id', $user->id);
+            $query->where(function ($q) use ($user) {
+                $q->where('to_user_id', $user->id)
+                    ->orWhereHas('recipients', function ($rq) use ($user) {
+                        $rq->where('user_id', $user->id);
+                    });
+            });
         } elseif ($tab === 'given') {
             if ($user->role === 'super_admin') {
                 // Super Admin dapat melihat seluruh disposisi yang pernah diterbitkan
             } elseif ($user->role === 'manager_spi' || $user->is_pjs_active) {
-                // Mendukung mutasi karyawan: Manager SPI / PJS baru dapat melihat seluruh riwayat
-                // disposisi yang pernah diterbitkan oleh posisi Manager SPI (termasuk pejabat lama)
                 $query->where(function ($q) use ($user) {
                     $q->where('from_user_id', $user->id)
                         ->orWhereHas('sender', function ($sq) {
@@ -83,6 +96,9 @@ class DispositionController extends Controller
                 ->orWhereHas('recipient', function ($uq) use ($search) {
                     $uq->where('name', 'like', "%{$search}%");
                 })
+                ->orWhereHas('recipients.user', function ($uq) use ($search) {
+                    $uq->where('name', 'like', "%{$search}%");
+                })
                 ->orWhereHas('sender', function ($uq) use ($search) {
                     $uq->where('name', 'like', "%{$search}%");
                 })
@@ -101,29 +117,27 @@ class DispositionController extends Controller
 
         $dispositions = $query->orderByDesc('due_date')->orderByDesc('id')->paginate(10)->withQueryString();
 
-        // Get letters that can receive dispositions (both internal and external, incoming and outgoing)
         $incomingLetters = Letter::orderByDesc('letter_date')
             ->orderByDesc('id')
             ->limit(50)
             ->get(['id', 'letter_number', 'subject', 'sender', 'scope', 'direction', 'letter_date']);
 
-        // Get potential disposition recipients
-        $staffUsers = User::with('department')
-            ->whereIn('role', ['manager_spi', 'auditor', 'auditee'])
+        $staffUsers = User::with(['department', 'employee.department'])
+            ->whereIn('role', ['super_admin', 'manager_spi', 'auditor', 'auditee'])
             ->orderBy('name')
-            ->get(['id', 'name', 'role', 'department_id']);
+            ->get(['id', 'name', 'role', 'department_id', 'employee_id']);
 
-        // Pluck distinct available years from the last 4 digits of associated letter numbers
         $dispQuery = Disposition::with('letter');
         if ($user->role === 'auditee' || $tab === 'received') {
-            $dispQuery->where('to_user_id', $user->id);
+            $dispQuery->where(function ($q) use ($user) {
+                $q->where('to_user_id', $user->id)
+                    ->orWhereHas('recipients', fn ($rq) => $rq->where('user_id', $user->id));
+            });
         } elseif ($tab === 'given' && $user->role !== 'super_admin') {
             if ($user->role === 'manager_spi' || $user->is_pjs_active) {
                 $dispQuery->where(function ($q) use ($user) {
                     $q->where('from_user_id', $user->id)
-                        ->orWhereHas('sender', function ($sq) {
-                            $sq->withTrashed()->where('role', 'manager_spi');
-                        });
+                        ->orWhereHas('sender', fn ($sq) => $sq->withTrashed()->where('role', 'manager_spi'));
                 });
             } else {
                 $dispQuery->where('from_user_id', $user->id);
@@ -172,44 +186,84 @@ class DispositionController extends Controller
     }
 
     /**
-     * Store a newly created disposition.
+     * Store a newly created multi-recipient disposition.
      */
     public function store(DispositionRequest $request): RedirectResponse
     {
         $user = Auth::user();
         if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs && ! $user?->hasPermission('dispositions.manage')) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak memberikan lembar disposisi.');
+            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak menerbitkan lembar disposisi.');
         }
 
         $data = $request->validated();
+        $recipientIds = $this->extractRecipientIds($data);
+        unset($data['recipient_ids']);
+
         $data['from_user_id'] = Auth::id();
+        $data['to_user_id'] = $recipientIds[0] ?? null;
         $data['status'] = 'pending';
 
         $disposition = Disposition::create($data);
 
+        foreach ($recipientIds as $uid) {
+            DispositionRecipient::create([
+                'disposition_id' => $disposition->id,
+                'user_id' => $uid,
+                'status' => 'pending',
+            ]);
+        }
+
+        // Kirim notifikasi lonceng ke seluruh penerima disposisi
+        NotificationService::notifyDispositionRecipients($disposition, $recipientIds);
+
         $letter = Letter::find($data['letter_id']);
-        $recipient = User::find($data['to_user_id']);
+        $recipientNames = User::whereIn('id', $recipientIds)->pluck('name')->implode(', ');
 
         ActivityLogger::log(
             'CREATE_DISPOSITION',
-            "Memberikan disposisi instruksi '{$disposition->instruction}' pada surat {$letter?->letter_number} kepada {$recipient?->name}"
+            "Menerbitkan disposisi instruksi '{$disposition->instruction}' (Sifat: {$disposition->urgency}) pada surat {$letter?->letter_number} kepada: {$recipientNames}"
         );
 
         return redirect()->route('dispositions.index')
-            ->with('success', 'Lembar instruksi disposisi berhasil diterbitkan.');
+            ->with('success', 'Lembar disposisi berhasil diterbitkan dan notifikasi telah dikirim ke seluruh penerima.');
     }
 
     /**
-     * Update the specified disposition details.
+     * Update the specified disposition details and sync recipients.
      */
     public function update(DispositionRequest $request, Disposition $disposition): RedirectResponse
     {
-        if (! in_array(Auth::user()?->role, ['super_admin', 'manager_spi'])) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak memperbarui instruksi disposisi.');
+        $user = Auth::user();
+        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs_active) {
+            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak memperbarui instruksi disposisi.');
         }
 
         $data = $request->validated();
+        $recipientIds = $this->extractRecipientIds($data);
+        unset($data['recipient_ids']);
+
+        $data['to_user_id'] = $recipientIds[0] ?? $disposition->to_user_id;
         $disposition->update($data);
+
+        $existingUserIds = $disposition->recipients()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+        $toAdd = array_values(array_diff($recipientIds, $existingUserIds));
+        $toRemove = array_values(array_diff($existingUserIds, $recipientIds));
+
+        if (! empty($toRemove)) {
+            $disposition->recipients()->whereIn('user_id', $toRemove)->delete();
+        }
+
+        foreach ($toAdd as $uid) {
+            DispositionRecipient::firstOrCreate(
+                ['disposition_id' => $disposition->id, 'user_id' => $uid],
+                ['status' => 'pending']
+            );
+        }
+
+        // Notifikasi ulang penerima yang baru ditambahkan
+        if (! empty($toAdd)) {
+            NotificationService::notifyDispositionRecipients($disposition, $toAdd);
+        }
 
         ActivityLogger::log(
             'UPDATE_DISPOSITION',
@@ -221,27 +275,49 @@ class DispositionController extends Controller
     }
 
     /**
-     * Update disposition completion status and notes.
+     * Update disposition completion status and notes (per-recipient and aggregate).
      */
     public function updateStatus(DispositionCompletionRequest $request, Disposition $disposition): RedirectResponse
     {
         $user = Auth::user();
-        $isAssigned = $disposition->to_user_id === $user->id;
-        $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi']);
+        $recipientRow = $disposition->recipients()->where('user_id', $user->id)->first();
+        $isAssigned = (bool) $recipientRow || $disposition->to_user_id === $user->id;
+        $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs_active;
 
         if (! $isAssigned && ! $isPrivileged) {
             abort(403, 'Akses Ditolak: Anda hanya dapat menindaklanjuti lembar disposisi yang ditugaskan kepada Anda.');
         }
 
         $data = $request->validated();
+        $completedAt = $data['status'] === 'completed' ? Carbon::now() : null;
 
-        if ($data['status'] === 'completed' && ! $disposition->completed_at) {
-            $data['completed_at'] = Carbon::now();
-        } elseif ($data['status'] !== 'completed') {
-            $data['completed_at'] = null;
+        if ($recipientRow) {
+            $recipientRow->update([
+                'status' => $data['status'],
+                'completion_notes' => $data['completion_notes'] ?? $recipientRow->completion_notes,
+                'completed_at' => $completedAt,
+            ]);
         }
 
-        $disposition->update($data);
+        // Hitung status agregat lembar disposisi dari seluruh penerima
+        $allRecipients = $disposition->recipients()->get();
+        if ($allRecipients->count() > 0 && ! $isPrivileged) {
+            $allCompleted = $allRecipients->every(fn ($r) => $r->status === 'completed');
+            $anyProgressed = $allRecipients->contains(fn ($r) => in_array($r->status, ['in_progress', 'completed']));
+            $aggregateStatus = $allCompleted ? 'completed' : ($anyProgressed ? 'in_progress' : 'pending');
+
+            $disposition->update([
+                'status' => $aggregateStatus,
+                'completion_notes' => $data['completion_notes'] ?? $disposition->completion_notes,
+                'completed_at' => $allCompleted ? Carbon::now() : null,
+            ]);
+        } else {
+            $disposition->update([
+                'status' => $data['status'],
+                'completion_notes' => $data['completion_notes'] ?? $disposition->completion_notes,
+                'completed_at' => $completedAt,
+            ]);
+        }
 
         ActivityLogger::log(
             'UPDATE_DISPOSITION_STATUS',
@@ -253,23 +329,97 @@ class DispositionController extends Controller
     }
 
     /**
+     * Export official Disposition Sheet as PDF (Dewan Komisaris PT Bumi Siak Pusako).
+     */
+    public function exportPdf(Disposition $disposition): HttpResponse
+    {
+        $user = Auth::user();
+        $isAssigned = $disposition->to_user_id === $user->id
+            || $disposition->recipients()->where('user_id', $user->id)->exists();
+        $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi', 'auditor']) || $user->is_pjs_active;
+
+        if (! $isAssigned && ! $isPrivileged) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lembar disposisi ini.');
+        }
+
+        $disposition->load([
+            'letter.recipientDepartment',
+            'sender.department',
+            'sender.employee.department',
+            'recipient.department',
+            'recipients.user.department',
+            'recipients.user.employee.department',
+        ]);
+
+        $bspLogoPath = public_path('images/Logo_BSP_TOk-removebg-preview.png');
+        if (! file_exists($bspLogoPath)) {
+            $bspLogoPath = public_path('images/logo.png');
+        }
+        $bspLogoBase64 = file_exists($bspLogoPath) ? base64_encode(file_get_contents($bspLogoPath)) : null;
+
+        $skkLogoPath = public_path('images/skkmigas.png');
+        $skkLogoBase64 = file_exists($skkLogoPath) ? base64_encode(file_get_contents($skkLogoPath)) : null;
+
+        $allInstructions = DispositionInstruction::where('is_active', true)
+            ->orderBy('order_index')
+            ->orderBy('name')
+            ->pluck('name')
+            ->all();
+
+        ActivityLogger::log(
+            'EXPORT_DISPOSITION_PDF',
+            "Mengunduh PDF lembar disposisi resmi untuk surat {$disposition->letter?->letter_number}"
+        );
+
+        $safeLetterNum = preg_replace('/[^A-Za-z0-9\-_]+/', '_', $disposition->letter?->letter_number ?? "Disposisi_{$disposition->id}");
+        $fileName = "Lembar_Disposisi_{$safeLetterNum}.pdf";
+
+        $pdf = Pdf::loadView('pdf.disposition', [
+            'disposition' => $disposition,
+            'allInstructions' => $allInstructions,
+            'bspLogoBase64' => $bspLogoBase64,
+            'skkLogoBase64' => $skkLogoBase64,
+            'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download($fileName);
+    }
+
+    /**
      * Remove the specified disposition (Soft Delete).
      */
     public function destroy(Disposition $disposition): RedirectResponse
     {
         if (! in_array(Auth::user()?->role, ['super_admin', 'manager_spi'])) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak menghapus disposisi.');
+            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak menghapus lembar disposisi.');
         }
 
-        $letterNum = $disposition->letter?->letter_number;
+        $letterNumber = $disposition->letter?->letter_number ?? 'Tanpa Nomor';
         $disposition->delete();
 
         ActivityLogger::log(
             'DELETE_DISPOSITION',
-            "Menghapus (soft delete) lembar disposisi surat: {$letterNum}"
+            "Menghapus (soft delete) lembar disposisi surat: {$letterNumber}"
         );
 
         return redirect()->back()
-            ->with('success', 'Lembar disposisi berhasil dihapus.');
+            ->with('success', 'Lembar disposisi berhasil dihapus ke arsip sampah.');
+    }
+
+    /**
+     * Normalize recipient IDs array from request payload.
+     *
+     * @return array<int>
+     */
+    private function extractRecipientIds(array $data): array
+    {
+        $ids = [];
+        if (! empty($data['recipient_ids']) && is_array($data['recipient_ids'])) {
+            $ids = array_map('intval', $data['recipient_ids']);
+        } elseif (! empty($data['to_user_id'])) {
+            $ids = [(int) $data['to_user_id']];
+        }
+
+        return array_values(array_unique(array_filter($ids)));
     }
 }

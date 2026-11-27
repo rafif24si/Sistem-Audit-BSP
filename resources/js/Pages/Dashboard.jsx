@@ -19,6 +19,18 @@ export default function Dashboard({
 }) {
     const user = usePage().props.auth.user;
 
+    const roleDisplayMap = {
+        super_admin: 'SUPER ADMIN KOMISARIS',
+        manager_spi: 'KOMISARIS / KOMITE AUDIT',
+        auditor: 'STAF SEKRETARIAT',
+        auditee: 'PIC DEPARTEMEN',
+    };
+
+    const greetingName =
+        user?.role === 'super_admin' && (!user?.name || /spi/i.test(user?.name))
+            ? 'Super Administrator Komisaris'
+            : user?.name || 'Pengguna';
+
     const formatDate = (dateStr) => {
         if (!dateStr) return '-';
         return new Date(dateStr).toLocaleDateString('id-ID', {
@@ -36,19 +48,19 @@ export default function Dashboard({
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                            Dashboard Pengawasan Terpadu
+                            Dashboard Dewan Komisaris Terpadu
                         </h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Satuan Pengawasan Intern (SPI) PT Bumi Siak Pusako
+                            Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako
                         </p>
                     </div>
                     <div className="inline-flex items-center text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
-                        <span>Portal Terintegrasi SPI</span>
+                        <span>Portal Terintegrasi Dewan Komisaris</span>
                     </div>
                 </div>
             }
         >
-            <Head title="Dashboard - SPI PT Bumi Siak Pusako" />
+            <Head title="Dashboard - Sistem Integrasi Dewan Komisaris PT BSP" />
 
             <div className="space-y-6">
                 {/* Hero Greeting Card */}
@@ -57,14 +69,14 @@ export default function Dashboard({
                         <div className="inline-flex items-center space-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 backdrop-blur-sm mb-3">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>
-                                Role: {user?.role?.replace('_', ' ').toUpperCase()} • {user?.department?.name || user?.employee?.department?.name || 'SPI PT BSP'}
+                                Role: {roleDisplayMap[user?.role] || user?.role?.replace('_', ' ').toUpperCase()} • {user?.employee?.department?.name || user?.department?.name || 'Dewan Komisaris PT BSP'}
                             </span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                            Selamat Datang, {user?.name}!
+                            Selamat Datang, {greetingName}!
                         </h1>
                         <p className="mt-2 text-sm text-emerald-100/90 leading-relaxed">
-                            Monitoring statistik persuratan, distribusi departemen, kepatuhan dokumen, dan koordinasi pengawasan internal.
+                            Monitoring statistik persuratan, distribusi departemen, kepatuhan dokumen, agenda rapat, dan koordinasi pengawasan Dewan Komisaris PT Bumi Siak Pusako.
                         </p>
                     </div>
                 </div>
@@ -140,7 +152,7 @@ export default function Dashboard({
                         </div>
 
                         <div className="mt-3 pt-3 border-t border-gray-100 text-right">
-                            <span className="text-[11px] text-gray-400">Pembaruan realtime sistem SPI</span>
+                            <span className="text-[11px] text-gray-400">Pembaruan realtime sistem Dewan Komisaris</span>
                         </div>
                     </div>
                 </div>

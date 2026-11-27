@@ -45,7 +45,7 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => env('MAIL_TIMEOUT', 10),
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -112,7 +112,7 @@ return [
 
     'from' => [
         'address' => filter_var(env('MAIL_FROM_ADDRESS'), FILTER_VALIDATE_EMAIL) ? env('MAIL_FROM_ADDRESS') : 'no-reply@ptbsp.id',
-        'name' => env('MAIL_FROM_NAME', 'SPI PT Bumi Siak Pusako'),
+        'name' => env('MAIL_FROM_NAME', 'Dewan Komisaris PT Bumi Siak Pusako'),
     ],
 
 ];

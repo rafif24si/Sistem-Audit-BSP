@@ -40,12 +40,12 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'internal');
 
-        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming letters) addressed to their department
+        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming/cc letters) addressed to their department
         if ($user->role === 'auditee') {
             if ($user->department_id) {
                 $query->where('recipient_department_id', $user->department_id)
                     ->where(function ($q) {
-                        $q->where('direction', 'incoming')
+                        $q->whereIn('direction', ['incoming', 'cc'])
                           ->orWhere('approval_status', 'approved');
                     });
             } else {
@@ -180,12 +180,12 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'external');
 
-        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming letters) addressed to their department
+        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming/cc letters) addressed to their department
         if ($user->role === 'auditee') {
             if ($user->department_id) {
                 $query->where('recipient_department_id', $user->department_id)
                     ->where(function ($q) {
-                        $q->where('direction', 'incoming')
+                        $q->whereIn('direction', ['incoming', 'cc'])
                           ->orWhere('approval_status', 'approved');
                     });
             } else {

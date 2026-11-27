@@ -1,5 +1,6 @@
-import { Calendar, MapPin, Video, Users, Download, Shield, ExternalLink, CheckCircle2 } from 'lucide-react';
+import { Calendar, MapPin, Video, Users, Download, Shield, ExternalLink } from 'lucide-react';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
+import MeetingAttendanceList from '@/Components/Meetings/MeetingAttendanceList';
 
 export default function MeetingInfoSidebar({ meeting, inviteesList }) {
     return (
@@ -48,7 +49,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                     </div>
                     <div className="flex items-center">
                         <Shield className="h-4 w-4 me-2 text-gray-400 shrink-0" />
-                        <span>Penyelenggara: {meeting.creator?.name || 'SPI PT BSP'}</span>
+                        <span>Penyelenggara: {meeting.creator?.name || 'Dewan Komisaris PT BSP'}</span>
                     </div>
                 </div>
 
@@ -66,20 +67,20 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
             </div>
 
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
-                <div classNabme="flex items-center justify-between border-b border-gray-100 pb-3">
+                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div className="flex items-center space-x-2">
                         <Users className="h-4 w-4 text-emerald-600" />
-                        <h3 className="text-sm font-bold text-gray-900">Peserta Rapat ({inviteesList.length})</h3>
+                        <h3 className="text-sm font-bold text-gray-900">
+                            Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
+                        </h3>
                     </div>
                 </div>
-                <ul className="divide-y divide-gray-50 max-h-60 overflow-y-auto text-xs">
-                    {inviteesList.map((attendee, idx) => (
-                        <li key={idx} className="py-2 flex items-center justify-between">
-                            <span className="font-medium text-gray-800">{attendee}</span>
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        </li>
-                    ))}
-                </ul>
+                <MeetingAttendanceList
+                    meetingId={meeting.id}
+                    meetingStatus={meeting.status}
+                    attendances={meeting.attendances || []}
+                    inviteesList={inviteesList}
+                />
             </div>
         </div>
     );

@@ -37,9 +37,9 @@ export default function KpiReportSummaryModal({ isOpen, onClose, kpis = [], peri
                     <div className="flex items-center space-x-2.5">
                         <BarChart3 className="h-5 w-5 text-emerald-300" />
                         <div>
-                            <h3 className="text-base font-bold">Ringkasan Laporan Capaian KPI</h3>
+                            <h3 className="text-base font-bold">Ringkasan Laporan Capaian Kinerja (RKA)</h3>
                             <p className="text-xs text-emerald-200">
-                                Evaluasi Kinerja Pengawasan Intern SPI {periodYear ? `Tahun ${periodYear}` : ''}
+                                Evaluasi Kinerja Dewan Komisaris &amp; Komite Audit {periodYear ? `Tahun ${periodYear}` : ''}
                             </p>
                         </div>
                     </div>
@@ -151,7 +151,7 @@ export default function KpiReportSummaryModal({ isOpen, onClose, kpis = [], peri
                     {/* Footer note */}
                     <div className="bg-emerald-50/60 border border-emerald-200/60 rounded-xl p-3 flex items-center space-x-2 text-xs text-emerald-900">
                         <Award className="w-4 h-4 text-emerald-700 shrink-0" />
-                        <span>Data summary ini mencerminkan pencapaian pengawasan SPI yang sah dan terverifikasi berkas auditnya.</span>
+                        <span>Data summary ini mencerminkan pencapaian RKA Dewan Komisaris &amp; Komite Audit PT Bumi Siak Pusako yang sah dan terverifikasi.</span>
                     </div>
                 </div>
 
