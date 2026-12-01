@@ -5,7 +5,9 @@ import { CheckSquare, CheckCircle2, ArrowDownLeft, ArrowUpRight, Copy } from 'lu
 
 export default function ExternalTableRow({
     letter,
-    canManage,
+    canManage = false,
+    canEdit,
+    canDelete,
     canApprove,
     canFollowUp,
     onDetail,
@@ -14,15 +16,18 @@ export default function ExternalTableRow({
     onEdit,
     onDelete,
 }) {
+    const allowEdit = canEdit ?? canManage;
+    const allowDelete = canDelete ?? canManage;
+
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
                 <ActionButtons
                     onView={() => onDetail(letter)}
                     viewTitle="Lihat Detail Lengkap"
-                    onEdit={canManage ? () => onEdit(letter) : undefined}
+                    onEdit={allowEdit ? () => onEdit(letter) : undefined}
                     editTitle="Ubah Surat"
-                    onDelete={canManage ? () => onDelete(letter) : undefined}
+                    onDelete={allowDelete ? () => onDelete(letter) : undefined}
                     deleteTitle="Hapus Surat"
                 >
                     {canApprove && letter.direction === 'outgoing' && letter.approval_status === 'pending_approval' && (

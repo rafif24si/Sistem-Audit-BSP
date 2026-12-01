@@ -37,7 +37,7 @@ class PermissionController extends Controller
 
         $users = $usersQuery->get([
             'id', 'name', 'email', 'role', 'department_id',
-            'pjs_role', 'pjs_start_date', 'pjs_end_date', 'is_pjs'
+            'pjs_role', 'pjs_start_date', 'pjs_end_date', 'is_pjs', 'has_custom_permissions',
         ]);
 
         // Default selected user
@@ -60,6 +60,12 @@ class PermissionController extends Controller
             'selectedUser' => $selectedUser,
             'permissions' => $permissions,
             'groupedPermissions' => $groupedPermissions,
+            'rolePresets' => [
+                'super_admin' => User::defaultPermissionsForRole('super_admin'),
+                'manager_spi' => User::defaultPermissionsForRole('manager_spi'),
+                'auditor' => User::defaultPermissionsForRole('auditor'),
+                'auditee' => User::defaultPermissionsForRole('auditee'),
+            ],
             'filters' => [
                 'search' => $search,
                 'user_id' => $selectedUser?->id,
@@ -86,6 +92,7 @@ class PermissionController extends Controller
         $oldNames = $user->permissions()->pluck('name')->toArray();
 
         $user->permissions()->sync($newIds);
+        $user->forceFill(['has_custom_permissions' => true])->save();
 
         $newNames = Permission::whereIn('id', $newIds)->pluck('name')->toArray();
 
@@ -135,12 +142,12 @@ class PermissionController extends Controller
 
         ActivityLogger::logChange(
             'ASSIGN_PJS',
-            "Menetapkan {$user->name} sebagai PJS Manager SPI ({$validated['pjs_start_date']} s/d {$validated['pjs_end_date']})",
+            "Menetapkan {$user->name} sebagai PJS Pimpinan Komisaris ({$validated['pjs_start_date']} s/d {$validated['pjs_end_date']})",
             $oldPjs,
             $newPjs
         );
 
-        return redirect()->back()->with('success', "Penugasan PJS Manager SPI untuk {$user->name} berhasil ditetapkan.");
+        return redirect()->back()->with('success', "Penugasan PJS Pimpinan Komisaris untuk {$user->name} berhasil ditetapkan.");
     }
 
     /**

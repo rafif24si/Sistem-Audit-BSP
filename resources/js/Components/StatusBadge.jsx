@@ -154,6 +154,33 @@ export default function StatusBadge({ status, type = 'status' }) {
             label = map[status].label;
             style = map[status].style;
         }
+    } else if (type === 'minutes_source' || type === 'minutes_method') {
+        const map = {
+            past_archive: {
+                label: 'Arsip Lampau',
+                style: 'bg-slate-100 text-slate-700 border-slate-200',
+            },
+            scheduled: {
+                label: 'Rapat Terjadwal',
+                style: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            },
+            file_attachment: {
+                label: 'File Lampiran',
+                style: 'bg-sky-100 text-sky-800 border-sky-200',
+            },
+            manual_6_points: {
+                label: '6 Poin Digital',
+                style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            },
+            empty_minutes: {
+                label: 'Belum Diisi',
+                style: 'bg-amber-100 text-amber-800 border-amber-200',
+            },
+        };
+        if (map[status]) {
+            label = map[status].label;
+            style = map[status].style;
+        }
     }
 
     return (

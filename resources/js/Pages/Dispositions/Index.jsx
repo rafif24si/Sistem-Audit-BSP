@@ -10,8 +10,11 @@ import DispositionTableRow from '@/Components/Dispositions/DispositionTableRow';
 import { Plus, CheckSquare } from 'lucide-react';
 
 export default function Index({ dispositions, incomingLetters, staffUsers, dispositionInstructions = [], availableYears = [], filters = {} }) {
-    const user = usePage().props.auth.user;
-    const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
+    const { user, permissions = [] } = usePage().props.auth;
+    const canCreate = permissions.includes('create_disposition');
+    const canUpdate = permissions.includes('update_disposition');
+    const canDelete = permissions.includes('delete_disposition');
+    const canManage = canCreate;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isCompleteModalOpen, setIsCompleteModalOpen] = useState(false);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -150,7 +153,9 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                         key={disp.id}
                         disp={disp}
                         user={user}
-                        canManage={canManage}
+                        canManage={canCreate}
+                        canUpdate={canUpdate}
+                        canDelete={canDelete}
                         onDetail={(d) => { setSelectedDetailDisposition(d); setIsDetailModalOpen(true); }}
                         onComplete={(d) => { setSelectedDisposition(d); setIsCompleteModalOpen(true); }}
                         onEdit={(d) => { setSelectedDisposition(d); setIsCreateModalOpen(true); }}

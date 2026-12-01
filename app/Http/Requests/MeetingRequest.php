@@ -16,6 +16,7 @@ class MeetingRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
+            'letter_number' => ['nullable', 'string', 'max:100'],
             'sub_agenda' => ['nullable', 'string', 'max:255'],
             'meeting_type' => ['required', 'string', 'max:255'],
             'meeting_mode' => ['required', Rule::in(['Offline', 'Online'])],
@@ -28,7 +29,7 @@ class MeetingRequest extends FormRequest
             'invitees' => ['required', 'array', 'min:1'],
             'invitees.*' => ['required', 'email'],
             'confidentiality' => ['required', Rule::in(['Biasa', 'Terbatas', 'Rahasia'])],
-            'status' => ['required', Rule::in(['Terjadwal', 'Selesai', 'Dibatalkan'])],
+            'status' => [$this->route('meeting') ? 'required' : 'nullable', Rule::in(['Terjadwal', 'Selesai', 'Dibatalkan'])],
             'minutes_attendees' => ['nullable', 'string'],
             'minutes_basis' => ['nullable', 'string'],
             'minutes_opening' => ['nullable', 'string'],

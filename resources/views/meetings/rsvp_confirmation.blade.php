@@ -217,7 +217,14 @@
                         <span class="info-label">Waktu</span>:
                         {{ substr($meeting->start_time, 0, 5) }} WIB s.d. {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' WIB' : 'Selesai' }}
                     </div>
-                    <div class="info-row"><span class="info-label">Lokasi / Mode</span>: {{ $meeting->location }} ({{ $meeting->meeting_mode }})</div>
+                    <div class="info-row">
+                        <span class="info-label">Lokasi / Mode</span>:
+                        @if($meeting->confidentiality === 'Rahasia')
+                            Sesuai surat undangan resmi ({{ $meeting->meeting_mode }} &bull; Rapat Rahasia)
+                        @else
+                            {{ $meeting->location }} ({{ $meeting->meeting_mode }})
+                        @endif
+                    </div>
                 </div>
             @endif
 

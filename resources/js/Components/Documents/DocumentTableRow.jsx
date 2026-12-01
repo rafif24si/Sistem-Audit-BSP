@@ -4,20 +4,25 @@ import { formatDate } from '@/Utils/dateHelper';
 
 export default function DocumentTableRow({
     doc,
-    isSuperAdmin,
+    isSuperAdmin = false,
+    canEdit,
+    canDelete,
     onDetail,
     onEdit,
     onDelete,
 }) {
+    const allowEdit = canEdit ?? isSuperAdmin;
+    const allowDelete = canDelete ?? isSuperAdmin;
+
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
                 <ActionButtons
                     onView={() => onDetail(doc)}
                     viewTitle="Lihat Detail Lengkap"
-                    onEdit={isSuperAdmin ? () => onEdit(doc) : undefined}
+                    onEdit={allowEdit ? () => onEdit(doc) : undefined}
                     editTitle="Ubah Dokumen"
-                    onDelete={isSuperAdmin ? () => onDelete(doc) : undefined}
+                    onDelete={allowDelete ? () => onDelete(doc) : undefined}
                     deleteTitle="Hapus Dokumen"
                 />
             </td>

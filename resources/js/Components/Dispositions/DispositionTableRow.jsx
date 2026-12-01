@@ -7,6 +7,8 @@ export default function DispositionTableRow({
     disp,
     user,
     canManage,
+    canUpdate = true,
+    canDelete,
     onDetail,
     onComplete,
     onEdit,
@@ -16,14 +18,17 @@ export default function DispositionTableRow({
         Array.isArray(disp.recipients) && disp.recipients.length > 0
             ? disp.recipients
             : disp.recipient
-              ? [{ user_id: disp.to_user_id, user: disp.recipient }]
-              : [];
+                ? [{ user_id: disp.to_user_id, user: disp.recipient }]
+                : [];
 
     const recipientNames = recipientsList.map((r) => r.user?.name).filter(Boolean);
     const isRecipient =
         user?.id === disp.to_user_id ||
         recipientsList.some((r) => Number(r.user_id) === Number(user?.id));
     const isSender = (user?.id === disp.from_user_id || user?.role === 'super_admin') && canManage;
+    const allowEdit = isSender && canUpdate;
+    const allowDelete = (canDelete ?? canManage) && (user?.id === disp.from_user_id || user?.role === 'super_admin' || canManage);
+    const allowComplete = canUpdate && (isRecipient || isSender);
 
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
@@ -33,12 +38,12 @@ export default function DispositionTableRow({
                     viewTitle="Lihat Detail Lengkap"
                     downloadHref={route('dispositions.pdf', disp.id)}
                     downloadTitle="Unduh PDF Lembar Disposisi"
-                    onEdit={isSender ? () => onEdit(disp) : undefined}
+                    onEdit={allowEdit ? () => onEdit(disp) : undefined}
                     editTitle="Ubah Disposisi"
-                    onDelete={isSender ? () => onDelete(disp) : undefined}
+                    onDelete={allowDelete ? () => onDelete(disp) : undefined}
                     deleteTitle="Hapus Disposisi"
                 >
-                    {(isRecipient || isSender) && (
+                    {allowComplete && (
                         <button
                             type="button"
                             onClick={() => onComplete(disp)}

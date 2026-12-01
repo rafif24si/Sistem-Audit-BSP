@@ -5,7 +5,7 @@ import PermissionCrudMatrix from '@/Components/Permissions/PermissionCrudMatrix'
 import PjsAssignmentCard from '@/Components/Permissions/PjsAssignmentCard';
 import { ShieldCheck, Search, Users, User, Building, ArrowRight } from 'lucide-react';
 
-export default function Index({ users = [], selectedUser = null, permissions = [], filters = {} }) {
+export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
     const handleSelectUser = (user) => {
@@ -147,9 +147,13 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                                     </div>
                                 </div>
                                 <div className="text-xs text-right">
-                                    <span className="text-gray-400">Total Izin Kustom:</span>{' '}
+                                    <span className="text-gray-400">Total Izin Aktif:</span>{' '}
                                     <strong className="text-emerald-700 font-bold">
-                                        {selectedUser.permissions?.length || 0} Aksi
+                                        {selectedUser.role === 'super_admin'
+                                            ? `${permissions.length} Aksi (Penuh)`
+                                            : `${selectedUser.has_custom_permissions
+                                                ? (selectedUser.permissions?.length || 0)
+                                                : (rolePresets[selectedUser.role]?.length || 0)} Aksi`}
                                     </strong>
                                 </div>
                             </div>
@@ -158,7 +162,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                             <PjsAssignmentCard user={selectedUser} />
 
                             {/* CRUD Permissions Matrix */}
-                            <PermissionCrudMatrix user={selectedUser} allPermissions={permissions} />
+                            <PermissionCrudMatrix user={selectedUser} allPermissions={permissions} rolePresets={rolePresets} />
                         </>
                     ) : (
                         <div className="bg-white rounded-2xl p-12 text-center text-gray-400 border border-gray-100">

@@ -27,20 +27,13 @@ class DashboardController extends Controller
         $monthInput = $request->input('month');
         $departmentId = $request->input('department_id');
 
-        // Tarik semua tahun dari akhiran nomor surat (misal /2025, /2021) dan dari tanggal surat (letter_date)
-        $availableYears = Letter::get(['letter_number', 'letter_date'])
-            ->map(function ($letter) {
-                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
-                    return (int) $m[1];
-                }
-                if ($letter->letter_date) {
-                    return (int) Carbon::parse($letter->letter_date)->year;
-                }
-                return null;
-            })
+        // Tarik daftar tahun dinamis murni berdasarkan kolom tanggal surat aktual (letter_date)
+        $availableYears = Letter::whereNotNull('letter_date')
+            ->selectRaw('DISTINCT YEAR(letter_date) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
             ->filter()
-            ->unique()
-            ->sortDesc()
             ->values()
             ->all();
 
@@ -61,15 +54,7 @@ class DashboardController extends Controller
         // 2. Base Query for Filtered Letters
         $filteredLetters = Letter::query();
         if ($selectedYear) {
-            $filteredLetters->where(function ($q) use ($selectedYear) {
-                $q->where('letter_number', 'like', "%/{$selectedYear}")
-                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
-                  ->orWhere(function ($sub) use ($selectedYear) {
-                      $sub->where('letter_number', 'not like', '%/%')
-                          ->whereYear('letter_date', $selectedYear);
-                  })
-                  ->orWhereYear('letter_date', $selectedYear);
-            });
+            $filteredLetters->whereYear('letter_date', $selectedYear);
         }
         if ($selectedMonth) {
             $filteredLetters->whereMonth('letter_date', $selectedMonth);
@@ -84,22 +69,21 @@ class DashboardController extends Controller
         $totalLetters = $totalIncoming + $totalOutgoing + $totalCc;
 
         // General System Stats
+        $user = $request->user();
         $activeDispositions = Disposition::whereIn('status', ['pending', 'in_progress'])->count();
         $controlledDocuments = MasterDocument::where('control_status', 'TERKENDALI')->count();
-        $upcomingMeetingsCount = Meeting::where('status', 'Terjadwal')->where('meeting_date_start', '>=', $today)->count();
+        $upcomingMeetingsCount = Meeting::accessibleBy($user)
+            ->where('status', 'Terjadwal')
+            ->where('meeting_date_start', '>=', $today)
+            ->count();
+        $completedMinutesCount = Meeting::accessibleBy($user)
+            ->where('status', 'Selesai')
+            ->count();
 
         // 3. Monthly Movement Data (Jan - Des) for Selected Year or All Years
         $monthQuery = Letter::query();
         if ($selectedYear) {
-            $monthQuery->where(function ($q) use ($selectedYear) {
-                $q->where('letter_number', 'like', "%/{$selectedYear}")
-                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
-                  ->orWhere(function ($sub) use ($selectedYear) {
-                      $sub->where('letter_number', 'not like', '%/%')
-                          ->whereYear('letter_date', $selectedYear);
-                  })
-                  ->orWhereYear('letter_date', $selectedYear);
-            });
+            $monthQuery->whereYear('letter_date', $selectedYear);
         }
         if ($selectedDept) {
             $monthQuery->where('recipient_department_id', $selectedDept);
@@ -134,15 +118,7 @@ class DashboardController extends Controller
         // 4. Department Distribution Data
         $deptQuery = Letter::query();
         if ($selectedYear) {
-            $deptQuery->where(function ($q) use ($selectedYear) {
-                $q->where('letter_number', 'like', "%/{$selectedYear}")
-                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$selectedYear])
-                  ->orWhere(function ($sub) use ($selectedYear) {
-                      $sub->where('letter_number', 'not like', '%/%')
-                          ->whereYear('letter_date', $selectedYear);
-                  })
-                  ->orWhereYear('letter_date', $selectedYear);
-            });
+            $deptQuery->whereYear('letter_date', $selectedYear);
         }
         if ($selectedMonth) {
             $deptQuery->whereMonth('letter_date', $selectedMonth);
@@ -168,19 +144,20 @@ class DashboardController extends Controller
             ];
         })->sortByDesc('count')->values()->toArray();
 
-        // 5. Priority Upcoming Meetings
-        $upcomingMeetings = Meeting::where('meeting_date_start', '>=', $today)
+        // 5. Priority Upcoming Meetings (disaring sesuai hak akses kerahasiaan pengguna)
+        $upcomingMeetings = Meeting::accessibleBy($user)
+            ->where('meeting_date_start', '>=', $today)
             ->where('status', 'Terjadwal')
             ->orderBy('meeting_date_start')
             ->orderBy('start_time')
             ->limit(4)
             ->get(['id', 'title', 'meeting_type', 'meeting_date_start', 'meeting_date_end', 'start_time', 'location', 'confidentiality', 'status']);
 
-        // 6. Recent Audit Trail Activities
+        // 6. Recent Audit Trail Activities (tanpa mengekspos old_values / new_values sensitif)
         $recentActivities = ActivityLog::with('user:id,name,role')
             ->latest('created_at')
             ->limit(6)
-            ->get();
+            ->get(['id', 'user_id', 'action', 'description', 'ip_address', 'created_at']);
 
         return Inertia::render('Dashboard', [
             'filters' => [
@@ -198,6 +175,7 @@ class DashboardController extends Controller
                 'active_dispositions' => $activeDispositions,
                 'controlled_documents' => $controlledDocuments,
                 'upcoming_meetings' => $upcomingMeetingsCount,
+                'completed_minutes' => $completedMinutesCount,
             ],
             'monthlyMovements' => $monthlyMovements,
             'departmentDistribution' => $departmentDistribution,

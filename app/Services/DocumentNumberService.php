@@ -23,29 +23,32 @@ class DocumentNumberService
     }
 
     /**
-     * Generate Outgoing Letter Number according to SPI PT BSP rules:
-     * - Standard Outgoing: [No.Urut]/SPI/[Kode Jenis]/[Bulan Romawi]/[Tahun] (e.g., 001/SPI/ST/X/2026)
-     * - Audit Report (LHA): [No.Urut]/LHA-SPI/[Bulan Romawi]/[Tahun]
+     * Generate Outgoing Letter Number according to Dewan Komisaris PT BSP rules:
+     * - Standard Outgoing: [No.Urut]/DK-BSP/[Kode Jenis]/[Bulan Romawi]/[Tahun] (e.g., 001/DK-BSP/ST/X/2026)
+     * - Audit / Evaluation Report (LHA): [No.Urut]/LHA-DK/[Bulan Romawi]/[Tahun]
      */
     public static function generateLetterNumber(string $letterTypeCode, ?Carbon $date = null): string
     {
         $date = $date ?? Carbon::now();
         $year = $date->year;
         $romanMonth = self::getRomanMonth($date->month);
+        $code = strtoupper($letterTypeCode ?: 'UM');
+        $isLha = in_array($code, ['LHA', 'LAP'], true);
 
-        // Count outgoing letters created this year
-        $count = Letter::whereYear('letter_date', $year)
+        $seq = Letter::withTrashed()
+            ->whereYear('letter_date', $year)
             ->where('direction', 'outgoing')
-            ->count();
+            ->count() + 1;
 
-        $sequence = str_pad($count + 1, 3, '0', STR_PAD_LEFT);
+        do {
+            $sequence = str_pad($seq, 3, '0', STR_PAD_LEFT);
+            $candidate = $isLha
+                ? "{$sequence}/LHA-DK/{$romanMonth}/{$year}"
+                : "{$sequence}/DK-BSP/{$code}/{$romanMonth}/{$year}";
+            $seq++;
+        } while (Letter::withTrashed()->where('letter_number', $candidate)->exists());
 
-        if (in_array(strtoupper($letterTypeCode), ['LHA', 'LAP'])) {
-            return "{$sequence}/LHA-SPI/{$romanMonth}/{$year}";
-        }
-
-        $code = strtoupper($letterTypeCode);
-        return "{$sequence}/SPI/{$code}/{$romanMonth}/{$year}";
+        return $candidate;
     }
 
     /**
@@ -55,7 +58,7 @@ class DocumentNumberService
     public static function generateMasterDocumentNumber(int $departmentId, int|string $documentType): string
     {
         $department = Department::find($departmentId);
-        $deptCode = $department ? $department->code : 'SPI';
+        $deptCode = $department ? $department->code : 'DK';
 
         $docType = null;
         if (is_numeric($documentType)) {
@@ -67,14 +70,18 @@ class DocumentNumberService
         $typeCode = $docType ? $docType->code : strtoupper((string) $documentType);
         $typeId = $docType ? $docType->id : null;
 
-        $query = MasterDocument::where('department_id', $departmentId);
+        $query = MasterDocument::withTrashed()->where('department_id', $departmentId);
         if ($typeId) {
             $query->where('document_type_id', $typeId);
         }
 
-        $count = $query->count();
-        $sequence = str_pad($count + 1, 3, '0', STR_PAD_LEFT);
+        $seq = $query->count() + 1;
+        do {
+            $sequence = str_pad($seq, 3, '0', STR_PAD_LEFT);
+            $candidate = "{$deptCode}-BSP/{$typeCode}/{$sequence}";
+            $seq++;
+        } while (MasterDocument::withTrashed()->where('document_number', $candidate)->exists());
 
-        return "{$deptCode}-BSP/{$typeCode}/{$sequence}";
+        return $candidate;
     }
 }

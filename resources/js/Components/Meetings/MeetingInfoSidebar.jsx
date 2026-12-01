@@ -8,6 +8,11 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-4">
                 <h3 className="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">Informasi Agenda</h3>
                 <div>
+                    {meeting.letter_number && (
+                        <p className="text-[11px] font-mono font-semibold text-emerald-700 mb-0.5">
+                            No. Surat: {meeting.letter_number}
+                        </p>
+                    )}
                     <h4 className="text-sm font-bold text-gray-900">{meeting.title}</h4>
                     <p className="text-xs text-emerald-800 font-medium mt-0.5">{meeting.meeting_type}</p>
                 </div>
@@ -17,7 +22,9 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                         <span>
                             {formatDate(meeting.meeting_date_start)}
                             {meeting.meeting_date_end && meeting.meeting_date_end !== meeting.meeting_date_start ? ` s/d ${formatDate(meeting.meeting_date_end)}` : ''}
-                            &nbsp;({formatTime(meeting.start_time)} - {meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB)
+                            {meeting.start_time
+                                ? ` (${formatTime(meeting.start_time)} - ${meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB)`
+                                : ' (Arsip Pelaksanaan)'}
                         </span>
                     </div>
                     <div className="flex items-start">
@@ -28,7 +35,9 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                         )}
                         <div>
                             <div className="font-semibold text-gray-800">
-                                Mode: {meeting.meeting_mode || 'Offline'} &bull; {meeting.platform || (meeting.meeting_mode === 'Online' ? 'Zoom' : 'Tatap Muka')}
+                                {meeting.is_past_archive
+                                    ? 'Arsip Rapat Lampau'
+                                    : `Mode: ${meeting.meeting_mode || 'Offline'} • ${meeting.platform || (meeting.meeting_mode === 'Online' ? 'Zoom' : 'Tatap Muka')}`}
                             </div>
                             <div className="text-gray-500 mt-0.5 break-all">
                                 {meeting.meeting_mode === 'Online' && meeting.location?.startsWith('http') ? (
@@ -42,7 +51,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                                         <ExternalLink className="h-3 w-3 ms-1" />
                                     </a>
                                 ) : (
-                                    meeting.location
+                                    meeting.location || (meeting.is_past_archive ? 'Lokasi dicatat pada dokumen notulen' : '-')
                                 )}
                             </div>
                         </div>

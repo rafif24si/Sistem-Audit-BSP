@@ -22,6 +22,10 @@ class MeetingMailService
         $normalizedType = $type === 'updated' ? 'updated' : 'invitation';
         $cleanChanges = self::sanitizeChangedFields($changedFields);
 
+        if (app()->runningUnitTests()) {
+            return self::sendSynchronously($meetingId, $normalizedType, $cleanChanges) > 0;
+        }
+
         if (self::spawnBackgroundArtisan($meetingId, $normalizedType, $cleanChanges)) {
             return true;
         }

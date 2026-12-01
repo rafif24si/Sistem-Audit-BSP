@@ -18,6 +18,7 @@
 - `pjs_role`: varchar(50), nullable
 - `pjs_start_date`: date, nullable
 - `pjs_end_date`: date, nullable
+- `has_custom_permissions`: boolean, default: false (Menandakan hak akses akun diatur secara eksplisit dari tabel `user_permissions` sehingga izin yang tidak dicentang diblokir secara ketat)
 - `timestamps` & `softDeletes`
 
 ## 3. Tabel `master_documents` (Dokumen Master SOP, Manual, WI, Formulir)
@@ -73,18 +74,19 @@
 - `completed_at`: timestamp, nullable
 - `timestamps` & `softDeletes`
 
-## 6. Tabel `meetings` (Manajemen Rapat & E-Notulen)
+## 6. Tabel `meetings` (Manajemen Rapat & Repositori E-Notulen Terpadu)
 - `id`: bigint unsigned, PK
 - `title`: varchar(255) (Perihal / Agenda Rapat)
+- `letter_number`: varchar(100), nullable (Nomor surat undangan / referensi notulen rapat)
 - `meeting_type`: varchar(255), default: 'Rapat Koordinasi' (Dinamis dari `meeting_types`)
 - `meeting_mode`: enum('Offline', 'Online'), default: 'Offline'
 - `platform`: varchar(255), nullable, default: 'Tatap Muka' (Dinamis dari `meeting_platforms`)
-- `meeting_date_start`: date (Tanggal mulai - **Acuan utama Filter Tahun Rapat, BUKAN `created_at`**)
+- `meeting_date_start`: date (Tanggal mulai - **Acuan utama Filter Tahun Rapat & E-Notulen, BUKAN `created_at`**)
 - `meeting_date_end`: date, nullable
-- `start_time`: time
+- `start_time`: time, nullable *(Revisi Fase 20: Diubah menjadi nullable agar pencatatan arsip rapat lampau tidak wajib mengisi jam rapat)*
 - `end_time`: time, nullable
-- `location`: varchar(255)
-- `invitees`: json (Daftar email peserta undangan rapat)
+- `location`: varchar(255), nullable *(Revisi Fase 20: Diubah menjadi nullable untuk mendukung form ringkas arsip rapat lampau)*
+- `invitees`: json, nullable *(Revisi Fase 20: Diubah menjadi nullable untuk arsip rapat lampau yang tidak mengirim undangan email)*
 - `discussion_points`: longText, nullable
 - `decisions`: longText, nullable
 - `minutes_attendees`: longText, nullable (Poin I E-Notulen: Peserta Rapat)
@@ -93,9 +95,13 @@
 - `minutes_directions`: longText, nullable (Poin IV E-Notulen: Arahan Direktur, GM & Paparan Manajer)
 - `minutes_responses`: longText, nullable (Poin V E-Notulen: Tanggapan dan Arahan Dewan Komisaris)
 - `minutes_decisions`: longText, nullable (Poin VI E-Notulen: Keputusan Rapat)
+- `minutes_point_titles`: json, nullable (Judul kustom opsional untuk Poin I–VI E-Notulen; fallback ke judul baku default jika kosong)
+- `additional_minutes_points`: json, nullable (Daftar poin pembahasan tambahan dinamis mulai Poin VII dst. berisi `[{title, content}]`)
 - `confidentiality`: enum('Biasa', 'Terbatas', 'Rahasia'), default: 'Terbatas'
 - `status`: enum('Terjadwal', 'Selesai', 'Dibatalkan'), default: 'Terjadwal'
 - `attachment_path`: varchar(255), nullable (File fisik undangan resmi / materi rapat yang ikut dilampirkan ke email)
+- `is_past_archive`: boolean, default: false *(Revisi Fase 20: Penanda pencatatan arsip rapat lampau dari menu E-Notulen & Risalah; status langsung `Selesai` dan tidak memicu pengiriman email undangan/RSVP)*
+- `minutes_attachment_path`: varchar(255), nullable *(Revisi Fase 20: Path file unggahan dokumen/scan notulen rapat di private storage, terpisah dari `attachment_path` untuk undangan/materi rapat)*
 - `created_by`: foreignId (`users.id`)
 - `timestamps` & `softDeletes`
 

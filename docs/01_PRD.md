@@ -3,13 +3,13 @@
 ## 1. Ringkasan Proyek
 - **Nama Aplikasi:** Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako.
 - **Bentuk Aplikasi:** Aplikasi Web Internal berbentuk Dashboard Admin (Bukan Landing Page publik) khusus untuk tata kelola administrasi Sekretariat / Dewan Komisaris dan Komite Audit.
-- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar/tembusan, pemantauan disposisi pimpinan, pendataan jadwal dan notulen rapat Dewan Komisaris/Direksi, serta pemantauan capaian RKA masih terpisah-pisah dan belum terstandarisasi secara digital.
-- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal, RSVP Kehadiran & E-Notulen), serta Pemantauan Target Kinerja (RKA/KPI) dalam satu ekosistem yang aman dan terlacak.
+- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar/tembusan, pemantauan disposisi pimpinan, pendataan jadwal dan notulen rapat Dewan Komisaris/Direksi (termasuk arsip notulen lampau), serta pemantauan capaian RKA masih terpisah-pisah dan belum terstandarisasi secara digital.
+- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal & RSVP Kehadiran), Repositori E-Notulen & Risalah (Hybrid Upload File & Ketik Manual), serta Pemantauan Target Kinerja (RKA/KPI) dalam satu ekosistem yang aman dan terlacak.
 
 ## 2. Peran Pengguna (User Roles & Hak Akses)
 1. **Super Admin (Super Administrator Komisaris / Sekretariat & IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua data master (Peran, Departemen, Pegawai, Jenis Rapat, Ruangan Rapat, Platform Rapat, Periode KPI, Tipe Dokumen, Instruksi Disposisi), dan memantau Log Aktivitas.
-2. **Pimpinan / Dewan Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
-3. **Staf Sekretariat Komisaris / Pelaksana:** Menginput konsep surat keluar, mencatat surat masuk & tembusan, mencatat notulen hasil rapat, menindaklanjuti instruksi disposisi, dan mengakses dokumen terkendali.
+2. **Pimpinan / Dewan Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, mencatat/mengunggah arsip E-Notulen, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
+3. **Staf Sekretariat Komisaris / Pelaksana:** Menginput konsep surat keluar, mencatat surat masuk & tembusan, mencatat/mengunggah E-Notulen hasil rapat (termasuk arsip rapat lampau), menindaklanjuti instruksi disposisi, dan mengakses dokumen terkendali.
 4. **Unit Kerja / Departemen Terkait (PIC Departemen, termasuk SPI, Finance, OPS, dll.):** Hanya dapat melihat surat/undangan yang ditujukan ke departemennya, melihat notulen rapat terkait secara *read-only* jika diundang, dan mengunggah dokumen tindak lanjut (*follow-up*).
 
 ### Matriks Otorisasi & Manajemen Hak Akses Dinamis:
@@ -27,7 +27,10 @@
   - Level Manajerial (Komisaris / Komite Audit): Melihat seluruh surat dan memiliki tombol khusus untuk **Menyetujui (`approved`) / Menolak (`rejected`)** konsep surat keluar.
   - Unit Kerja / PIC Departemen: DILARANG membuat, mengubah, atau menghapus surat (sembunyikan tombol Catat Surat, Ubah, Hapus, dan blokir di backend). Query daftar surat wajib difilter agar **hanya menampilkan surat yang ditujukan ke departemennya**. Hanya diizinkan mengisi form **Follow-Up** pada surat eksternal yang ditujukan ke departemennya.
 - **Lembar Disposisi (`/dispositions`):** Hanya Level Manajerial (Komisaris / Komite Audit) dan `super_admin` yang dapat menerbitkan disposisi baru (proteksi UI dan Backend `DispositionController@store`). Mendukung **multi-penerima (5–7 tujuan sekaligus)**, opsi **Sifat Surat** (`Biasa`, `Segera`, `Rahasia`), dan cetak PDF resmi. Penerima disposisi hanya memperbarui status tindak lanjut disposisi yang ditugaskan kepadanya.
-- **Manajemen Rapat & E-Notulen (`/meetings`):** Hanya Level Manajerial dan `super_admin` yang dapat menjadwalkan, mengubah, dan menghapus rapat. Staf Sekretariat dapat mengisi/mengedit E-Notulen HANYA JIKA status rapat sudah diubah menjadi 'Selesai'. Peserta/PIC Departemen hanya dapat melihat jadwal dan membaca E-Notulen secara *read-only* jika diundang.
+- **Manajemen Rapat (`/meetings`) & E-Notulen & Risalah (`/minutes`):**
+  - Hanya Level Manajerial dan `super_admin` yang dapat menjadwalkan, mengubah, dan menghapus jadwal rapat baru di `/meetings`.
+  - `super_admin`, Level Manajerial, dan Staf Sekretariat (`auditor`) dapat mengisi/mengedit E-Notulen (baik ketik manual 6 poin maupun unggah file notulen) HANYA JIKA status rapat sudah `Selesai`, serta dapat mencatat/mengunggah **Arsip Notulen Rapat Lalu** pada menu `/minutes`.
+  - Peserta/PIC Departemen (`auditee`) hanya dapat melihat jadwal, membaca E-Notulen, dan mengunduh file/PDF notulen secara *read-only* HANYA JIKA emailnya terdaftar sebagai peserta undangan rapat tersebut.
 
 ## 3. Spesifikasi Modul & Fitur Utama (MVP)
 
@@ -79,17 +82,31 @@
 4. **Manajemen Dokumen Master (SOP & Kebijakan):**
    - Perpustakaan digital pedoman perusahaan dengan penomoran versi otomatis (`01`, `02`, dst.) dan pengarsipan otomatis versi lama menjadi `KADALUARSA`.
 
-### Modul 3: Manajemen Rapat, RSVP Kehadiran & E-Notulen
-- **Jadwal, Undangan Fisik & Konfirmasi Kehadiran (RSVP):**
-  - **Filter Tahun Dinamis:** Berdasarkan `meeting_date_start` tanpa batasan rentang tahun.
-  - Mendukung rapat multi-hari, mode `Offline` (Master Ruangan) dan `Online` (Master Platform).
-  - **Input Peserta Terintegrasi Master Pegawai & Tamu Eksternal:** Memilih dari dropdown Master Pegawai atau mengetik email bebas (*Dynamic Tag Email*).
-  - **Lampiran Dokumen Undangan Fisik di Email:** File dokumen fisik undangan resmi (beserta materi rapat) yang diunggah pada form rapat **otomatis ikut terlampir (*email attachment*)** saat email undangan/revisi dikirim ke peserta.
-  - **Fitur Konfirmasi Kehadiran (RSVP):** Di dalam email undangan, peserta dapat langsung mengklik tombol **Hadir** atau **Tidak Hadir** (status default: **Menunggu Konfirmasi / Pending**). Status konfirmasi langsung tercatat di database, tampil pada halaman detail rapat, dan mengirimkan notifikasi ke sekretariat/pembuat rapat jika ada peserta yang berhalangan hadir.
-  - **Siklus Status Rapat:** `Terjadwal` -> `Selesai` / `Dibatalkan`.
-- **E-Notulen (Pencatatan Hasil Rapat & Unduh PDF Resmi):**
-  - **Struktur Form E-Notulen 6 Poin Terpisah:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat. Hanya bisa diisi setelah status rapat `Selesai`.
-  - **Unduh PDF Ber-Kop Surat Komisaris:** Kop resmi "KOMISARIS PT. BUMI SIAK PUSAKO" (Logo SKK Migas kiri, Logo PT BSP kanan) berulang di tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda Komisaris & Direktur.
+### Modul 3: Manajemen Rapat & Repositori E-Notulen (2 Menu Sidebar Terintegrasi 1 Database)
+Secara antarmuka (UI), modul ini dipisahkan menjadi **2 menu di Sidebar** agar aktivitas penjadwalan rapat tidak bercampur dengan repositori arsip notulen, namun **tetap terintegrasi pada 1 tabel database (`meetings`)**:
+
+1. **Menu `Manajemen Rapat` (`/meetings`) — Penjadwalan, Undangan Fisik & RSVP:**
+   - **Filter Tahun Dinamis:** Berdasarkan `meeting_date_start` tanpa batasan rentang tahun.
+   - Mendukung rapat multi-hari, mode `Offline` (Master Ruangan) dan `Online` (Master Platform).
+   - **Input Peserta Terintegrasi Master Pegawai & Tamu Eksternal:** Memilih dari dropdown Master Pegawai atau mengetik email bebas (*Dynamic Tag Email*).
+   - **Lampiran Dokumen Undangan Fisik di Email:** File dokumen fisik undangan resmi/materi (`attachment_path`) otomatis ikut terlampir (*email attachment*) saat email undangan/revisi dikirim ke peserta.
+   - **Fitur Konfirmasi Kehadiran (RSVP):** Di dalam email undangan, peserta dapat langsung mengklik tombol **Hadir** atau **Tidak Hadir** (+ alasan) tanpa login (status awal: **Menunggu Konfirmasi / Pending**). Status langsung tercatat di database dan mengirim notifikasi ke pembuat rapat jika peserta berhalangan hadir.
+   - **Siklus Status Rapat:** `Terjadwal` -> `Selesai` / `Dibatalkan`. Begitu status diubah menjadi `Selesai`, rapat otomatis tampil juga pada menu **E-Notulen & Risalah**.
+
+2. **Menu `E-Notulen & Risalah` (`/minutes`) — Repositori Arsip Notulen & Pencatatan Rapat Lalu:**
+   - **Repositori Terpadu:** Menampilkan seluruh daftar risalah rapat yang telah `Selesai` (baik yang berasal dari penjadwalan di `Manajemen Rapat` maupun yang diinput sebagai **Arsip Rapat Lampau**), dilengkapi `FilterBar` (*Pencarian, Tahun Dinamis, Jenis Rapat, Sumber/Tipe Arsip, dan tombol Reset Filter*).
+   - **Tombol `+ Catat / Unggah Notulen Rapat Lalu` (Mode Arsip Lampau `is_past_archive = true`):**
+     - Menyediakan form ringkas khusus pengarsipan rapat historis: cukup mengisi **Judul/Agenda Rapat**, **Tanggal Pelaksanaan** (mendukung tanggal tahun lalu/back-date), **Jenis Rapat**, dan **Klasifikasi Kerahasiaan** (tanpa mewajibkan jam, ruangan/link, maupun email peserta).
+     - Status otomatis tersimpan sebagai **`Selesai`** dan **TIDAK mengirim email undangan maupun RSVP**.
+     - **Mendukung Metode Input Hybrid (Fleksibel):** Pengguna bebas memilih:
+       1. **Unggah File Notulen Fisik (`minutes_attachment_path`):** Unggah langsung file PDF/DOC/DOCX hasil scan notulen bertanda tangan (maks. 10MB) tanpa wajib mengetik ulang 6 poin.
+       2. **Ketik Manual 6 Poin E-Notulen:** Apabila file PDF tidak tersedia, pengguna dapat memilih opsi ketik manual untuk langsung diarahkan mengisi 6 kolom terstruktur E-Notulen.
+       3. **Keduanya Sekaligus:** Dapat mengunggah file fisik sekaligus melengkapi ketikan manual 6 poin.
+   - **Halaman E-Notulen Hybrid (`Pages/Meetings/Show.jsx`):**
+     - Mendukung dua metode pencatatan secara terpisah maupun berdampingan setelah status rapat `Selesai`:
+       - **Panel File Notulen Fisik:** Unggah, ganti, atau unduh file scan notulen (`GET /meetings/{meeting}/minutes-attachment`) dari *private storage* terproteksi.
+       - **Panel Ketik Manual 6 Poin Terstruktur:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat.
+     - **Unduh PDF Resmi Ber-Kop Surat Komisaris:** Tersedia untuk notulen yang diketik manual (Kop "KOMISARIS PT. BUMI SIAK PUSAKO", Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda Komisaris & Direktur).
 
 ### Modul 4: Target & Capaian Kinerja (RKA / KPI Dewan Komisaris)
 - **Menu Mandiri:** Ditempatkan sebagai menu tersendiri di *Sidebar* agar pengelolaan Rencana Kerja dan Anggaran (RKA) / KPI Dewan Komisaris dan Komite Audit lebih terfokus.
@@ -100,5 +117,5 @@
 ## 4. Alur Kerja Sistem (End-to-End Workflow)
 1. **Input & Approval:** Staf Sekretariat menginput konsep surat, surat masuk/tembusan, atau menjadwalkan rapat (dengan lampiran undangan fisik) -> Pimpinan menyetujui surat keluar -> Sistem mengunci nomor otomatis dan mengatur hak akses.
 2. **Proses & Disposisi Multi-Tujuan:** Surat masuk/tembusan didisposisikan oleh Pimpinan ke satu atau banyak penerima sekaligus -> Notifikasi langsung masuk ke akun masing-masing penerima -> Lembar disposisi dapat dicetak sebagai PDF resmi.
-3. **Konfirmasi Rapat & Tindak Lanjut:** Peserta rapat mengonfirmasi kehadiran (Hadir/Tidak Hadir) langsung dari email undangan -> Penerima disposisi dan PIC Departemen melaporkan tindak lanjut (*follow-up*).
-4. **Pengarsipan & Cetak:** Dokumen, Lembar Disposisi, E-Notulen, dan Report Summary RKA/KPI tersimpan permanen di arsip elektronik dan dapat diunduh sebagai PDF resmi ber-kop Dewan Komisaris.
+3. **Konfirmasi Rapat, E-Notulen Hybrid & Tindak Lanjut:** Peserta rapat mengonfirmasi kehadiran (Hadir/Tidak Hadir) langsung dari email undangan -> Setelah rapat selesai, notulen diketik 6 poin atau diunggah sebagai file PDF/Word di menu **E-Notulen & Risalah** (termasuk pengarsipan notulen rapat lampau tanpa mengirim email) -> Penerima disposisi dan PIC Departemen melaporkan tindak lanjut (*follow-up*).
+4. **Pengarsipan & Cetak:** Dokumen, Lembar Disposisi, E-Notulen (file fisik maupun PDF generator), dan Report Summary RKA/KPI tersimpan permanen di arsip elektronik dan dapat diunduh sebagai PDF resmi ber-kop Dewan Komisaris.

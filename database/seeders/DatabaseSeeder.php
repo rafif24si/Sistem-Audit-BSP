@@ -22,31 +22,32 @@ class DatabaseSeeder extends Seeder
             DepartmentSeeder::class,
         ]);
 
-        $spiDept = Department::where('code', 'SPI')->first();
+        $komisarisDept = Department::where('code', 'KOMISARIS')->first()
+            ?? Department::where('code', 'SPI')->first();
         $qhseDept = Department::where('code', 'QHSE')->first();
 
         // 2. Buat 4 Akun Default untuk Keperluan Testing
         $defaultUsers = [
             [
-                'name' => 'Super Administrator SPI',
+                'name' => 'Super Administrator Komisaris',
                 'email' => 'superadmin@bsp.com',
                 'role' => 'super_admin',
                 'password' => Hash::make('password'),
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
             [
-                'name' => 'Bambang Irawan (Manager SPI)',
+                'name' => 'Bambang Irawan (Komite Audit)',
                 'email' => 'manager@bsp.com',
                 'role' => 'manager_spi',
                 'password' => Hash::make('password'),
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
             [
-                'name' => 'Rendra Pratama (Auditor SPI)',
+                'name' => 'Rendra Pratama (Staf Sekretariat)',
                 'email' => 'auditor@bsp.com',
                 'role' => 'auditor',
                 'password' => Hash::make('password'),
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
             [
                 'name' => 'Ahmad Fauzi (PIC QHSE)',

@@ -2,7 +2,7 @@ import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 
-export default function MeetingDateTimeSection({ data, setData, errors }) {
+export default function MeetingDateTimeSection({ data, setData, errors, isEdit = false }) {
     return (
         <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -57,7 +57,7 @@ export default function MeetingDateTimeSection({ data, setData, errors }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className={isEdit ? 'grid grid-cols-1 sm:grid-cols-2 gap-4' : ''}>
                 <div>
                     <InputLabel htmlFor="confidentiality" value="Kerahasiaan Notulen" />
                     <select
@@ -71,25 +71,27 @@ export default function MeetingDateTimeSection({ data, setData, errors }) {
                         <option value="Rahasia">Rahasia</option>
                     </select>
                     <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
-                        {data.confidentiality === 'Biasa' && 'Terbuka. Dapat diakses oleh seluruh departemen yang terkait.'}
-                        {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Dewan Komisaris, Direksi, dan Komite Audit (dicetak dengan watermark RAHASIA).'}
-                        {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Hanya dapat diakses oleh Sekretariat Dewan Komisaris dan peserta yang terdaftar pada undangan ini.'}
+                        {data.confidentiality === 'Biasa' && 'Terbuka. Dapat diakses oleh seluruh unit kerja / departemen termasuk PIC Departemen.'}
+                        {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Dewan Komisaris, Komite Audit, dan Staf Sekretariat / Auditor (dicetak dengan watermark RAHASIA; PIC Departemen tidak dapat mengakses).'}
+                        {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Hanya dapat diakses oleh internal Dewan Komisaris, Komite Audit, Staf Sekretariat, dan peserta yang terdaftar pada undangan ini.'}
                     </p>
                 </div>
-                <div>
-                    <InputLabel htmlFor="status" value="Status Rapat" />
-                    <select
-                        id="status"
-                        value={data.status}
-                        onChange={(e) => setData('status', e.target.value)}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
-                    >
-                        <option value="Terjadwal">Terjadwal</option>
-                        <option value="Selesai">Selesai</option>
-                        <option value="Dibatalkan">Dibatalkan</option>
-                    </select>
-                    <InputError message={errors.status} className="mt-1" />
-                </div>
+                {isEdit && (
+                    <div>
+                        <InputLabel htmlFor="status" value="Status Rapat" />
+                        <select
+                            id="status"
+                            value={data.status}
+                            onChange={(e) => setData('status', e.target.value)}
+                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
+                        >
+                            <option value="Terjadwal">Terjadwal</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Dibatalkan">Dibatalkan</option>
+                        </select>
+                        <InputError message={errors.status} className="mt-1" />
+                    </div>
+                )}
             </div>
         </div>
     );

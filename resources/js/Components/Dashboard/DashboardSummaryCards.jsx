@@ -1,11 +1,11 @@
-import { Mail, Send, CheckSquare, FileText, Calendar, Inbox } from 'lucide-react';
+import { Mail, Send, CheckSquare, FileText, Calendar, Inbox, Copy, FileCheck2 } from 'lucide-react';
 
 export default function DashboardSummaryCards({ stats = {} }) {
     const cards = [
         {
             title: 'Total Persuratan',
             value: stats.total_letters ?? 0,
-            subtitle: `Masuk, Keluar & Tembusan (${stats.cc_letters ?? 0})`,
+            subtitle: 'Masuk, Keluar & Tembusan',
             icon: Inbox,
             iconBg: 'bg-emerald-600 text-white',
         },
@@ -22,6 +22,13 @@ export default function DashboardSummaryCards({ stats = {} }) {
             subtitle: 'Internal & Eksternal',
             icon: Send,
             iconBg: 'bg-indigo-600 text-white',
+        },
+        {
+            title: 'Surat Tembusan',
+            value: stats.cc_letters ?? 0,
+            subtitle: 'Internal & Eksternal',
+            icon: Copy,
+            iconBg: 'bg-violet-600 text-white',
         },
         {
             title: 'Disposisi Aktif',
@@ -44,10 +51,17 @@ export default function DashboardSummaryCards({ stats = {} }) {
             icon: Calendar,
             iconBg: 'bg-purple-600 text-white',
         },
+        {
+            title: 'E-Notulen',
+            value: stats.completed_minutes ?? 0,
+            subtitle: 'Notulen & Arsip Selesai',
+            icon: FileCheck2,
+            iconBg: 'bg-cyan-600 text-white',
+        },
     ];
 
     return (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
             {cards.map((c) => {
                 const Icon = c.icon;
                 return (
@@ -55,11 +69,11 @@ export default function DashboardSummaryCards({ stats = {} }) {
                         key={c.title}
                         className="rounded-2xl p-4 bg-white border border-gray-200/90 shadow-2xs transition-all hover:shadow-sm hover:border-gray-300"
                     >
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                        <div className="flex items-start justify-between gap-1.5 mb-2">
+                            <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider leading-tight">
                                 {c.title}
                             </span>
-                            <div className={`p-1.5 rounded-lg ${c.iconBg}`}>
+                            <div className={`p-1.5 rounded-lg shrink-0 ${c.iconBg}`}>
                                 <Icon className="h-3.5 w-3.5" />
                             </div>
                         </div>

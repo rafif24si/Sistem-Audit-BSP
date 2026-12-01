@@ -16,8 +16,10 @@ Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'ind
 // Konfirmasi Kehadiran Rapat (RSVP Publik via Token Email)
 Route::get('/meetings/rsvp/{token}/{status}', [\App\Http\Controllers\MeetingController::class, 'respondRsvp'])
     ->whereIn('status', ['attending', 'declined'])
+    ->middleware('throttle:30,1')
     ->name('meetings.rsvp');
 Route::post('/meetings/rsvp/{token}/reason', [\App\Http\Controllers\MeetingController::class, 'saveRsvpReason'])
+    ->middleware('throttle:30,1')
     ->name('meetings.rsvp-reason');
 
 
@@ -54,16 +56,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/dispositions/{disposition}/pdf', [\App\Http\Controllers\DispositionController::class, 'exportPdf'])->name('dispositions.pdf');
     Route::delete('/dispositions/{disposition}', [\App\Http\Controllers\DispositionController::class, 'destroy'])->name('dispositions.destroy');
 
-    // Manajemen Rapat & E-Notulen
+    // Manajemen Rapat & Repositori E-Notulen
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
+    Route::get('/minutes', [\App\Http\Controllers\MeetingController::class, 'minutesIndex'])->name('minutes.index');
+    Route::post('/minutes/archive', [\App\Http\Controllers\MeetingController::class, 'storePastArchive'])->name('minutes.archive.store');
     Route::post('/meetings', [\App\Http\Controllers\MeetingController::class, 'store'])->name('meetings.store');
     Route::get('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'show'])->name('meetings.show');
     Route::put('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'update'])->name('meetings.update');
     Route::patch('/meetings/{meeting}/status', [\App\Http\Controllers\MeetingController::class, 'updateStatus'])->name('meetings.update-status');
-    Route::patch('/meetings/{meeting}/minutes', [\App\Http\Controllers\MeetingController::class, 'updateMinutes'])->name('meetings.update-minutes');
+    Route::match(['post', 'put', 'patch'], '/meetings/{meeting}/minutes', [\App\Http\Controllers\MeetingController::class, 'updateMinutes'])->name('meetings.update-minutes');
     Route::patch('/meetings/{meeting}/rsvp', [\App\Http\Controllers\MeetingController::class, 'respondRsvpInApp'])->name('meetings.rsvp-self');
     Route::delete('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'destroy'])->name('meetings.destroy');
     Route::get('/meetings/{meeting}/download', [\App\Http\Controllers\MeetingController::class, 'downloadAttachment'])->name('meetings.download');
+    Route::get('/meetings/{meeting}/minutes-attachment', [\App\Http\Controllers\MeetingController::class, 'downloadMinutesAttachment'])->name('meetings.minutes-attachment');
     Route::get('/meetings/{meeting}/pdf', [\App\Http\Controllers\MeetingController::class, 'exportPdf'])->name('meetings.pdf');
     
     // Pencatatan Indikator Kinerja (KPI) Fleksibel

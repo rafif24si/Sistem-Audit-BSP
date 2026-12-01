@@ -16,11 +16,12 @@ class LetterRequest extends FormRequest
     {
         $letterId = $this->route('letter')?->id;
         $isCreate = $this->isMethod('POST') && ! $letterId;
+        $isOutgoing = $this->input('direction') === 'outgoing';
 
         return [
             'agenda_number' => ['nullable', 'string', 'max:100'],
             'letter_number' => [
-                'required',
+                $isOutgoing ? 'nullable' : 'required',
                 'string',
                 'max:100',
                 Rule::unique('letters', 'letter_number')->ignore($letterId),

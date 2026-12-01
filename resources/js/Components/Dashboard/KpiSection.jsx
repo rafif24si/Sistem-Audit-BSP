@@ -6,7 +6,10 @@ import KpiProgressModal from '@/Components/Dashboard/KpiProgressModal';
 import KpiReportSummaryModal from '@/Components/Dashboard/KpiReportSummaryModal';
 import { Target, Plus, Award, TrendingUp, AlertCircle, CheckCircle2, Download, BarChart3 } from 'lucide-react';
 
-export default function KpiSection({ kpis = [], canManage = false, kpiCategories = [], kpiPeriods = [], selectedPeriodId = null }) {
+export default function KpiSection({ kpis = [], canManage = false, canCreate, canEdit, canDelete, kpiCategories = [], kpiPeriods = [], selectedPeriodId = null }) {
+    const allowCreate = canCreate ?? canManage;
+    const allowEdit = canEdit ?? canManage;
+    const allowDelete = canDelete ?? canManage;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedKpi, setSelectedKpi] = useState(null);
     const [isProgressModalOpen, setIsProgressModalOpen] = useState(false);
@@ -42,7 +45,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
                             <h3 className="text-base font-bold text-gray-900 leading-tight">
-                                Target &amp; Capaian Kinerja (RKA Dewan Komisaris &amp; Komite Audit)
+                                Target &amp; Capaian Kinerja
                             </h3>
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 {kpis.length} Indikator
@@ -64,7 +67,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                         <BarChart3 className="h-3.5 w-3.5 me-1 text-emerald-700" />
                         Report Summary
                     </button>
-                    {canManage && (
+                    {allowCreate && (
                         <button
                             type="button"
                             onClick={handleCreate}
@@ -81,7 +84,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                 <div className="py-10 text-center text-gray-400">
                     <Award className="mx-auto h-8 w-8 text-gray-300 mb-2" />
                     <p className="text-sm font-medium">Belum ada indikator kinerja (KPI) yang tercatat.</p>
-                    {canManage && (
+                    {allowCreate && (
                         <p className="text-xs text-gray-400 mt-1">
                             Klik tombol "Tambah Target KPI" di atas untuk menambahkan indikator baru.
                         </p>
@@ -121,11 +124,11 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                                                 <StatusIcon className="h-3 w-3 me-1" />
                                                 {kpi.status}
                                             </span>
-                                            {canManage && (
+                                            {(allowEdit || allowDelete) && (
                                                 <ActionButtons
-                                                    onEdit={() => handleEdit(kpi)}
+                                                    onEdit={allowEdit ? () => handleEdit(kpi) : undefined}
                                                     editTitle="Sesuaikan Parameter KPI"
-                                                    onDelete={() => handleDelete(kpi)}
+                                                    onDelete={allowDelete ? () => handleDelete(kpi) : undefined}
                                                     deleteTitle="Hapus KPI"
                                                 />
                                             )}
@@ -172,7 +175,7 @@ export default function KpiSection({ kpis = [], canManage = false, kpiCategories
                                             <span className="text-[11px] text-gray-400 italic">Belum ada bukti</span>
                                         )}
 
-                                        {canManage && (
+                                        {allowEdit && (
                                             <button
                                                 type="button"
                                                 onClick={() => handleOpenProgress(kpi)}

@@ -11,9 +11,12 @@ import ExternalTableRow from '@/Components/Letters/ExternalTableRow';
 import { Plus, Send } from 'lucide-react';
 
 export default function External({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters = {} }) {
-    const { user } = usePage().props.auth;
-    const canManage = ['super_admin', 'auditor'].includes(user?.role);
-    const canApprove = ['super_admin', 'manager_spi'].includes(user?.role);
+    const { user, permissions = [] } = usePage().props.auth;
+    const canCreate = permissions.includes('create_letters_external');
+    const canUpdatePerm = permissions.includes('update_letters_external');
+    const canEdit = canUpdatePerm && (user?.role !== 'auditee' || canCreate);
+    const canDelete = permissions.includes('delete_letters_external');
+    const canApprove = permissions.includes('approve_letter');
 
     const [isLetterModalOpen, setIsLetterModalOpen] = useState(false);
     const [isFollowUpModalOpen, setIsFollowUpModalOpen] = useState(false);
@@ -49,7 +52,7 @@ export default function External({ letters, departments = [], employees = [], se
         if (confirm(`Hapus surat eksternal nomor ${letter.letter_number}?`)) router.delete(route('letters.destroy', letter.id));
     };
 
-    const canFollowUp = (letter) => ['super_admin', 'manager_spi', 'auditor'].includes(user?.role) || (user?.role === 'auditee' && letter.recipient_department_id === user.department_id);
+    const canFollowUp = (letter) => canUpdatePerm && (user?.role !== 'auditee' || user?.is_pjs_active || letter.recipient_department_id === user.department_id);
 
     const columns = [
         { key: 'actions', label: 'Aksi', className: 'text-center w-28' },
@@ -70,7 +73,7 @@ export default function External({ letters, departments = [], employees = [], se
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Eksternal &amp; Tindak Lanjut</h2>
                         <p className="text-xs text-gray-500 mt-0.5">Pelacakan korespondensi pihak eksternal, tembusan, komite audit, dan pemantauan tindak lanjut</p>
                     </div>
-                    {canManage && (
+                    {canCreate && (
                         <button
                             onClick={() => { setSelectedLetter(null); setIsLetterModalOpen(true); }}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20]"
@@ -135,7 +138,8 @@ export default function External({ letters, departments = [], employees = [], se
                     <ExternalTableRow
                         key={l.id}
                         letter={l}
-                        canManage={canManage}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
                         canApprove={canApprove}
                         canFollowUp={canFollowUp(l)}
                         onDetail={(item) => { setSelectedDetailLetter(item); setIsDetailOpen(true); }}

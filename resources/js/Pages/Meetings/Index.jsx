@@ -8,9 +8,12 @@ import MeetingDetailModal from '@/Components/Meetings/MeetingDetailModal';
 import MeetingTableRow from '@/Components/Meetings/MeetingTableRow';
 import { Plus, Calendar } from 'lucide-react';
 
-export default function Index({ meetings, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [], availableYears = [], filters = {} }) {
+export default function Index({ meetings, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [], availableYears = [], canCreateMeeting, canUpdateMeeting, canDeleteMeeting, filters = {} }) {
     const { user } = usePage().props.auth;
-    const canManage = ['super_admin', 'manager_spi'].includes(user?.role);
+    const defaultManage = ['super_admin', 'manager_spi'].includes(user?.role) || Boolean(user?.is_pjs_active);
+    const allowCreate = canCreateMeeting ?? defaultManage;
+    const allowUpdate = canUpdateMeeting ?? defaultManage;
+    const allowDelete = canDeleteMeeting ?? defaultManage;
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMeeting, setSelectedMeeting] = useState(null);
     const [selectedDetailMeetingId, setSelectedDetailMeetingId] = useState(null);
@@ -64,7 +67,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Jadwal Rapat &amp; E-Notulen</h2>
                         <p className="text-xs text-gray-500 mt-0.5">Pengelolaan agenda rapat Dewan Komisaris &amp; Komite Audit, RSVP kehadiran, dan notulen digital</p>
                     </div>
-                    {canManage && (
+                    {allowCreate && (
                         <button
                             onClick={() => { setSelectedMeeting(null); setIsModalOpen(true); }}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20]"
@@ -128,7 +131,8 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                     <MeetingTableRow
                         key={m.id}
                         meeting={m}
-                        canManage={canManage}
+                        canEdit={allowUpdate}
+                        canDelete={allowDelete}
                         onDetail={(item) => setSelectedDetailMeetingId(item.id)}
                         onEdit={(item) => { setSelectedMeeting(item); setIsModalOpen(true); }}
                         onDelete={handleDelete}

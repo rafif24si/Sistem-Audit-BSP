@@ -3,24 +3,26 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     LayoutDashboard, FileText, Mail, Send, CheckSquare, Calendar, History,
     Users, Building2, DoorClosed, Video, Target, UserCheck, CalendarRange, Layers,
-    Settings, ChevronDown, ShieldCheck, Shield, X, Search
+    Settings, ChevronDown, ShieldCheck, Shield, X, Search, FileCheck2
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
     const { url } = usePage();
-    const user = usePage().props.auth.user;
+    const { user, permissions = [] } = usePage().props.auth;
     const isSuperAdmin = user?.role === 'super_admin';
+    const hasPerm = (perm) => isSuperAdmin || !perm || permissions.includes(perm);
     const [searchQuery, setSearchQuery] = useState('');
 
     const navItems = [
         { name: 'Dashboard', href: route('dashboard'), icon: LayoutDashboard, active: url === '/dashboard' },
-        { name: 'Target & Capaian Kinerja', href: route('kpis.index'), icon: Target, active: url.startsWith('/kpis') },
-        { name: 'Dokumen Master SOP', href: route('documents.index'), icon: FileText, active: url.startsWith('/documents') },
-        { name: 'Surat Internal', href: route('letters.internal'), icon: Mail, active: url.startsWith('/letters/internal') },
-        { name: 'Surat Eksternal', href: route('letters.external'), icon: Send, active: url.startsWith('/letters/external') },
-        { name: 'Lembar Disposisi', href: route('dispositions.index'), icon: CheckSquare, active: url.startsWith('/dispositions') },
-        { name: 'Manajemen Rapat & E-Notulen', href: route('meetings.index'), icon: Calendar, active: url.startsWith('/meetings') },
-    ];
+        { name: 'Target & Capaian Kinerja', href: route('kpis.index'), icon: Target, active: url.startsWith('/kpis'), permission: 'read_kpi' },
+        { name: 'Dokumen Master SOP', href: route('documents.index'), icon: FileText, active: url.startsWith('/documents'), permission: 'read_sop' },
+        { name: 'Surat Internal', href: route('letters.internal'), icon: Mail, active: url.startsWith('/letters/internal'), permission: 'read_letters_internal' },
+        { name: 'Surat Eksternal', href: route('letters.external'), icon: Send, active: url.startsWith('/letters/external'), permission: 'read_letters_external' },
+        { name: 'Lembar Disposisi', href: route('dispositions.index'), icon: CheckSquare, active: url.startsWith('/dispositions'), permission: 'read_disposition' },
+        { name: 'Manajemen Rapat', href: route('meetings.index'), icon: Calendar, active: url.startsWith('/meetings'), permission: 'read_meeting' },
+        { name: 'E-Notulen', href: route('minutes.index'), icon: FileCheck2, active: url.startsWith('/minutes'), permission: 'read_minutes' },
+    ].filter((item) => hasPerm(item.permission));
 
     const adminNavItems = [
         { name: 'Kelola Pengguna', href: route('users.index'), icon: Users, active: url.startsWith('/users') },

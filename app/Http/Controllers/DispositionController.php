@@ -28,10 +28,15 @@ class DispositionController extends Controller
     public function index(Request $request): Response
     {
         $user = Auth::user();
-        if ($user->role === 'auditee') {
+        if (! $user?->hasPermission('read_disposition')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Lembar Disposisi.');
+        }
+
+        $canCreateDisposition = $user->hasPermission('create_disposition');
+        if ($user->role === 'auditee' && ! $canCreateDisposition) {
             $tab = 'received';
         } else {
-            $defaultTab = (in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs || $user->hasPermission('dispositions.manage')) ? 'all' : 'received';
+            $defaultTab = $canCreateDisposition ? 'all' : 'received';
             $tab = $request->input('tab', $defaultTab);
         }
 
@@ -49,20 +54,7 @@ class DispositionController extends Controller
         ]);
 
         if ($year) {
-            $query->where(function ($q) use ($year) {
-                $q->whereHas('letter', function ($lq) use ($year) {
-                    $lq->where('letter_number', 'like', "%/{$year}")
-                        ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
-                        ->orWhere(function ($fallback) use ($year) {
-                            $fallback->where('letter_number', 'not like', '%/%')
-                                ->whereYear('letter_date', $year);
-                        });
-                })
-                ->orWhere(function ($fallback) use ($year) {
-                    $fallback->whereDoesntHave('letter')
-                        ->whereYear('due_date', $year);
-                });
-            });
+            $query->whereYear('due_date', $year);
         }
 
         if ($user->role === 'auditee' || $tab === 'received') {
@@ -144,23 +136,12 @@ class DispositionController extends Controller
             }
         }
 
-        $availableYears = $dispQuery->get()
-            ->map(function ($disp) {
-                $num = $disp->letter?->letter_number;
-                if ($num && preg_match('~/(\d{4})\s*$~', trim($num), $m)) {
-                    return (int) $m[1];
-                }
-                if ($disp->letter?->letter_date) {
-                    return (int) Carbon::parse($disp->letter->letter_date)->year;
-                }
-                if ($disp->due_date) {
-                    return (int) Carbon::parse($disp->due_date)->year;
-                }
-                return null;
-            })
+        $availableYears = $dispQuery->whereNotNull('due_date')
+            ->selectRaw('DISTINCT YEAR(due_date) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
             ->filter()
-            ->unique()
-            ->sortDesc()
             ->values()
             ->toArray();
 
@@ -191,8 +172,8 @@ class DispositionController extends Controller
     public function store(DispositionRequest $request): RedirectResponse
     {
         $user = Auth::user();
-        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs && ! $user?->hasPermission('dispositions.manage')) {
-            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak menerbitkan lembar disposisi.');
+        if (! $user?->hasPermission('create_disposition')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menerbitkan lembar disposisi.');
         }
 
         $data = $request->validated();
@@ -234,8 +215,8 @@ class DispositionController extends Controller
     public function update(DispositionRequest $request, Disposition $disposition): RedirectResponse
     {
         $user = Auth::user();
-        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs_active) {
-            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak memperbarui instruksi disposisi.');
+        if (! $user?->hasPermission('update_disposition') || (! $user->hasPermission('create_disposition') && $user->role !== 'super_admin')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui instruksi disposisi.');
         }
 
         $data = $request->validated();
@@ -280,9 +261,13 @@ class DispositionController extends Controller
     public function updateStatus(DispositionCompletionRequest $request, Disposition $disposition): RedirectResponse
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('update_disposition')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui status disposisi.');
+        }
+
         $recipientRow = $disposition->recipients()->where('user_id', $user->id)->first();
         $isAssigned = (bool) $recipientRow || $disposition->to_user_id === $user->id;
-        $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs_active;
+        $isPrivileged = $user->hasPermission('create_disposition') || $user->role === 'super_admin';
 
         if (! $isAssigned && ! $isPrivileged) {
             abort(403, 'Akses Ditolak: Anda hanya dapat menindaklanjuti lembar disposisi yang ditugaskan kepada Anda.');
@@ -334,6 +319,10 @@ class DispositionController extends Controller
     public function exportPdf(Disposition $disposition): HttpResponse
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('read_disposition')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lembar disposisi.');
+        }
+
         $isAssigned = $disposition->to_user_id === $user->id
             || $disposition->recipients()->where('user_id', $user->id)->exists();
         $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi', 'auditor']) || $user->is_pjs_active;
@@ -390,8 +379,9 @@ class DispositionController extends Controller
      */
     public function destroy(Disposition $disposition): RedirectResponse
     {
-        if (! in_array(Auth::user()?->role, ['super_admin', 'manager_spi'])) {
-            abort(403, 'Akses Ditolak: Hanya Pimpinan atau Super Admin yang berhak menghapus lembar disposisi.');
+        $user = Auth::user();
+        if (! $user?->hasPermission('delete_disposition')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus lembar disposisi.');
         }
 
         $letterNumber = $disposition->letter?->letter_number ?? 'Tanpa Nomor';

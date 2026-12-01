@@ -40,22 +40,28 @@ class PermissionSeeder extends Seeder
             ['name' => 'update_disposition', 'label' => 'Tindak Lanjut / Ubah Status Disposisi', 'module' => 'dispositions'],
             ['name' => 'delete_disposition', 'label' => 'Hapus Lembar Disposisi', 'module' => 'dispositions'],
 
-            // 6. Jadwal Rapat & E-Notulen
-            ['name' => 'read_meeting', 'label' => 'Lihat Agenda & E-Notulen Rapat', 'module' => 'meetings'],
-            ['name' => 'create_meeting', 'label' => 'Jadwalkan Rapat Audit Baru', 'module' => 'meetings'],
-            ['name' => 'update_meeting', 'label' => 'Ubah Jadwal & Catat E-Notulen', 'module' => 'meetings'],
-            ['name' => 'delete_meeting', 'label' => 'Hapus / Batalkan Agenda Rapat', 'module' => 'meetings'],
+            // 6. Manajemen Rapat (Jadwal, Undangan & RSVP)
+            ['name' => 'read_meeting', 'label' => 'Lihat Jadwal Manajemen Rapat', 'module' => 'meetings'],
+            ['name' => 'create_meeting', 'label' => 'Jadwalkan Rapat Baru', 'module' => 'meetings'],
+            ['name' => 'update_meeting', 'label' => 'Ubah Jadwal & Status Rapat', 'module' => 'meetings'],
+            ['name' => 'delete_meeting', 'label' => 'Hapus Agenda Rapat', 'module' => 'meetings'],
 
-            // 7. Indikator Kinerja Kunci (KPI)
-            ['name' => 'read_kpi', 'label' => 'Lihat Kartu Capaian KPI', 'module' => 'kpis'],
+            // 7. E-Notulen (Risalah & Arsip Notulen Lampau)
+            ['name' => 'read_minutes', 'label' => 'Lihat & Unduh E-Notulen', 'module' => 'minutes'],
+            ['name' => 'create_minutes', 'label' => 'Catat / Unggah Arsip Notulen Rapat Lalu', 'module' => 'minutes'],
+            ['name' => 'update_minutes', 'label' => 'Isi & Perbarui Poin E-Notulen', 'module' => 'minutes'],
+            ['name' => 'delete_minutes', 'label' => 'Hapus Arsip E-Notulen', 'module' => 'minutes'],
+
+            // 8. Target & Capaian Kinerja (KPI)
+            ['name' => 'read_kpi', 'label' => 'Lihat Target & Capaian Kinerja (KPI)', 'module' => 'kpis'],
             ['name' => 'create_kpi', 'label' => 'Tambah Target Indikator KPI', 'module' => 'kpis'],
             ['name' => 'update_kpi', 'label' => 'Update Progres & Realisasi KPI', 'module' => 'kpis'],
             ['name' => 'delete_kpi', 'label' => 'Hapus Indikator KPI', 'module' => 'kpis'],
         ];
 
-        // Hapus izin data master dari tabel permissions jika sebelumnya pernah di-seed
-        // karena pengelolaan data master merupakan hak mutlak super_admin (bukan hak akses dinamis)
+        // Hapus izin data master & izin rahasia terpisah agar kerahasiaan murni mengikuti Role + PJS
         Permission::where('module', 'master_data')->delete();
+        Permission::where('name', 'read_confidential_minutes')->delete();
 
         foreach ($permissions as $perm) {
             Permission::updateOrCreate(

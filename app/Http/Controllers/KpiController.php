@@ -26,6 +26,10 @@ class KpiController extends Controller
      */
     public function index(Request $request): Response
     {
+        if (! Auth::user()?->hasPermission('read_kpi')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Target & Capaian Kinerja.');
+        }
+
         $kpiPeriods = KpiPeriod::orderByDesc('year')->get(['id', 'year', 'is_active']);
         $activePeriod = $kpiPeriods->firstWhere('is_active', true) ?? $kpiPeriods->first();
 
@@ -101,6 +105,10 @@ class KpiController extends Controller
      */
     public function exportPdfSummary(Request $request): HttpResponse
     {
+        if (! Auth::user()?->hasPermission('read_kpi')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh laporan ringkasan KPI.');
+        }
+
         $kpiPeriodId = $request->input('kpi_period_id');
         $year = $request->input('year');
         $period = null;
@@ -169,7 +177,7 @@ class KpiController extends Controller
 
         ActivityLogger::log(
             'EXPORT_KPI_SUMMARY_PDF',
-            "Mengunduh laporan ringkasan capaian KPI SPI Tahun {$year}"
+            "Mengunduh laporan ringkasan capaian RKA Dewan Komisaris Tahun {$year}"
         );
 
         $pdf = Pdf::loadView('pdf.kpi_summary', [
@@ -184,28 +192,11 @@ class KpiController extends Controller
             'categoryStats' => $categoryStats,
             'skkLogoBase64' => $skkLogoBase64,
             'bspLogoBase64' => $bspLogoBase64,
-            'printedBy' => Auth::user()?->name ?? 'Sistem SPI',
+            'printedBy' => Auth::user()?->name ?? 'Sistem Dewan Komisaris',
             'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->download("Laporan_Ringkasan_KPI_SPI_{$year}.pdf");
-    }
-
-    /**
-     * Determine if current user can manage KPIs.
-     */
-    protected function canManageKpis(): bool
-    {
-        $user = Auth::user();
-        if (! $user) {
-            return false;
-        }
-
-        if (in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs) {
-            return true;
-        }
-
-        return $user->hasPermission('kpis.manage');
+        return $pdf->download("Laporan_Ringkasan_RKA_Komisaris_{$year}.pdf");
     }
 
     /**
@@ -213,7 +204,7 @@ class KpiController extends Controller
      */
     public function store(KpiRequest $request): RedirectResponse
     {
-        if (! $this->canManageKpis()) {
+        if (! Auth::user()?->hasPermission('create_kpi')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk menambahkan indikator kinerja.');
         }
 
@@ -248,7 +239,7 @@ class KpiController extends Controller
      */
     public function update(KpiRequest $request, Kpi $kpi): RedirectResponse
     {
-        if (! $this->canManageKpis()) {
+        if (! Auth::user()?->hasPermission('update_kpi')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk mengubah data indikator kinerja.');
         }
 
@@ -292,7 +283,7 @@ class KpiController extends Controller
      */
     public function updateProgress(Request $request, Kpi $kpi): RedirectResponse
     {
-        if (! $this->canManageKpis()) {
+        if (! Auth::user()?->hasPermission('update_kpi')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk memperbarui progres capaian KPI.');
         }
 
@@ -353,8 +344,13 @@ class KpiController extends Controller
      */
     public function downloadEvidence(Kpi $kpi): StreamedResponse
     {
-        if (! Auth::check()) {
+        $user = Auth::user();
+        if (! $user) {
             abort(401, 'Silakan login terlebih dahulu.');
+        }
+
+        if (! $user->hasPermission('read_kpi') || (! in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) && ! $user->is_pjs_active)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh berkas bukti kinerja internal.');
         }
 
         if (! $kpi->evidence_path || ! Storage::disk('local')->exists($kpi->evidence_path)) {
@@ -374,7 +370,7 @@ class KpiController extends Controller
      */
     public function destroy(Kpi $kpi): RedirectResponse
     {
-        if (! $this->canManageKpis()) {
+        if (! Auth::user()?->hasPermission('delete_kpi')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk menghapus indikator kinerja.');
         }
 

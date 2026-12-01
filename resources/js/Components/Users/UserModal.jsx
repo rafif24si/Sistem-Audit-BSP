@@ -19,13 +19,14 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
 
     useEffect(() => {
         if (user) {
+            const resolvedDeptId = user.department?.id ?? user.department_id ?? user.employee?.department_id ?? '';
             setData({
                 employee_id: user.employee_id ? String(user.employee_id) : '',
                 name: user.name || '',
                 email: user.email || '',
                 password: '',
                 role: user.role || 'auditor',
-                department_id: user.department_id ? String(user.department_id) : (user.employee?.department_id ? String(user.employee.department_id) : ''),
+                department_id: resolvedDeptId ? String(resolvedDeptId) : '',
             });
         } else {
             reset();

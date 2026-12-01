@@ -22,6 +22,16 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        if ($user->trashed()) {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun Anda telah dinonaktifkan. Silakan hubungi Super Admin.',
+            ]);
+        }
+
         // Super Admin memiliki akses penuh tanpa terkecuali
         if ($user->role === 'super_admin') {
             return $next($request);

@@ -31,7 +31,19 @@ export default function Topbar({ onMenuClick }) {
             ? 'Super Administrator Komisaris'
             : user?.name;
 
-    const userDepartment = user?.employee?.department || user?.department;
+    const userDepartment = user?.department || user?.employee?.department;
+
+    const formatDepartmentLabel = (dept) => {
+        if (!dept) {
+            return 'Dewan Komisaris';
+        }
+        if (!dept.code || dept.code === 'KOMISARIS' || dept.name?.includes(`(${dept.code})`)) {
+            return dept.name;
+        }
+        return `${dept.name} (${dept.code})`;
+    };
+
+    const departmentLabel = formatDepartmentLabel(userDepartment);
 
     const roleBadgeStyles = {
         super_admin: 'bg-purple-100 text-purple-800 border-purple-200',
@@ -51,10 +63,10 @@ export default function Topbar({ onMenuClick }) {
                     <Menu className="h-6 w-6" />
                 </button>
 
-                {userDepartment && (
-                    <div className="hidden sm:flex items-center text-xs text-gray-500 bg-slate-100 px-3 py-1.5 rounded-full border border-gray-200">
-                        <Building2 className="w-3.5 h-3.5 me-1.5 text-gray-400" />
-                        <span>{userDepartment.name} ({userDepartment.code})</span>
+                {departmentLabel && (
+                    <div className="hidden sm:flex items-center text-xs text-gray-600 bg-slate-100 px-3 py-1.5 rounded-full border border-gray-200">
+                        <Building2 className="w-3.5 h-3.5 me-1.5 text-gray-500" />
+                        <span>{departmentLabel}</span>
                     </div>
                 )}
             </div>

@@ -29,10 +29,21 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        if ($request->user()?->trashed()) {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        $authUser = $request->user()
+            ? $request->user()->load(['department', 'employee.department', 'permissions:id,name'])
+            : null;
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user() ? $request->user()->load(['department', 'employee.department']) : null,
+                'user' => $authUser,
+                'permissions' => $authUser ? $authUser->effectivePermissionNames() : [],
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

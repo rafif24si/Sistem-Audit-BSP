@@ -14,6 +14,14 @@ class DepartmentSeeder extends Seeder
     {
         $departments = [
             [
+                'code' => 'KOMISARIS',
+                'name' => 'Sekretariat Dewan Komisaris',
+            ],
+            [
+                'code' => 'KOMITE_AUDIT',
+                'name' => 'Komite Audit',
+            ],
+            [
                 'code' => 'SPI',
                 'name' => 'Internal Audit (SPI)',
             ],

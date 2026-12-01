@@ -88,6 +88,13 @@
 
         <!-- 3. TABEL METADATA (3 KOLOM, TITIK DUA SEJAJAR SEMPURNA) -->
         <table width="100%" border="0" cellpadding="2" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; font-size: 11pt; line-height: 1.45; table-layout: fixed;">
+            @if(!empty($meeting->letter_number))
+            <tr>
+                <td width="20%" align="left" valign="top" style="width: 20%; vertical-align: top;">Nomor Surat</td>
+                <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
+                <td width="77%" align="left" valign="top" style="width: 77%; vertical-align: top;">{{ $meeting->letter_number }}</td>
+            </tr>
+            @endif
             <tr>
                 <td width="20%" align="left" valign="top" style="width: 20%; vertical-align: top;">Hari/Tanggal</td>
                 <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
@@ -102,15 +109,19 @@
                 <td width="20%" align="left" valign="top" style="width: 20%; vertical-align: top;">Pukul</td>
                 <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
                 <td width="77%" align="left" valign="top" style="width: 77%; vertical-align: top;">
-                    {{ substr($meeting->start_time, 0, 5) }} Wib s.d {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' Wib' : 'Selesai' }}
+                    @if($meeting->start_time)
+                        {{ substr($meeting->start_time, 0, 5) }} Wib s.d {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' Wib' : 'Selesai' }}
+                    @else
+                        Sesuai Arsip Pelaksanaan
+                    @endif
                 </td>
             </tr>
             <tr>
                 <td width="20%" align="left" valign="top" style="width: 20%; vertical-align: top;">Tempat</td>
                 <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
                 <td width="77%" align="left" valign="top" style="width: 77%; vertical-align: top;">
-                    {{ $meeting->location }}
-                    @if($meeting->meeting_mode === 'Online')
+                    {{ $meeting->location ?: ($meeting->is_past_archive ? 'Arsip Rapat Lampau' : '-') }}
+                    @if($meeting->meeting_mode === 'Online' && $meeting->location)
                         ({{ $meeting->platform ?? 'Online' }})
                     @endif
                 </td>
@@ -129,14 +140,14 @@
 
         <hr style="border: none; border-top: 1px solid #000000; margin-top: 8px; margin-bottom: 18px;">
 
-        <!-- 4. ISI NOTULEN (6 POIN BOLD & ROMAWI DENGAN INDENTASI KONTEN SESUAI REFERENSI) -->
+        <!-- 4. ISI NOTULEN (6 POIN UTAMA + POIN TAMBAHAN DINAMIS ROMAWI) -->
 
         <!-- POIN I -->
         <div style="margin-bottom: 12px;">
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">I.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Peserta Rapat:</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('attendees') }}:</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
@@ -149,7 +160,7 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">II.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Dasar Pelaksanaan Rapat:</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('basis') }}:</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
@@ -162,7 +173,7 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">III.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Pembukaan</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('opening') }}</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
@@ -175,7 +186,7 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">IV.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Arahan Direktur, General Manager dan Paparan Manajer Finance &amp; ICT serta Manajer SPRM</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('directions') }}</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
@@ -188,7 +199,7 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">V.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Tanggapan dan Arahan Dewan Komisaris</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('responses') }}</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
@@ -201,13 +212,30 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                 <tr>
                     <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">VI.</td>
-                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">Keputusan Rapat</td>
+                    <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $meeting->getResolvedPointTitle('decisions') }}</td>
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
                 {!! nl2br(e($meeting->minutes_decisions ?: ($meeting->decisions ?: '-'))) !!}
             </div>
         </div>
+
+        <!-- POIN TAMBAHAN DINAMIS (VII, VIII, dst.) -->
+        @foreach(($meeting->additional_minutes_points ?? []) as $extraIndex => $extraPoint)
+            @if(!empty($extraPoint['title']) || !empty($extraPoint['content']))
+            <div style="margin-bottom: 12px;">
+                <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
+                    <tr>
+                        <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">{{ \App\Models\Meeting::toRoman(7 + $extraIndex) }}.</td>
+                        <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $extraPoint['title'] ?? 'Pembahasan Tambahan' }}</td>
+                    </tr>
+                </table>
+                <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
+                    {!! nl2br(e($extraPoint['content'] ?? '-')) !!}
+                </div>
+            </div>
+            @endif
+        @endforeach
 
         <!-- 5. PENUTUP -->
         <div style="margin-top: 15px; text-align: justify; line-height: 1.5;">

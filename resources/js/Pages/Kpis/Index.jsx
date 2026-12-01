@@ -12,8 +12,10 @@ export default function Index({
     defaultPeriodId = null,
     filters = {},
 }) {
-    const { user } = usePage().props.auth;
-    const canManage = ['super_admin', 'manager_spi'].includes(user?.role) || !!user?.is_pjs;
+    const { permissions = [] } = usePage().props.auth;
+    const canCreate = permissions.includes('create_kpi');
+    const canEdit = permissions.includes('update_kpi');
+    const canDelete = permissions.includes('delete_kpi');
 
     const [search, setSearch] = useState(filters.search || '');
     const [periodFilter, setPeriodFilter] = useState(
@@ -57,7 +59,7 @@ export default function Index({
             header={
                 <div>
                     <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                        Target &amp; Capaian Kinerja (RKA Dewan Komisaris)
+                        Target &amp; Capaian Kinerja
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
                         Pengelolaan indikator kinerja RKA Dewan Komisaris &amp; Komite Audit serta monitoring realisasi capaian tahunan
@@ -123,7 +125,9 @@ export default function Index({
             <div className="space-y-6">
                 <KpiSection
                     kpis={kpis}
-                    canManage={canManage}
+                    canCreate={canCreate}
+                    canEdit={canEdit}
+                    canDelete={canDelete}
                     kpiCategories={kpiCategories}
                     kpiPeriods={kpiPeriods}
                     selectedPeriodId={selectedPeriodId}

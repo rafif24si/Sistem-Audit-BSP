@@ -6,6 +6,7 @@ use App\Http\Requests\MeetingMinutesRequest;
 use App\Http\Requests\MeetingRequest;
 use App\Http\Requests\MeetingRsvpReasonRequest;
 use App\Http\Requests\MeetingRsvpRequest;
+use App\Http\Requests\PastMeetingArchiveRequest;
 use App\Mail\MeetingInvitationMail;
 use App\Mail\MeetingUpdatedMail;
 use App\Models\Employee;
@@ -40,35 +41,24 @@ class MeetingController extends Controller
     public function index(Request $request): Response
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('read_meeting')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Manajemen Rapat.');
+        }
+
         $search = $request->input('search');
         $status = $request->input('status');
         $meetingType = $request->input('meeting_type');
         $year = $request->input('year');
 
-        $query = Meeting::with(['creator', 'attendances']);
+        $query = Meeting::with(['creator', 'attendances'])
+            ->where('is_past_archive', false);
 
         if ($year) {
             $query->whereYear('meeting_date_start', $year);
         }
 
-        // Access filter: Auditee can only view meetings they are invited to or created
-        if ($user->role === 'auditee') {
-            $userEmails = $this->getUserMeetingEmails($user);
-            $query->where(function ($q) use ($user, $userEmails) {
-                $q->where('created_by', $user->id)
-                    ->orWhereJsonContains('invitees', $user->name);
-
-                foreach ($userEmails as $email) {
-                    $q->orWhereJsonContains('invitees', $email);
-                }
-
-                if (! empty($userEmails)) {
-                    $q->orWhereHas('attendances', function ($aq) use ($userEmails) {
-                        $aq->whereIn('email', $userEmails);
-                    });
-                }
-            });
-        }
+        // Access filter berdasarkan klasifikasi kerahasiaan (Biasa / Terbatas / Rahasia)
+        $query->accessibleBy($user);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -104,7 +94,9 @@ class MeetingController extends Controller
         $meetingRooms = MeetingRoom::orderBy('name')->get(['id', 'name', 'capacity']);
         $meetingPlatforms = MeetingPlatform::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
-        $availableYears = Meeting::whereNotNull('meeting_date_start')
+        $availableYears = Meeting::where('is_past_archive', false)
+            ->accessibleBy($user)
+            ->whereNotNull('meeting_date_start')
             ->selectRaw('DISTINCT YEAR(meeting_date_start) as year')
             ->orderByDesc('year')
             ->pluck('year')
@@ -120,6 +112,10 @@ class MeetingController extends Controller
         rsort($availableYears);
         $availableYears = array_values(array_unique($availableYears));
 
+        $canCreateMeeting = $user->hasPermission('create_meeting');
+        $canUpdateMeeting = $user->hasPermission('update_meeting');
+        $canDeleteMeeting = $user->hasPermission('delete_meeting');
+
         return Inertia::render('Meetings/Index', [
             'meetings' => $meetings,
             'allUsers' => $allUsers,
@@ -128,6 +124,9 @@ class MeetingController extends Controller
             'meetingRooms' => $meetingRooms,
             'meetingPlatforms' => $meetingPlatforms,
             'availableYears' => $availableYears,
+            'canCreateMeeting' => $canCreateMeeting,
+            'canUpdateMeeting' => $canUpdateMeeting,
+            'canDeleteMeeting' => $canDeleteMeeting,
             'filters' => [
                 'search' => $search,
                 'status' => $status,
@@ -138,25 +137,165 @@ class MeetingController extends Controller
     }
 
     /**
+     * Display the integrated E-Notulen & Risalah repository (all Selesai meetings & past archives).
+     */
+    public function minutesIndex(Request $request): Response
+    {
+        $user = Auth::user();
+        if (! $user?->hasPermission('read_minutes')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat E-Notulen.');
+        }
+
+        $search = $request->input('search');
+        $year = $request->input('year');
+        $meetingType = $request->input('meeting_type');
+        $source = $request->input('source', 'all');
+
+        $query = Meeting::with(['creator', 'attendances'])
+            ->where('status', 'Selesai')
+            ->accessibleBy($user);
+
+        if ($year) {
+            $query->whereYear('meeting_date_start', $year);
+        }
+
+        if ($meetingType) {
+            $query->where('meeting_type', $meetingType);
+        }
+
+        if ($source === 'scheduled') {
+            $query->where('is_past_archive', false);
+        } elseif ($source === 'archive') {
+            $query->where('is_past_archive', true);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                    ->orWhere('letter_number', 'like', "%{$search}%")
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('sub_agenda', 'like', "%{$search}%")
+                    ->orWhere('meeting_type', 'like', "%{$search}%")
+                    ->orWhere('minutes_decisions', 'like', "%{$search}%")
+                    ->orWhere('additional_minutes_points', 'like', "%{$search}%")
+                    ->orWhere('decisions', 'like', "%{$search}%")
+                    ->orWhere('discussion_points', 'like', "%{$search}%");
+            });
+        }
+
+        $meetings = $query->orderByDesc('meeting_date_start')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
+
+        $meetingTypes = MeetingType::orderBy('name')->get(['id', 'name']);
+        $meetingRooms = MeetingRoom::orderBy('name')->get(['id', 'name']);
+
+        $yearQuery = Meeting::where('status', 'Selesai')
+            ->accessibleBy($user)
+            ->whereNotNull('meeting_date_start');
+
+        $availableYears = $yearQuery->selectRaw('DISTINCT YEAR(meeting_date_start) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
+            ->filter()
+            ->values()
+            ->all();
+
+        $canCreateArchive = $user->hasPermission('create_minutes');
+        $canDeleteArchive = $user->hasPermission('delete_minutes');
+
+        return Inertia::render('Meetings/MinutesIndex', [
+            'meetings' => $meetings,
+            'meetingTypes' => $meetingTypes,
+            'meetingRooms' => $meetingRooms,
+            'availableYears' => $availableYears,
+            'canCreateArchive' => $canCreateArchive,
+            'canDeleteArchive' => $canDeleteArchive,
+            'filters' => [
+                'search' => $search,
+                'year' => $year,
+                'meeting_type' => $meetingType,
+                'source' => $source,
+            ],
+        ]);
+    }
+
+    /**
+     * Store a past meeting minutes archive directly as Selesai without sending invitation emails.
+     */
+    public function storePastArchive(PastMeetingArchiveRequest $request): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user?->hasPermission('create_minutes')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mencatat arsip notulen rapat.');
+        }
+
+        $data = $request->validated();
+        $inputMode = $data['input_mode'];
+        $minutesPath = null;
+
+        if ($request->hasFile('minutes_attachment')) {
+            $minutesPath = Storage::disk('local')->putFile('meetings/minutes', $request->file('minutes_attachment'));
+        }
+
+        $meeting = Meeting::create([
+            'title' => $data['title'],
+            'letter_number' => ! empty($data['letter_number']) ? trim((string) $data['letter_number']) : null,
+            'meeting_type' => $data['meeting_type'],
+            'meeting_mode' => 'Offline',
+            'platform' => null,
+            'meeting_date_start' => $data['meeting_date_start'],
+            'meeting_date_end' => $data['meeting_date_end'] ?? null,
+            'start_time' => null,
+            'end_time' => null,
+            'location' => ! empty($data['location']) ? trim((string) $data['location']) : null,
+            'invitees' => [],
+            'confidentiality' => $data['confidentiality'],
+            'status' => 'Selesai',
+            'is_past_archive' => true,
+            'minutes_attachment_path' => $minutesPath,
+            'created_by' => $user->id,
+        ]);
+
+        $modeLabel = $inputMode === 'upload' ? 'Unggah File Notulen' : 'Ketik Manual 6 Poin';
+        ActivityLogger::log(
+            'CREATE_PAST_MEETING_ARCHIVE',
+            "Mencatat arsip notulen rapat lampau ({$modeLabel}): {$meeting->title} ({$meeting->meeting_date_start?->format('Y-m-d')})"
+        );
+
+        if ($inputMode === 'manual') {
+            return redirect()->route('meetings.show', $meeting->id)
+                ->with('success', 'Arsip rapat lampau berhasil dibuat. Silakan isi 6 poin E-Notulen manual.');
+        }
+
+        return redirect()->route('minutes.index')
+            ->with('success', "Arsip notulen rapat '{$meeting->title}' berhasil disimpan.");
+    }
+
+    /**
      * Display meeting details and E-Notulen form.
      */
     public function show(Meeting $meeting): Response
     {
         $user = Auth::user();
 
-        // Enforce Meeting Security (Auditee access check)
-        if ($user->role === 'auditee') {
-            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
-                abort(403, 'Akses Ditolak: Anda tidak terdaftar sebagai peserta dalam agenda rapat terbatas ini.');
-            }
+        // Enforce Permission + Confidentiality Security
+        $hasModuleRead = $meeting->is_past_archive
+            ? $user->hasPermission('read_minutes')
+            : ($user->hasPermission('read_meeting') || $user->hasPermission('read_minutes'));
+
+        if (! $hasModuleRead || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki hak akses untuk membuka rapat atau notulen ini.');
         }
 
         $meeting->load(['creator', 'attendances']);
 
         return Inertia::render('Meetings/Show', [
             'meeting' => $meeting,
-            'canEditNotulen' => in_array($user->role, ['super_admin', 'manager_spi', 'auditor']) && $meeting->status === 'Selesai',
-            'canChangeStatus' => in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs_active,
+            'canEditNotulen' => $user->hasPermission('update_minutes') && $meeting->status === 'Selesai',
+            'canChangeStatus' => $user->hasPermission('update_meeting'),
         ]);
     }
 
@@ -166,8 +305,8 @@ class MeetingController extends Controller
     public function store(MeetingRequest $request): RedirectResponse
     {
         $user = Auth::user();
-        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs && ! $user?->hasPermission('meetings.manage')) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak menjadwalkan rapat.');
+        if (! $user?->hasPermission('create_meeting')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menjadwalkan rapat.');
         }
 
         $data = $request->validated();
@@ -188,6 +327,7 @@ class MeetingController extends Controller
             $data['attachment_path'] = $path;
         }
 
+        $data['status'] = 'Terjadwal';
         $data['created_by'] = Auth::id();
         $meeting = Meeting::create($data);
 
@@ -216,8 +356,8 @@ class MeetingController extends Controller
     public function update(MeetingRequest $request, Meeting $meeting): RedirectResponse
     {
         $user = Auth::user();
-        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs && ! $user?->hasPermission('meetings.manage')) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak memperbarui jadwal rapat.');
+        if (! $user?->hasPermission('update_meeting')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui jadwal rapat.');
         }
 
         $data = $request->validated();
@@ -281,12 +421,13 @@ class MeetingController extends Controller
     }
 
     /**
-     * Save E-Notulen (discussion points & decisions).
+     * Save Hybrid E-Notulen (physical attachment file and/or 6 executive discussion points).
      */
     public function updateMinutes(MeetingMinutesRequest $request, Meeting $meeting): RedirectResponse
     {
-        if (! in_array(Auth::user()?->role, ['super_admin', 'manager_spi', 'auditor'])) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk mengisi atau memperbarui E-Notulen.');
+        $user = Auth::user();
+        if (! $user?->hasPermission('update_minutes')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengisi atau memperbarui E-Notulen.');
         }
 
         if ($meeting->status !== 'Selesai') {
@@ -294,6 +435,8 @@ class MeetingController extends Controller
         }
 
         $trackedFields = [
+            'letter_number',
+            'location',
             'sub_agenda',
             'minutes_attendees',
             'minutes_basis',
@@ -301,18 +444,65 @@ class MeetingController extends Controller
             'minutes_directions',
             'minutes_responses',
             'minutes_decisions',
+            'minutes_point_titles',
+            'additional_minutes_points',
             'discussion_points',
             'decisions',
+            'minutes_attachment_path',
             'status',
         ];
         $oldValues = $meeting->only($trackedFields);
         $data = $request->validated();
+        $data['status'] = $data['status'] ?? $meeting->status;
+
+        if ($request->has('minutes_point_titles')) {
+            $submittedTitles = is_array($data['minutes_point_titles'] ?? null) ? $data['minutes_point_titles'] : [];
+            $normalizedTitles = [];
+            foreach (Meeting::DEFAULT_MINUTES_POINT_TITLES as $key => $defaultTitle) {
+                $val = isset($submittedTitles[$key]) ? trim((string) $submittedTitles[$key]) : '';
+                $normalizedTitles[$key] = $val !== '' ? $val : $defaultTitle;
+            }
+            $data['minutes_point_titles'] = $normalizedTitles;
+        }
+
+        if ($request->has('additional_minutes_points') || $request->boolean('sync_additional_points')) {
+            $rawExtra = is_array($data['additional_minutes_points'] ?? null) ? $data['additional_minutes_points'] : [];
+            $normalizedExtra = [];
+            foreach ($rawExtra as $point) {
+                if (! is_array($point)) {
+                    continue;
+                }
+                $title = trim((string) ($point['title'] ?? ''));
+                $content = trim((string) ($point['content'] ?? ''));
+                if ($title !== '' || $content !== '') {
+                    $normalizedExtra[] = [
+                        'title' => $title,
+                        'content' => $content,
+                    ];
+                }
+            }
+            $data['additional_minutes_points'] = array_values($normalizedExtra);
+        }
+        unset($data['sync_additional_points']);
+
+        if ($request->hasFile('minutes_attachment')) {
+            if ($meeting->minutes_attachment_path && Storage::disk('local')->exists($meeting->minutes_attachment_path)) {
+                Storage::disk('local')->delete($meeting->minutes_attachment_path);
+            }
+            $data['minutes_attachment_path'] = Storage::disk('local')->putFile('meetings/minutes', $request->file('minutes_attachment'));
+        } elseif ($request->boolean('remove_minutes_attachment')) {
+            if ($meeting->minutes_attachment_path && Storage::disk('local')->exists($meeting->minutes_attachment_path)) {
+                Storage::disk('local')->delete($meeting->minutes_attachment_path);
+            }
+            $data['minutes_attachment_path'] = null;
+        }
+        unset($data['minutes_attachment'], $data['remove_minutes_attachment']);
 
         // Sinkronisasi discussion_points dan decisions untuk kompatibilitas data lama
-        if (isset($data['minutes_directions']) && empty($data['discussion_points'])) {
+        if (! empty($data['minutes_directions']) && empty($data['discussion_points'])) {
             $data['discussion_points'] = $data['minutes_directions'];
         }
-        if (isset($data['minutes_decisions']) && empty($data['decisions'])) {
+        if (! empty($data['minutes_decisions']) && empty($data['decisions'])) {
             $data['decisions'] = $data['minutes_decisions'];
         }
 
@@ -321,13 +511,13 @@ class MeetingController extends Controller
 
         ActivityLogger::logChange(
             'UPDATE_NOTULEN',
-            "Mencatat E-Notulen hasil rapat (6 Poin Eksekutif): {$meeting->title} (Status: {$data['status']})",
+            "Memperbarui E-Notulen hasil rapat: {$meeting->title} (Status: {$data['status']})",
             $oldValues,
             $newValues
         );
 
         return redirect()->back()
-            ->with('success', 'E-Notulen (6 Poin Eksekutif) dan keputusan rapat berhasil disimpan.');
+            ->with('success', 'E-Notulen dan/atau file lampiran notulen rapat berhasil disimpan.');
     }
 
     /**
@@ -336,8 +526,8 @@ class MeetingController extends Controller
     public function updateStatus(Request $request, Meeting $meeting): RedirectResponse
     {
         $user = Auth::user();
-        if (! in_array($user?->role, ['super_admin', 'manager_spi']) && ! $user?->is_pjs && ! $user?->hasPermission('meetings.manage')) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak memperbarui status rapat.');
+        if (! $user?->hasPermission('update_meeting')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui status rapat.');
         }
 
         $validated = $request->validate([
@@ -363,11 +553,14 @@ class MeetingController extends Controller
      */
     public function destroy(Meeting $meeting): RedirectResponse
     {
-        if (! in_array(Auth::user()?->role, ['super_admin', 'manager_spi'])) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak menghapus agenda rapat.');
+        $user = Auth::user();
+        $requiredPerm = $meeting->is_past_archive ? 'delete_minutes' : 'delete_meeting';
+        if (! $user?->hasPermission($requiredPerm)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus data ini.');
         }
 
         $title = $meeting->title;
+        $isPastArchive = (bool) $meeting->is_past_archive;
         $meeting->delete();
 
         ActivityLogger::log(
@@ -375,8 +568,10 @@ class MeetingController extends Controller
             "Menghapus (soft delete) agenda rapat: {$title}"
         );
 
-        return redirect()->route('meetings.index')
-            ->with('success', "Agenda rapat '{$title}' berhasil dihapus.");
+        return redirect()->route($isPastArchive ? 'minutes.index' : 'meetings.index')
+            ->with('success', $isPastArchive
+                ? "Arsip notulen rapat '{$title}' berhasil dihapus."
+                : "Agenda rapat '{$title}' berhasil dihapus.");
     }
 
     /**
@@ -386,10 +581,8 @@ class MeetingController extends Controller
     {
         $user = Auth::user();
 
-        if ($user->role === 'auditee') {
-            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
-                abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran rapat ini.');
-            }
+        if ((! $user->hasPermission('read_meeting') && ! $user->hasPermission('read_minutes')) || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran rapat ini.');
         }
 
         if (! $meeting->attachment_path || ! Storage::disk('local')->exists($meeting->attachment_path)) {
@@ -405,17 +598,41 @@ class MeetingController extends Controller
     }
 
     /**
+     * Download uploaded physical minutes attachment from private storage.
+     */
+    public function downloadMinutesAttachment(Meeting $meeting): StreamedResponse
+    {
+        $user = Auth::user();
+
+        if (! $user->hasPermission('read_minutes') || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh file notulen rapat ini.');
+        }
+
+        if (! $meeting->minutes_attachment_path || ! Storage::disk('local')->exists($meeting->minutes_attachment_path)) {
+            abort(404, 'Berkas file notulen rapat tidak ditemukan di server.');
+        }
+
+        ActivityLogger::log(
+            'DOWNLOAD_MINUTES_ATTACHMENT',
+            "Mengunduh file dokumen notulen rapat: {$meeting->title}"
+        );
+
+        $ext = pathinfo($meeting->minutes_attachment_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $safeBase = Str::slug($meeting->title ?: 'Notulen-Rapat-' . $meeting->id);
+
+        return Storage::disk('local')->download($meeting->minutes_attachment_path, "Notulen_{$safeBase}.{$ext}");
+    }
+
+    /**
      * Export meeting minutes (E-Notulen) as an official PDF document.
      */
     public function exportPdf(Meeting $meeting): HttpResponse
     {
         $user = Auth::user();
 
-        // Enforce Meeting Security (Auditee access check)
-        if ($user->role === 'auditee') {
-            if (! $this->isUserInvitedToMeeting($user, $meeting) && $user->id !== $meeting->created_by) {
-                abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh PDF notulen rapat ini.');
-            }
+        // Enforce Meeting Permission + Confidentiality Security
+        if (! $user->hasPermission('read_minutes') || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh PDF notulen rapat ini.');
         }
 
         $meeting->load(['creator.department']);
@@ -462,6 +679,10 @@ class MeetingController extends Controller
             abort(404, 'Status konfirmasi kehadiran tidak valid.');
         }
 
+        if (strlen($token) < 16 || strlen($token) > 100 || ! ctype_alnum($token)) {
+            abort(404, 'Tautan konfirmasi kehadiran tidak valid.');
+        }
+
         $attendance = MeetingAttendance::with(['meeting.creator'])
             ->where('token', $token)
             ->firstOrFail();
@@ -497,6 +718,10 @@ class MeetingController extends Controller
      */
     public function saveRsvpReason(MeetingRsvpReasonRequest $request, string $token): RedirectResponse
     {
+        if (strlen($token) < 16 || strlen($token) > 100 || ! ctype_alnum($token)) {
+            abort(404, 'Tautan konfirmasi kehadiran tidak valid.');
+        }
+
         $attendance = MeetingAttendance::with(['meeting.creator'])
             ->where('token', $token)
             ->firstOrFail();
@@ -535,7 +760,11 @@ class MeetingController extends Controller
         }
 
         $user = Auth::user();
-        $userEmails = $this->getUserMeetingEmails($user);
+        if (! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengakses agenda rapat dengan klasifikasi kerahasiaan ini.');
+        }
+
+        $userEmails = Meeting::collectUserEmails($user);
 
         $attendance = $meeting->attendances()
             ->whereIn('email', $userEmails)
@@ -576,48 +805,6 @@ class MeetingController extends Controller
 
         return redirect()->back()
             ->with('success', "Konfirmasi kehadiran Anda sebagai '{$friendlyStatus}' berhasil disimpan.");
-    }
-
-    /**
-     * Collect normalized emails linked to a user (account email & employee master email).
-     *
-     * @return array<int, string>
-     */
-    private function getUserMeetingEmails(User $user): array
-    {
-        $user->loadMissing('employee');
-        $emails = array_filter([
-            strtolower(trim((string) $user->email)),
-            strtolower(trim((string) ($user->employee?->email ?? ''))),
-        ]);
-
-        return array_values(array_unique($emails));
-    }
-
-    /**
-     * Check whether a user is invited to a meeting by name, account email, or employee email.
-     */
-    private function isUserInvitedToMeeting(User $user, Meeting $meeting): bool
-    {
-        $userEmails = $this->getUserMeetingEmails($user);
-        $invitees = is_array($meeting->invitees) ? $meeting->invitees : [];
-        $normalizedInvitees = array_map(fn ($v) => strtolower(trim((string) $v)), $invitees);
-
-        if (in_array(strtolower(trim((string) $user->name)), $normalizedInvitees, true)) {
-            return true;
-        }
-
-        foreach ($userEmails as $email) {
-            if (in_array($email, $normalizedInvitees, true)) {
-                return true;
-            }
-        }
-
-        if (! empty($userEmails) && $meeting->attendances()->whereIn('email', $userEmails)->exists()) {
-            return true;
-        }
-
-        return false;
     }
 
     /**

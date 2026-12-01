@@ -25,6 +25,10 @@ class MasterDocumentController extends Controller
      */
     public function index(Request $request): Response
     {
+        if (! Auth::user()?->hasPermission('read_sop')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Dokumen Master SOP.');
+        }
+
         $tab = $request->input('tab', 'active');
         $search = $request->input('search');
         $departmentId = $request->input('department_id');
@@ -84,6 +88,10 @@ class MasterDocumentController extends Controller
      */
     public function generateNumber(Request $request)
     {
+        if (! Auth::user()?->hasPermission('create_sop') && ! Auth::user()?->hasPermission('update_sop')) {
+            abort(403, 'Akses Ditolak.');
+        }
+
         $deptId = (int) $request->input('department_id');
         $type = $request->input('document_type_id') ?? $request->input('document_type', 'SOP');
 
@@ -97,8 +105,8 @@ class MasterDocumentController extends Controller
      */
     public function store(MasterDocumentRequest $request): RedirectResponse
     {
-        if (Auth::user()?->role !== 'super_admin') {
-            abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menambahkan dokumen master.');
+        if (! Auth::user()?->hasPermission('create_sop')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menambahkan dokumen master.');
         }
 
         $data = $request->validated();
@@ -177,8 +185,8 @@ class MasterDocumentController extends Controller
      */
     public function update(MasterDocumentRequest $request, MasterDocument $document): RedirectResponse
     {
-        if (Auth::user()?->role !== 'super_admin') {
-            abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak memperbarui dokumen master.');
+        if (! Auth::user()?->hasPermission('update_sop')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui dokumen master.');
         }
 
         $data = $request->validated();
@@ -226,8 +234,8 @@ class MasterDocumentController extends Controller
      */
     public function destroy(MasterDocument $document): RedirectResponse
     {
-        if (Auth::user()?->role !== 'super_admin') {
-            abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus dokumen master.');
+        if (! Auth::user()?->hasPermission('delete_sop')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus dokumen master.');
         }
 
         $docNumber = $document->document_number;
@@ -248,11 +256,16 @@ class MasterDocumentController extends Controller
     public function download(MasterDocument $document): StreamedResponse
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('read_sop')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh Dokumen Master SOP.');
+        }
 
         // Access control for Rahasia and Sangat Rahasia
-        if (in_array($document->confidentiality, ['Rahasia', 'Sangat Rahasia'])) {
-            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor']);
-            $isOwnerDepartment = $user->department_id === $document->department_id;
+        if (in_array($document->confidentiality, ['Rahasia', 'Sangat Rahasia'], true)) {
+            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) || $user->is_pjs_active;
+            $isOwnerDepartment = $user->department_id !== null
+                && $document->department_id !== null
+                && (int) $user->department_id === (int) $document->department_id;
 
             if (! $hasSpecialRole && ! $isOwnerDepartment) {
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh dokumen dengan klasifikasi kerahasiaan ini.');

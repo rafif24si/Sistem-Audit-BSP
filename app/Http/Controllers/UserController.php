@@ -45,11 +45,10 @@ class UserController extends Controller
 
         if ($departmentId) {
             $query->where(function ($q) use ($departmentId) {
-                $q->whereHas('employee', function ($empQ) use ($departmentId) {
-                    $empQ->where('department_id', $departmentId);
-                })->orWhere(function ($userQ) use ($departmentId) {
-                    $userQ->whereNull('employee_id')->where('department_id', $departmentId);
-                });
+                $q->where('department_id', $departmentId)
+                    ->orWhereHas('employee', function ($empQ) use ($departmentId) {
+                        $empQ->where('department_id', $departmentId);
+                    });
             });
         }
 
@@ -82,15 +81,24 @@ class UserController extends Controller
 
         $data = $request->validated();
         $data['password'] = Hash::make($data['password']);
+        $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
 
-        if (!empty($data['employee_id'])) {
-            $emp = Employee::find($data['employee_id']);
-            if ($emp && $emp->department_id) {
-                $data['department_id'] = $emp->department_id;
+        if ($request->exists('department_id')) {
+            $data['department_id'] = ! empty($data['department_id']) ? (int) $data['department_id'] : null;
+            if ($data['employee_id']) {
+                Employee::where('id', $data['employee_id'])->update([
+                    'department_id' => $data['department_id'],
+                ]);
             }
+        } elseif ($data['employee_id']) {
+            $emp = Employee::find($data['employee_id']);
+            $data['department_id'] = $emp?->department_id;
+        } else {
+            $data['department_id'] = null;
         }
 
         $user = User::create($data);
+        $user->syncDefaultRolePermissions();
 
         ActivityLogger::log(
             'CREATE_USER',
@@ -118,12 +126,18 @@ class UserController extends Controller
         ];
 
         $data = $request->validated();
+        $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
 
-        if (!empty($data['employee_id'])) {
-            $emp = Employee::find($data['employee_id']);
-            if ($emp && $emp->department_id) {
-                $data['department_id'] = $emp->department_id;
+        if ($request->exists('department_id')) {
+            $data['department_id'] = ! empty($data['department_id']) ? (int) $data['department_id'] : null;
+            if ($data['employee_id']) {
+                Employee::where('id', $data['employee_id'])->update([
+                    'department_id' => $data['department_id'],
+                ]);
             }
+        } elseif ($data['employee_id']) {
+            $emp = Employee::find($data['employee_id']);
+            $data['department_id'] = $emp?->department_id;
         }
 
         if (!empty($data['password'])) {
@@ -133,6 +147,10 @@ class UserController extends Controller
         }
 
         $user->update($data);
+
+        if ($oldValues['role'] !== $user->role) {
+            $user->syncDefaultRolePermissions();
+        }
 
         $newValues = [
             'employee_id' => $user->employee_id,
@@ -168,6 +186,10 @@ class UserController extends Controller
 
         $userName = $user->name;
         $user->delete();
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+            \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
 
         ActivityLogger::log(
             'DELETE_USER',

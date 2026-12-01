@@ -9,8 +9,10 @@ import DocumentTableRow from '@/Components/Documents/DocumentTableRow';
 import { Plus, FileText } from 'lucide-react';
 
 export default function Index({ documents, departments = [], documentTypes = [], filters = {} }) {
-    const { user } = usePage().props.auth;
-    const isSuperAdmin = user?.role === 'super_admin';
+    const { permissions = [] } = usePage().props.auth;
+    const canCreate = permissions.includes('create_sop');
+    const canEdit = permissions.includes('update_sop');
+    const canDelete = permissions.includes('delete_sop');
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
     const [selectedDoc, setSelectedDoc] = useState(null);
@@ -69,7 +71,7 @@ export default function Index({ documents, departments = [], documentTypes = [],
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Dokumen Master SOP & Pedoman</h2>
                         <p className="text-xs text-gray-500 mt-0.5">Lemari digital manual, SOP, work instruction, dan formulir terstandarisasi PT BSP</p>
                     </div>
-                    {isSuperAdmin && (
+                    {canCreate && (
                         <button
                             onClick={() => { setSelectedDoc(null); setIsModalOpen(true); }}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20]"
@@ -152,7 +154,8 @@ export default function Index({ documents, departments = [], documentTypes = [],
                     <DocumentTableRow
                         key={doc.id}
                         doc={doc}
-                        isSuperAdmin={isSuperAdmin}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
                         onDetail={(item) => { setSelectedDetailDoc(item); setIsDetailModalOpen(true); }}
                         onEdit={(item) => { setSelectedDoc(item); setIsModalOpen(true); }}
                         onDelete={handleDelete}

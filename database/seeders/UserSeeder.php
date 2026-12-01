@@ -14,33 +14,34 @@ class UserSeeder extends Seeder
      */
     public function run(): void
     {
-        $spiDept = Department::where('code', 'SPI')->first();
+        $komisarisDept = Department::where('code', 'KOMISARIS')->first()
+            ?? Department::where('code', 'SPI')->first();
         $qhseDept = Department::where('code', 'QHSE')->first();
 
         $users = [
             // 1. Super Admin
             [
-                'name' => 'Super Administrator SPI',
+                'name' => 'Super Administrator Komisaris',
                 'email' => 'superadmin@bsp.com',
                 'password' => Hash::make('password'),
                 'role' => 'super_admin',
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
-            // 2. Manager SPI (Pimpinan Audit)
+            // 2. Pimpinan Komisaris / Komite Audit
             [
-                'name' => 'Bambang Irawan (Kepala SPI)',
+                'name' => 'Bambang Irawan (Komite Audit)',
                 'email' => 'manager@bsp.com',
                 'password' => Hash::make('password'),
                 'role' => 'manager_spi',
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
-            // 3. Auditor (Staf Auditor SPI)
+            // 3. Staf Sekretariat Komisaris
             [
-                'name' => 'Rendra Pratama (Auditor SPI)',
+                'name' => 'Rendra Pratama (Staf Sekretariat)',
                 'email' => 'auditor@bsp.com',
                 'password' => Hash::make('password'),
                 'role' => 'auditor',
-                'department_id' => $spiDept?->id,
+                'department_id' => $komisarisDept?->id,
             ],
             // 4. Auditee QHSE
             [

@@ -235,6 +235,41 @@ class NotificationService
     }
 
     /**
+     * Notify Manager / Pimpinan & Super Admin immediately when a new outgoing letter awaits approval.
+     */
+    public static function notifyPendingLetterApproval(Letter $letter): void
+    {
+        if ($letter->approval_status !== 'pending_approval') {
+            return;
+        }
+
+        $today = Carbon::today()->toDateString();
+        $managers = User::whereIn('role', ['manager_spi', 'super_admin'])
+            ->orWhere(function ($q) use ($today) {
+                $q->where('is_pjs', true)
+                    ->where('pjs_role', 'manager_spi')
+                    ->where('pjs_start_date', '<=', $today)
+                    ->where('pjs_end_date', '>=', $today);
+            })
+            ->get();
+
+        $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
+
+        foreach ($managers as $mgr) {
+            if (! self::hasNotification($mgr, 'letter_approval', (string) $letter->id)) {
+                $mgr->notify(new GeneralSystemNotification([
+                    'title' => 'Persetujuan Surat Keluar',
+                    'message' => "Surat keluar {$letter->letter_number} ({$letter->subject}) menunggu pengesahan Anda.",
+                    'url' => $url,
+                    'type' => 'approval',
+                    'reference_type' => 'letter_approval',
+                    'reference_id' => (string) $letter->id,
+                ]));
+            }
+        }
+    }
+
+    /**
      * Notify Manager / Pimpinan & Super Admin when a rejected letter is revised and resubmitted.
      */
     public static function notifyResubmittedLetter(Letter $letter): void
@@ -306,7 +341,12 @@ class NotificationService
 
             if ($letter->recipient_department_id) {
                 $auditees = User::where('role', 'auditee')
-                    ->where('department_id', $letter->recipient_department_id)
+                    ->where(function ($q) use ($letter) {
+                        $q->where('department_id', $letter->recipient_department_id)
+                            ->orWhereHas('employee', function ($eq) use ($letter) {
+                                $eq->where('department_id', $letter->recipient_department_id);
+                            });
+                    })
                     ->get();
 
                 foreach ($auditees as $auditee) {

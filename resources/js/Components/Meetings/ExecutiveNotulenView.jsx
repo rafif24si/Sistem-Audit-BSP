@@ -1,13 +1,33 @@
+import { hasManualMinutesContent, resolvePointTitle } from '@/Components/Meetings/MinutesTableRow';
+
 export default function ExecutiveNotulenView({ meeting }) {
-    const hasAnyContent = meeting.minutes_attendees || meeting.minutes_basis || meeting.minutes_opening || meeting.minutes_directions || meeting.minutes_responses || meeting.minutes_decisions || meeting.discussion_points || meeting.decisions;
+    const hasAnyContent = hasManualMinutesContent(meeting);
+    const additionalPoints = Array.isArray(meeting.additional_minutes_points)
+        ? meeting.additional_minutes_points
+        : [];
 
     if (!hasAnyContent) {
         return (
-            <div className="p-8 text-center text-sm text-gray-400 bg-slate-50 border border-slate-200 rounded-xl">
-                Belum ada catatan E-Notulen yang diisi untuk agenda rapat ini.
+            <div className="p-8 text-center text-sm text-gray-500 bg-slate-50 border border-slate-200 rounded-xl">
+                {meeting.minutes_attachment_path
+                    ? 'Risalah rapat tersedia dalam bentuk Dokumen File Notulen Fisik pada panel di atas (tanpa isian teks 6 poin manual).'
+                    : 'Belum ada catatan E-Notulen yang diisi untuk agenda rapat ini.'}
             </div>
         );
     }
+
+    const fixedSections = [
+        {
+            num: 1,
+            key: 'attendees',
+            value: meeting.minutes_attendees || 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
+        },
+        { num: 2, key: 'basis', value: meeting.minutes_basis || '-' },
+        { num: 3, key: 'opening', value: meeting.minutes_opening || '-' },
+        { num: 4, key: 'directions', value: meeting.minutes_directions || meeting.discussion_points || '-' },
+        { num: 5, key: 'responses', value: meeting.minutes_responses || '-' },
+        { num: 6, key: 'decisions', value: meeting.minutes_decisions || meeting.decisions || '-', highlight: true },
+    ];
 
     return (
         <div className="space-y-6">
@@ -20,65 +40,34 @@ export default function ExecutiveNotulenView({ meeting }) {
                 </div>
             )}
 
-            {/* 1. Peserta Rapat */}
-            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5 flex items-center justify-between">
-                    <span>1. Peserta Rapat</span>
-                </h4>
-                <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_attendees || 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.'}
+            {fixedSections.map((sec) => (
+                <div
+                    key={sec.key}
+                    className={
+                        sec.highlight
+                            ? 'border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 shadow-2xs'
+                            : 'border border-gray-100 rounded-xl p-4 bg-white shadow-2xs'
+                    }
+                >
+                    <h4 className={`text-xs font-bold uppercase tracking-wider mb-1.5 ${sec.highlight ? 'text-emerald-900' : 'text-emerald-800'}`}>
+                        {sec.num}. {resolvePointTitle(meeting, sec.key)}
+                    </h4>
+                    <div className={`text-sm whitespace-pre-line leading-relaxed ${sec.highlight ? 'text-gray-900 font-medium' : 'text-gray-800'}`}>
+                        {sec.value}
+                    </div>
                 </div>
-            </div>
+            ))}
 
-            {/* 2. Dasar Pelaksanaan Rapat */}
-            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5 flex items-center justify-between">
-                    <span>2. Dasar Pelaksanaan Rapat</span>
-                </h4>
-                <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_basis || '-'}
+            {additionalPoints.map((extra, index) => (
+                <div key={`view-extra-${index}`} className="border border-emerald-200/70 rounded-xl p-4 bg-emerald-50/20 shadow-2xs">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5">
+                        {7 + index}. {extra.title || 'Pembahasan Tambahan'}
+                    </h4>
+                    <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
+                        {extra.content || '-'}
+                    </div>
                 </div>
-            </div>
-
-            {/* 3. Pembukaan */}
-            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5 flex items-center justify-between">
-                    <span>3. Pembukaan</span>
-                </h4>
-                <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_opening || '-'}
-                </div>
-            </div>
-
-            {/* 4. Arahan Direktur/GM & Paparan Manajer */}
-            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5 flex items-center justify-between">
-                    <span>4. Arahan Direktur, General Manager dan Paparan Manajer Finance & ICT serta Manajer SPRM</span>
-                </h4>
-                <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_directions || meeting.discussion_points || '-'}
-                </div>
-            </div>
-
-            {/* 5. Tanggapan dan Arahan Dewan Komisaris */}
-            <div className="border border-gray-100 rounded-xl p-4 bg-white shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1.5 flex items-center justify-between">
-                    <span>5. Tanggapan dan Arahan Dewan Komisaris</span>
-                </h4>
-                <div className="text-sm text-gray-800 whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_responses || '-'}
-                </div>
-            </div>
-
-            {/* 6. Keputusan Rapat */}
-            <div className="border border-emerald-200 bg-emerald-50/40 rounded-xl p-4 shadow-2xs">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900 mb-1.5 flex items-center justify-between">
-                    <span>6. Keputusan Rapat</span>
-                </h4>
-                <div className="text-sm text-gray-900 font-medium whitespace-pre-line leading-relaxed">
-                    {meeting.minutes_decisions || meeting.decisions || '-'}
-                </div>
-            </div>
+            ))}
 
             {/* Preview Blok Tanda Tangan */}
             <div className="pt-4 border-t border-gray-100">
@@ -101,4 +90,3 @@ export default function ExecutiveNotulenView({ meeting }) {
         </div>
     );
 }
-

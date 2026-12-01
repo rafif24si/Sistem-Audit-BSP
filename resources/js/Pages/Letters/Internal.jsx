@@ -10,9 +10,11 @@ import InternalTableRow from '@/Components/Letters/InternalTableRow';
 import { Plus, Mail } from 'lucide-react';
 
 export default function Internal({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters = {} }) {
-    const { user } = usePage().props.auth;
-    const canManage = ['super_admin', 'auditor'].includes(user?.role);
-    const canApprove = ['super_admin', 'manager_spi'].includes(user?.role);
+    const { permissions = [] } = usePage().props.auth;
+    const canCreate = permissions.includes('create_letters_internal');
+    const canEdit = permissions.includes('update_letters_internal');
+    const canDelete = permissions.includes('delete_letters_internal');
+    const canApprove = permissions.includes('approve_letter');
 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isApprovalOpen, setIsApprovalOpen] = useState(false);
@@ -70,7 +72,7 @@ export default function Internal({ letters, departments = [], employees = [], se
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Internal Dewan Komisaris</h2>
                         <p className="text-xs text-gray-500 mt-0.5">Pencatatan korespondensi surat masuk, keluar &amp; tembusan antar departemen internal PT BSP</p>
                     </div>
-                    {canManage && (
+                    {canCreate && (
                         <button
                             onClick={() => { setSelectedLetter(null); setIsModalOpen(true); }}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20]"
@@ -135,7 +137,8 @@ export default function Internal({ letters, departments = [], employees = [], se
                     <InternalTableRow
                         key={l.id}
                         letter={l}
-                        canManage={canManage}
+                        canEdit={canEdit}
+                        canDelete={canDelete}
                         canApprove={canApprove}
                         onDetail={(item) => { setSelectedDetailLetter(item); setIsDetailOpen(true); }}
                         onApproval={(item) => { setSelectedLetter(item); setIsApprovalOpen(true); }}

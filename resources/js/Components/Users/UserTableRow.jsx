@@ -4,7 +4,7 @@ export default function UserTableRow({ user, currentUser, roles = [], onEdit, on
     const isTrashed = !!user.deleted_at;
     const roleObj = roles.find((r) => r.code === user.role);
     const roleName = roleObj?.name || user.role;
-    const userDept = user.employee?.department || user.department;
+    const userDept = user.department || user.employee?.department;
     const userPosition = user.employee?.position || user.position;
 
     const getRoleBadge = (roleCode, name) => {
@@ -73,7 +73,7 @@ export default function UserTableRow({ user, currentUser, roles = [], onEdit, on
                         {userDept.code} - <span className="text-xs text-gray-500">{userDept.name}</span>
                     </span>
                 ) : (
-                    <span className="text-xs text-gray-400 italic">Pusat / Semua</span>
+                    <span className="text-xs text-gray-400 italic">Tanpa Departemen Khusus</span>
                 )}
             </td>
             <td className="px-6 py-4 whitespace-nowrap text-xs text-gray-500">

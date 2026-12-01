@@ -6,11 +6,15 @@ import { MapPin, Video, Users, FileText } from 'lucide-react';
 
 export default function MeetingTableRow({
     meeting,
-    canManage,
+    canManage = false,
+    canEdit,
+    canDelete,
     onDetail,
     onEdit,
     onDelete,
 }) {
+    const allowEdit = canEdit ?? canManage;
+    const allowDelete = canDelete ?? canManage;
     const inviteesList = Array.isArray(meeting.invitees) ? meeting.invitees : [];
     const attendances = Array.isArray(meeting.attendances) ? meeting.attendances : [];
     const attendingCount = attendances.filter((a) => a.status === 'attending').length;
@@ -22,9 +26,9 @@ export default function MeetingTableRow({
                 <ActionButtons
                     onView={() => onDetail(meeting)}
                     viewTitle="Lihat Detail Rapat"
-                    onEdit={canManage ? () => onEdit(meeting) : undefined}
+                    onEdit={allowEdit ? () => onEdit(meeting) : undefined}
                     editTitle="Ubah Rapat"
-                    onDelete={canManage ? () => onDelete(meeting) : undefined}
+                    onDelete={allowDelete ? () => onDelete(meeting) : undefined}
                     deleteTitle="Hapus Rapat"
                 >
                     <Link
@@ -51,7 +55,9 @@ export default function MeetingTableRow({
                         : ''}
                 </div>
                 <div className="mt-0.5 text-gray-500">
-                    {formatTime(meeting.start_time)} - {meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB
+                    {meeting.start_time
+                        ? `${formatTime(meeting.start_time)} - ${meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB`
+                        : 'Waktu tidak tercatat'}
                 </div>
             </td>
             <td className="px-6 py-4 text-xs">
@@ -76,8 +82,8 @@ export default function MeetingTableRow({
                         )}
                     </span>
                 </div>
-                <div className="text-gray-800 font-medium truncate max-w-xs" title={meeting.location}>
-                    {meeting.location}
+                <div className="text-gray-800 font-medium truncate max-w-xs" title={meeting.location || ''}>
+                    {meeting.location || '-'}
                 </div>
                 <div className="flex items-center text-gray-500 mt-1">
                     <Users className="h-3.5 w-3.5 me-1 text-gray-400 shrink-0" />

@@ -30,6 +30,10 @@ class LetterController extends Controller
     public function internal(Request $request): Response
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('read_letters_internal')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Surat Internal.');
+        }
+
         $direction = $request->input('direction');
         $search = $request->input('search');
         $confidentiality = $request->input('confidentiality');
@@ -54,14 +58,7 @@ class LetterController extends Controller
         }
 
         if ($year) {
-            $query->where(function ($q) use ($year) {
-                $q->where('letter_number', 'like', "%/{$year}")
-                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
-                  ->orWhere(function ($sub) use ($year) {
-                      $sub->where('letter_number', 'not like', '%/%')
-                          ->whereYear('letter_date', $year);
-                  });
-            });
+            $query->whereYear('letter_date', $year);
         }
 
         if ($direction) {
@@ -93,22 +90,23 @@ class LetterController extends Controller
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
 
         $availableYears = Letter::where('scope', 'internal')
+            ->whereNotNull('letter_date')
             ->when($user->role === 'auditee', function ($q) use ($user) {
-                $user->department_id ? $q->where('recipient_department_id', $user->department_id) : $q->whereRaw('1 = 0');
-            })
-            ->get(['letter_number', 'letter_date'])
-            ->map(function ($letter) {
-                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
-                    return (int) $m[1];
+                if ($user->department_id) {
+                    $q->where('recipient_department_id', $user->department_id)
+                        ->where(function ($sub) {
+                            $sub->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
+                } else {
+                    $q->whereRaw('1 = 0');
                 }
-                if ($letter->letter_date) {
-                    return (int) Carbon::parse($letter->letter_date)->year;
-                }
-                return null;
             })
+            ->selectRaw('DISTINCT YEAR(letter_date) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
             ->filter()
-            ->unique()
-            ->sortDesc()
             ->values()
             ->toArray();
 
@@ -117,9 +115,9 @@ class LetterController extends Controller
             ->where('sender', '!=', '')
             ->pluck('sender')
             ->concat([
-                'Satuan Pengawasan Intern (SPI) PT BSP',
-                'Kepala Satuan Pengawasan Intern',
-                'Auditor SPI PT BSP',
+                'Dewan Komisaris PT Bumi Siak Pusako',
+                'Komite Audit Dewan Komisaris PT BSP',
+                'Sekretariat Dewan Komisaris PT BSP',
             ])
             ->unique()
             ->filter()
@@ -170,6 +168,10 @@ class LetterController extends Controller
     public function external(Request $request): Response
     {
         $user = Auth::user();
+        if (! $user?->hasPermission('read_letters_external')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Surat Eksternal.');
+        }
+
         $direction = $request->input('direction');
         $search = $request->input('search');
         $followupStatus = $request->input('followup_status');
@@ -194,14 +196,7 @@ class LetterController extends Controller
         }
 
         if ($year) {
-            $query->where(function ($q) use ($year) {
-                $q->where('letter_number', 'like', "%/{$year}")
-                  ->orWhereRaw("SUBSTRING_INDEX(TRIM(letter_number), '/', -1) = ?", [$year])
-                  ->orWhere(function ($sub) use ($year) {
-                      $sub->where('letter_number', 'not like', '%/%')
-                          ->whereYear('letter_date', $year);
-                  });
-            });
+            $query->whereYear('letter_date', $year);
         }
 
         if ($direction) {
@@ -233,22 +228,23 @@ class LetterController extends Controller
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
 
         $availableYears = Letter::where('scope', 'external')
+            ->whereNotNull('letter_date')
             ->when($user->role === 'auditee', function ($q) use ($user) {
-                $user->department_id ? $q->where('recipient_department_id', $user->department_id) : $q->whereRaw('1 = 0');
-            })
-            ->get(['letter_number', 'letter_date'])
-            ->map(function ($letter) {
-                if (preg_match('~/(\d{4})\s*$~', trim($letter->letter_number ?? ''), $m)) {
-                    return (int) $m[1];
+                if ($user->department_id) {
+                    $q->where('recipient_department_id', $user->department_id)
+                        ->where(function ($sub) {
+                            $sub->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
+                } else {
+                    $q->whereRaw('1 = 0');
                 }
-                if ($letter->letter_date) {
-                    return (int) Carbon::parse($letter->letter_date)->year;
-                }
-                return null;
             })
+            ->selectRaw('DISTINCT YEAR(letter_date) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
             ->filter()
-            ->unique()
-            ->sortDesc()
             ->values()
             ->toArray();
 
@@ -262,7 +258,7 @@ class LetterController extends Controller
                 'Badan Pengawasan Keuangan dan Pembangunan (BPKP)',
                 'KAP Tanudiredja, Wibisana, Rintis & Rekan (PwC)',
                 'Kementerian ESDM Republik Indonesia',
-                'Satuan Pengawasan Intern (SPI) PT BSP',
+                'Dewan Komisaris PT Bumi Siak Pusako',
             ])
             ->unique()
             ->filter()
@@ -274,7 +270,7 @@ class LetterController extends Controller
             ->where('recipient', '!=', '')
             ->pluck('recipient')
             ->concat([
-                'Kepala SPI PT Bumi Siak Pusako',
+                'Dewan Komisaris PT Bumi Siak Pusako',
                 'General Manager PT BSP',
                 'Kepala Departemen QHSE PT BSP',
                 'Kepala Perwakilan SKK Migas Sumbagut',
@@ -324,17 +320,36 @@ class LetterController extends Controller
     public function store(LetterRequest $request): RedirectResponse
     {
         $user = Auth::user();
+        $requiredPerm = $request->input('scope') === 'external'
+            ? 'create_letters_external'
+            : 'create_letters_internal';
 
-        // RBAC: Only Super Admin and Auditor can store letters
-        if (! in_array($user->role, ['super_admin', 'auditor'])) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk mencatat surat.');
+        if (! $user?->hasPermission($requiredPerm)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mencatat surat pada modul ini.');
         }
 
         $data = $request->validated();
 
+        // Outgoing letters by users without approve_letter require Pimpinan Komisaris / Super Admin approval
+        if ($data['direction'] === 'outgoing' && ! $user->hasPermission('approve_letter')) {
+            $data['approval_status'] = 'pending_approval';
+            if (empty($data['letter_number'])) {
+                $data['letter_number'] = 'DRAFT-' . strtoupper(Str::random(8));
+            }
+        } else {
+            $data['approval_status'] = 'approved';
+            $data['approved_by'] = $user->id;
+            if ($data['direction'] === 'outgoing' && empty($data['letter_number'])) {
+                $data['letter_number'] = DocumentNumberService::generateLetterNumber(
+                    (string) ($data['letter_type_code'] ?? 'UM'),
+                    Carbon::parse($data['letter_date'])
+                );
+            }
+        }
+
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $safeNumber = Str::slug($data['letter_number']);
+            $safeNumber = Str::slug($data['letter_number']) ?: 'draft-' . time();
             $extension = $file->getClientOriginalExtension();
             $fileName = "surat_{$safeNumber}." . $extension;
 
@@ -344,16 +359,11 @@ class LetterController extends Controller
 
         $data['created_by'] = $user->id;
 
-        // Approval status logic:
-        // Outgoing letters by Auditor require Manager SPI / Super Admin approval
-        if ($data['direction'] === 'outgoing' && $user->role === 'auditor') {
-            $data['approval_status'] = 'pending_approval';
-        } else {
-            $data['approval_status'] = 'approved';
-            $data['approved_by'] = $user->id;
-        }
-
         $letter = Letter::create($data);
+
+        if ($letter->approval_status === 'pending_approval') {
+            NotificationService::notifyPendingLetterApproval($letter);
+        }
 
         ActivityLogger::log(
             'CREATE_LETTER',
@@ -371,17 +381,32 @@ class LetterController extends Controller
     public function update(LetterRequest $request, Letter $letter): RedirectResponse
     {
         $user = Auth::user();
+        $requiredPerm = $letter->scope === 'external'
+            ? 'update_letters_external'
+            : 'update_letters_internal';
 
-        // RBAC: Only Super Admin and Auditor can edit letters
-        if (! in_array($user->role, ['super_admin', 'auditor'])) {
+        // RBAC: Permission-driven; auditee with default update_letters_external only updates follow-up unless granted create_letters_external
+        $auditeeExternalMetaBlocked = $letter->scope === 'external'
+            && $user->role === 'auditee'
+            && ! $user->hasPermission('create_letters_external');
+
+        if (! $user?->hasPermission($requiredPerm) || $auditeeExternalMetaBlocked) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui surat.');
         }
 
+        // Penguncian surat keluar yang telah disahkan (Approved)
+        if ($letter->direction === 'outgoing' && $letter->approval_status === 'approved' && $user->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak: Surat keluar yang telah disahkan telah terkunci dan tidak dapat diubah.');
+        }
+
         $data = $request->validated();
+        if (empty($data['letter_number'])) {
+            $data['letter_number'] = $letter->letter_number;
+        }
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $safeNumber = Str::slug($data['letter_number']);
+            $safeNumber = Str::slug($data['letter_number']) ?: 'revisi-' . time();
             $extension = $file->getClientOriginalExtension();
             $fileName = "surat_{$safeNumber}." . $extension;
 
@@ -390,7 +415,7 @@ class LetterController extends Controller
         }
 
         // Jika surat keluar yang sebelumnya ditolak (rejected) diperbarui oleh Auditor/Admin,
-        // kembalikan statusnya ke 'pending_approval' agar Manager SPI dapat memeriksa dan menyetujui kembali.
+        // kembalikan statusnya ke 'pending_approval' agar Pimpinan dapat memeriksa dan menyetujui kembali.
         $wasRejected = ($letter->direction === 'outgoing' && $letter->approval_status === 'rejected');
         if ($wasRejected) {
             $data['approval_status'] = 'pending_approval';
@@ -422,7 +447,7 @@ class LetterController extends Controller
         );
 
         $successMsg = $wasRejected
-            ? "Surat {$letter->letter_number} berhasil diperbarui dan diajukan ulang untuk persetujuan Manager SPI."
+            ? "Surat {$letter->letter_number} berhasil diperbarui dan diajukan ulang untuk persetujuan Pimpinan."
             : "Surat {$letter->letter_number} berhasil diperbarui.";
 
         return redirect()->back()
@@ -430,30 +455,47 @@ class LetterController extends Controller
     }
 
     /**
-     * Approve or reject an outgoing letter (Manager SPI or Super Admin).
+     * Approve or reject an outgoing letter (Pimpinan Komisaris or Super Admin).
      */
     public function approve(LetterApprovalRequest $request, Letter $letter): RedirectResponse
     {
         $user = Auth::user();
 
-        if (! in_array($user->role, ['super_admin', 'manager_spi']) && ! $user->is_pjs && ! $user->hasPermission('letters.approve')) {
-            abort(403, 'Akses Ditolak: Hanya Manager SPI atau Super Admin yang berhak memberikan persetujuan surat keluar.');
+        if (! $user?->hasPermission('approve_letter')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memberikan persetujuan surat keluar.');
         }
 
-        $letter->update([
+        if ($letter->direction === 'outgoing' && $letter->approval_status === 'approved' && $user->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak: Surat keluar ini telah disahkan dan status persetujuannya telah terkunci.');
+        }
+
+        $updatePayload = [
             'approval_status' => $request->approval_status,
             'approved_by' => $user->id,
             'approval_notes' => $request->approval_notes,
-        ]);
+        ];
 
-        // Hapus notifikasi antrean approval pada Manager yang telah merespon
+        // Auto-numbering resmi ketika surat keluar disetujui (approved) dan nomor masih kosong / berupa konsep draft
+        if ($request->approval_status === 'approved' && $letter->direction === 'outgoing') {
+            $currentNum = trim((string) $letter->letter_number);
+            if ($currentNum === '' || preg_match('/^(DRAFT|KONSEP)/i', $currentNum) || ! preg_match('~^\d{3}/(DK-BSP|LHA-DK|SPI|LHA-SPI)/~', $currentNum)) {
+                $updatePayload['letter_number'] = DocumentNumberService::generateLetterNumber(
+                    (string) ($letter->letter_type_code ?: 'UM'),
+                    $letter->letter_date ? Carbon::parse($letter->letter_date) : Carbon::now()
+                );
+            }
+        }
+
+        $letter->update($updatePayload);
+
+        // Hapus notifikasi antrean approval pada Pimpinan yang telah merespon
         $user->notifications()
             ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
             ->where('data', 'like', '%"reference_type":"letter_approval"%')
             ->delete();
 
-        // Kirim notifikasi hasil persetujuan / revisi ke Auditor pembuat surat
-        NotificationService::notifyApprovalDecision($letter);
+        // Kirim notifikasi hasil persetujuan / revisi ke Staf Sekretariat & Auditee tujuan
+        NotificationService::notifyApprovalDecision($letter->fresh());
 
         ActivityLogger::log(
             'APPROVE_LETTER',
@@ -471,13 +513,15 @@ class LetterController extends Controller
     {
         $user = Auth::user();
 
+        if (! $user?->hasPermission('update_letters_external')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui tindak lanjut surat eksternal.');
+        }
+
         // Auditee can ONLY update followup if letter is directed to their department
-        if ($user->role === 'auditee') {
-            if (! $letter->recipient_department_id || $letter->recipient_department_id !== $user->department_id) {
+        if ($user->role === 'auditee' && ! $user->is_pjs_active) {
+            if (! $letter->recipient_department_id || (int) $letter->recipient_department_id !== (int) $user->department_id) {
                 abort(403, 'Akses Ditolak: Anda hanya berhak memperbarui tindak lanjut surat yang ditujukan ke unit kerja Anda.');
             }
-        } elseif (! in_array($user->role, ['super_admin', 'manager_spi', 'auditor'])) {
-            abort(403, 'Akses Ditolak.');
         }
 
         $data = $request->validated();
@@ -498,10 +542,16 @@ class LetterController extends Controller
     public function destroy(Letter $letter): RedirectResponse
     {
         $user = Auth::user();
+        $requiredPerm = $letter->scope === 'external'
+            ? 'delete_letters_external'
+            : 'delete_letters_internal';
 
-        // RBAC: Only Super Admin and Auditor can delete letters
-        if (! in_array($user->role, ['super_admin', 'auditor'])) {
+        if (! $user?->hasPermission($requiredPerm)) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk menghapus surat.');
+        }
+
+        if ($letter->direction === 'outgoing' && $letter->approval_status === 'approved' && $user->role !== 'super_admin') {
+            abort(403, 'Akses Ditolak: Surat keluar yang telah disahkan telah terkunci dan tidak dapat dihapus.');
         }
 
         $num = $letter->letter_number;
@@ -522,13 +572,30 @@ class LetterController extends Controller
     public function download(Letter $letter): StreamedResponse
     {
         $user = Auth::user();
+        $readPerm = $letter->scope === 'external'
+            ? 'read_letters_external'
+            : 'read_letters_internal';
 
-        if (in_array($letter->confidentiality, ['Rahasia', 'Sangat Rahasia'])) {
-            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor']);
+        if (! $user?->hasPermission($readPerm)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat ini.');
+        }
+
+        // Isolasi Departemen & Status Pengesahan ketat untuk Auditee (mencegah IDOR semua klasifikasi)
+        if ($user->role === 'auditee') {
+            $isOwnDepartment = $letter->recipient_department_id !== null
+                && $user->department_id !== null
+                && (int) $user->department_id === (int) $letter->recipient_department_id;
+            $isVisibleStatus = in_array($letter->direction, ['incoming', 'cc'], true)
+                || $letter->approval_status === 'approved';
+
+            if (! $isOwnDepartment || ! $isVisibleStatus) {
+                abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat ini.');
+            }
+        } elseif (in_array($letter->confidentiality, ['Rahasia', 'Sangat Rahasia'], true)) {
+            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) || $user->is_pjs_active;
             $isCreator = $user->id === $letter->created_by;
-            $isRecipientDept = $letter->recipient_department_id && $user->department_id === $letter->recipient_department_id;
 
-            if (! $hasSpecialRole && ! $isCreator && ! $isRecipientDept) {
+            if (! $hasSpecialRole && ! $isCreator) {
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat rahasia ini.');
             }
         }

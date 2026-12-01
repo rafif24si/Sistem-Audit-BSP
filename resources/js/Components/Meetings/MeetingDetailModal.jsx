@@ -90,6 +90,11 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                     <div>
                         <span className="text-xs font-semibold text-gray-700">Agenda Utama Rapat:</span>
                         <div className="mt-1 p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-200/80 text-gray-900 text-sm font-semibold leading-relaxed">
+                            {meeting.letter_number && (
+                                <div className="text-xs font-mono font-semibold text-emerald-800 mb-1">
+                                    Nomor Surat: {meeting.letter_number}
+                                </div>
+                            )}
                             {meeting.title}
                         </div>
                     </div>
@@ -114,7 +119,9 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                                 {meeting.meeting_date_end && meeting.meeting_date_end !== meeting.meeting_date_start ? ` s/d ${formatDate(meeting.meeting_date_end)}` : ''}
                             </p>
                             <p className="text-gray-600 mt-0.5 ms-5">
-                                {formatTime(meeting.start_time)} - {meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB
+                                {meeting.start_time
+                                    ? `${formatTime(meeting.start_time)} - ${meeting.end_time ? formatTime(meeting.end_time) : 'Selesai'} WIB`
+                                    : 'Arsip Pelaksanaan (Tanpa Jam)'}
                             </p>
                         </div>
 
@@ -167,31 +174,43 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                         </div>
                     </div>
 
-                    {/* Berkas Lampiran Dokumen Rapat */}
+                    {/* Berkas Lampiran Dokumen Rapat & File Notulen */}
                     <div>
-                        <span className="text-xs font-semibold text-gray-700">Berkas Lampiran Materi / Absensi:</span>
+                        <span className="text-xs font-semibold text-gray-700">Berkas Lampiran Materi &amp; File Notulen:</span>
+                        {meeting.minutes_attachment_path && (
+                            <div className="mt-1.5 flex items-center justify-between p-3.5 bg-sky-50/70 border border-sky-200 rounded-xl">
+                                <div className="flex items-center space-x-2 text-xs">
+                                    <FileText className="h-4 w-4 text-sky-800 shrink-0" />
+                                    <div>
+                                        <div className="font-semibold text-gray-900">Dokumen File Notulen Resmi</div>
+                                        <div className="text-[11px] text-gray-500">Arsip scan / dokumen risalah rapat</div>
+                                    </div>
+                                </div>
+                                <a href={route('meetings.minutes-attachment', meeting.id)} className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition shadow-2xs">
+                                    <Download className="h-3.5 w-3.5 me-1.5" />
+                                    Unduh File Notulen
+                                </a>
+                            </div>
+                        )}
                         {meeting.attachment_path ? (
-                            <div className="mt-1 flex items-center justify-between p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
+                            <div className="mt-1.5 flex items-center justify-between p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
                                 <div className="flex items-center space-x-2 text-xs">
                                     <FileText className="h-4 w-4 text-emerald-800 shrink-0" />
                                     <div>
-                                        <div className="font-semibold text-gray-900">Dokumen Lampiran Rapat</div>
+                                        <div className="font-semibold text-gray-900">Dokumen Lampiran Undangan / Materi</div>
                                         <div className="text-[11px] text-gray-500">Materi paparan / daftar hadir / surat undangan</div>
                                     </div>
                                 </div>
-                                <a
-                                    href={route('meetings.download', meeting.id)}
-                                    className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition shadow-2xs"
-                                >
+                                <a href={route('meetings.download', meeting.id)} className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition shadow-2xs">
                                     <Download className="h-3.5 w-3.5 me-1.5" />
                                     Unduh Lampiran
                                 </a>
                             </div>
-                        ) : (
+                        ) : !meeting.minutes_attachment_path ? (
                             <div className="mt-1 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-gray-400 italic">
-                                Tidak ada berkas lampiran materi yang diunggah untuk rapat ini.
+                                Tidak ada berkas lampiran materi atau file notulen yang diunggah untuk rapat ini.
                             </div>
-                        )}
+                        ) : null}
                     </div>
                 </div>
 

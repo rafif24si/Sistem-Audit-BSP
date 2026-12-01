@@ -61,7 +61,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                 meeting_date_end: '',
                 start_time: '09:00',
                 end_time: '11:00',
-                location: meetingRooms[0]?.name || 'Ruang Rapat SPI Lantai 3',
+                location: meetingRooms[0]?.name || 'Ruang Rapat Dewan Komisaris Lt. 6',
                 invitees: [],
                 confidentiality: 'Terbatas',
                 status: 'Terjadwal',
@@ -73,7 +73,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
 
     if (!isOpen) return null;
 
-    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat SPI Lantai 3';
+    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat Dewan Komisaris Lt. 6';
     const handleModeChange = (newMode) => {
         if (newMode === 'Offline') {
             setData((prev) => ({
@@ -119,7 +119,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                     <div className="flex items-center space-x-2">
                         <Calendar className="h-5 w-5 text-emerald-300" />
                         <h3 className="text-base font-bold">
-                            {isEdit ? 'Ubah Agenda Rapat' : 'Jadwalkan Rapat Audit Baru'}
+                            {isEdit ? 'Ubah Agenda Rapat' : 'Jadwalkan Agenda Rapat Baru'}
                         </h3>
                     </div>
                     <button onClick={onClose} className="rounded-lg p-1 text-emerald-200 hover:bg-white/10">
@@ -133,7 +133,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                         <TextInput
                             id="title"
                             value={data.title}
-                            placeholder="Contoh: Entry Meeting Audit Lapangan Wilayah Kerja Riau"
+                            placeholder="Contoh: Rapat Evaluasi Kinerja Triwulan Dewan Komisaris"
                             className="mt-1 block w-full"
                             onChange={(e) => setData('title', e.target.value)}
                             required
@@ -142,7 +142,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                     </div>
 
                     <div>
-                        <InputLabel htmlFor="meeting_type" value="Jenis Rapat Audit" />
+                        <InputLabel htmlFor="meeting_type" value="Jenis Agenda Rapat" />
                         <select
                             id="meeting_type"
                             value={data.meeting_type}
@@ -157,7 +157,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                                 <>
                                     <option value="Entry Meeting">Entry Meeting</option>
                                     <option value="Exit Meeting">Exit Meeting</option>
-                                    <option value="Rapat Internal SPI">Rapat Internal SPI</option>
+                                    <option value="Rapat Internal Dewan Komisaris">Rapat Internal Dewan Komisaris</option>
                                     <option value="Rapat Pimpinan">Rapat Pimpinan</option>
                                 </>
                             )}
@@ -176,11 +176,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                         errors={errors}
                     />
 
-                    <MeetingDateTimeSection
-                        data={data}
-                        setData={setData}
-                        errors={errors}
-                    />
+                    <MeetingDateTimeSection data={data} setData={setData} errors={errors} isEdit={isEdit} />
 
                     <MeetingInviteesSection
                         allUsers={allUsers}

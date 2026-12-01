@@ -26,6 +26,9 @@ export default function Dashboard({
         auditee: 'PIC DEPARTEMEN',
     };
 
+    const rawDepartment = user?.department || user?.employee?.department;
+    const dashboardDeptLabel = rawDepartment?.name || null;
+
     const greetingName =
         user?.role === 'super_admin' && (!user?.name || /spi/i.test(user?.name))
             ? 'Super Administrator Komisaris'
@@ -45,18 +48,13 @@ export default function Dashboard({
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div>
-                        <h2 className="text-xl font-bold text-gray-900 leading-tight">
-                            Dashboard Dewan Komisaris Terpadu
-                        </h2>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                            Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako
-                        </p>
-                    </div>
-                    <div className="inline-flex items-center text-xs font-medium text-gray-600 bg-white border border-gray-200 px-3 py-1.5 rounded-lg shadow-2xs">
-                        <span>Portal Terintegrasi Dewan Komisaris</span>
-                    </div>
+                <div>
+                    <h2 className="text-xl font-bold text-gray-900 leading-tight">
+                        Dashboard Utama
+                    </h2>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                        Ringkasan statistik persuratan, disposisi, dokumen pedoman, dan agenda rapat
+                    </p>
                 </div>
             }
         >
@@ -69,7 +67,8 @@ export default function Dashboard({
                         <div className="inline-flex items-center space-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 backdrop-blur-sm mb-3">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>
-                                Role: {roleDisplayMap[user?.role] || user?.role?.replace('_', ' ').toUpperCase()} • {user?.employee?.department?.name || user?.department?.name || 'Dewan Komisaris PT BSP'}
+                                Role: {roleDisplayMap[user?.role] || user?.role?.replace('_', ' ').toUpperCase()}
+                                {dashboardDeptLabel ? ` • ${dashboardDeptLabel}` : ''}
                             </span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
