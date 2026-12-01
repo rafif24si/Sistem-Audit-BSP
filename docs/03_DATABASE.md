@@ -198,6 +198,7 @@
 - `email`: varchar(255)
 - `name`: varchar(255), nullable
 - `status`: enum('pending', 'attending', 'declined'), default: 'pending'
+- `decline_reason`: text, nullable (Alasan / keterangan berhalangan hadir atau informasi perwakilan)
 - `token`: varchar(64), unique (Token unik untuk tautan RSVP satu klik dari email)
 - `responded_at`: timestamp, nullable
 - `timestamps`

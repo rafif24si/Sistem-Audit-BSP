@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MeetingMinutesRequest;
 use App\Http\Requests\MeetingRequest;
+use App\Http\Requests\MeetingRsvpReasonRequest;
 use App\Http\Requests\MeetingRsvpRequest;
 use App\Mail\MeetingInvitationMail;
 use App\Mail\MeetingUpdatedMail;
@@ -240,9 +241,9 @@ class MeetingController extends Controller
         }
 
         $oldValues = $meeting->only([
-            'title', 'meeting_type', 'meeting_mode', 'platform',
+            'title', 'sub_agenda', 'meeting_type', 'meeting_mode', 'platform',
             'meeting_date_start', 'meeting_date_end', 'start_time', 'end_time',
-            'location', 'confidentiality', 'status',
+            'location', 'confidentiality', 'status', 'discussion_points', 'attachment_path',
         ]);
 
         $meeting->update($data);
@@ -251,16 +252,18 @@ class MeetingController extends Controller
         $attendances = $this->syncMeetingAttendances($meeting);
 
         $newValues = $meeting->only([
-            'title', 'meeting_type', 'meeting_mode', 'platform',
+            'title', 'sub_agenda', 'meeting_type', 'meeting_mode', 'platform',
             'meeting_date_start', 'meeting_date_end', 'start_time', 'end_time',
-            'location', 'confidentiality', 'status',
+            'location', 'confidentiality', 'status', 'discussion_points', 'attachment_path',
         ]);
+
+        $changedFields = $this->detectMeetingChangedFields($oldValues, $newValues);
 
         // Kirim ulang notifikasi email revisi secara asynchronous di background jika opsi dicentang
         $recipientCount = $attendances->count();
         $dispatchedRevision = $isResendEmail && $recipientCount > 0;
         if ($dispatchedRevision) {
-            MeetingMailService::dispatchMeetingEmails($meeting, 'updated');
+            MeetingMailService::dispatchMeetingEmails($meeting, 'updated', $changedFields);
         }
 
         ActivityLogger::logChange(
@@ -463,10 +466,14 @@ class MeetingController extends Controller
             ->where('token', $token)
             ->firstOrFail();
 
-        $attendance->update([
+        $updatePayload = [
             'status' => $status,
             'responded_at' => now(),
-        ]);
+        ];
+        if ($status === 'attending') {
+            $updatePayload['decline_reason'] = null;
+        }
+        $attendance->update($updatePayload);
 
         $meeting = $attendance->meeting;
         if ($meeting) {
@@ -483,6 +490,38 @@ class MeetingController extends Controller
             'attendance' => $attendance,
             'meeting' => $meeting,
         ]);
+    }
+
+    /**
+     * Save decline reason submitted from the public email RSVP confirmation page.
+     */
+    public function saveRsvpReason(MeetingRsvpReasonRequest $request, string $token): RedirectResponse
+    {
+        $attendance = MeetingAttendance::with(['meeting.creator'])
+            ->where('token', $token)
+            ->firstOrFail();
+
+        $reason = trim((string) $request->validated('decline_reason'));
+
+        $attendance->update([
+            'status' => 'declined',
+            'decline_reason' => $reason,
+            'responded_at' => now(),
+        ]);
+
+        $meeting = $attendance->meeting;
+        if ($meeting) {
+            NotificationService::notifyMeetingRsvp($meeting, $attendance);
+
+            ActivityLogger::log(
+                'MEETING_RSVP',
+                "Keterangan ketidakhadiran RSVP oleh {$attendance->email} untuk rapat '{$meeting->title}': {$reason}"
+            );
+        }
+
+        return redirect()
+            ->route('meetings.rsvp', ['token' => $attendance->token, 'status' => 'declined'])
+            ->with('reason_saved', 'Keterangan alasan berhalangan hadir berhasil disimpan dan diteruskan ke Sekretariat.');
     }
 
     /**
@@ -507,10 +546,17 @@ class MeetingController extends Controller
         }
 
         $status = $request->validated('status');
-        $oldStatus = $attendance->status;
+        $declineReason = $status === 'declined'
+            ? (trim((string) ($request->validated('decline_reason') ?? '')) ?: null)
+            : null;
+        $oldValues = [
+            'status' => $attendance->status,
+            'decline_reason' => $attendance->decline_reason,
+        ];
 
         $attendance->update([
             'status' => $status,
+            'decline_reason' => $declineReason,
             'responded_at' => now(),
         ]);
 
@@ -518,11 +564,12 @@ class MeetingController extends Controller
         NotificationService::notifyMeetingRsvp($meeting, $attendance);
 
         $statusText = $status === 'attending' ? 'HADIR' : 'TIDAK HADIR';
+        $reasonSuffix = $declineReason ? " (Alasan: {$declineReason})" : '';
         ActivityLogger::logChange(
             'MEETING_RSVP',
-            "Konfirmasi RSVP dalam aplikasi ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}",
-            ['status' => $oldStatus],
-            ['status' => $status]
+            "Konfirmasi RSVP dalam aplikasi ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}{$reasonSuffix}",
+            $oldValues,
+            ['status' => $status, 'decline_reason' => $declineReason]
         );
 
         $friendlyStatus = $status === 'attending' ? 'Hadir' : 'Tidak Hadir';
@@ -571,6 +618,77 @@ class MeetingController extends Controller
         }
 
         return false;
+    }
+
+    /**
+     * Detect which meeting sections actually changed (normalizing date/time formats to avoid false positives).
+     *
+     * @param  array<string, mixed>  $old
+     * @param  array<string, mixed>  $new
+     * @return array<int, string>
+     */
+    private function detectMeetingChangedFields(array $old, array $new): array
+    {
+        $normText = static fn ($v): string => trim((string) ($v ?? ''));
+        $normDate = static function ($v): string {
+            if (empty($v)) {
+                return '';
+            }
+            return substr(trim((string) $v), 0, 10);
+        };
+        $normTime = static function ($v): string {
+            if (empty($v)) {
+                return '';
+            }
+            return substr(trim((string) $v), 0, 5);
+        };
+
+        $changed = [];
+
+        if ($normText($old['title'] ?? null) !== $normText($new['title'] ?? null)) {
+            $changed[] = 'title';
+        }
+        if ($normText($old['meeting_type'] ?? null) !== $normText($new['meeting_type'] ?? null)) {
+            $changed[] = 'meeting_type';
+        }
+        if ($normText($old['confidentiality'] ?? null) !== $normText($new['confidentiality'] ?? null)) {
+            $changed[] = 'confidentiality';
+        }
+        if ($normText($old['status'] ?? null) !== $normText($new['status'] ?? null)) {
+            $changed[] = 'status';
+        }
+        if (
+            $normDate($old['meeting_date_start'] ?? null) !== $normDate($new['meeting_date_start'] ?? null) ||
+            $normDate($old['meeting_date_end'] ?? null) !== $normDate($new['meeting_date_end'] ?? null)
+        ) {
+            $changed[] = 'date';
+        }
+        if (
+            $normTime($old['start_time'] ?? null) !== $normTime($new['start_time'] ?? null) ||
+            $normTime($old['end_time'] ?? null) !== $normTime($new['end_time'] ?? null)
+        ) {
+            $changed[] = 'time';
+        }
+        if (
+            $normText($old['meeting_mode'] ?? null) !== $normText($new['meeting_mode'] ?? null) ||
+            $normText($old['platform'] ?? null) !== $normText($new['platform'] ?? null)
+        ) {
+            $changed[] = 'mode';
+        }
+        if ($normText($old['location'] ?? null) !== $normText($new['location'] ?? null)) {
+            $changed[] = 'location';
+        }
+        if (
+            $normText($old['discussion_points'] ?? null) !== $normText($new['discussion_points'] ?? null) ||
+            $normText($old['sub_agenda'] ?? null) !== $normText($new['sub_agenda'] ?? null)
+        ) {
+            $changed[] = 'discussion';
+        }
+        if ($normText($old['attachment_path'] ?? null) !== $normText($new['attachment_path'] ?? null)) {
+            $changed[] = 'attachment';
+        }
+
+        return $changed;
     }
 
     /**

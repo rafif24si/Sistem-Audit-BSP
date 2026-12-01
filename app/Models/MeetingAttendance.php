@@ -15,6 +15,7 @@ class MeetingAttendance extends Model
         'email',
         'name',
         'status',
+        'decline_reason',
         'token',
         'responded_at',
     ];

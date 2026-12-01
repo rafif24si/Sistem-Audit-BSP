@@ -19,14 +19,19 @@ class MeetingUpdatedMail extends Mailable
 
     public Meeting $meeting;
     public ?MeetingAttendance $attendance;
+    /** @var array<int, string> */
+    public array $changedFields;
 
     /**
      * Create a new message instance.
+     *
+     * @param  array<int, string>  $changedFields
      */
-    public function __construct(Meeting $meeting, ?MeetingAttendance $attendance = null)
+    public function __construct(Meeting $meeting, ?MeetingAttendance $attendance = null, array $changedFields = [])
     {
         $this->meeting = $meeting;
         $this->attendance = $attendance;
+        $this->changedFields = $changedFields;
     }
 
     /**
@@ -41,9 +46,13 @@ class MeetingUpdatedMail extends Mailable
             ? new Address($fromAddress, $fromName)
             : new Address('no-reply@ptbsp.id', $fromName);
 
+        $isCancelled = $this->meeting->status === 'Dibatalkan' && in_array('status', $this->changedFields, true);
+
+        $prefix = $isCancelled ? '[PEMBATALAN RAPAT]' : '[RALAT]';
+
         return new Envelope(
             from: $from,
-            subject: "[REVISI JADWAL] {$this->meeting->title} - Dewan Komisaris PT Bumi Siak Pusako",
+            subject: "{$prefix} {$this->meeting->title} - Dewan Komisaris PT Bumi Siak Pusako",
         );
     }
 

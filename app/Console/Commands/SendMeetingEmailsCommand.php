@@ -12,7 +12,7 @@ class SendMeetingEmailsCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'meetings:send-emails {meeting : ID agenda rapat} {--type=invitation : invitation atau updated}';
+    protected $signature = 'meetings:send-emails {meeting : ID agenda rapat} {--type=invitation : invitation atau updated} {--changes= : Daftar field yang berubah dipisahkan koma}';
 
     /**
      * The console command description.
@@ -28,8 +28,10 @@ class SendMeetingEmailsCommand extends Command
     {
         $meetingId = (int) $this->argument('meeting');
         $type = (string) $this->option('type');
+        $rawChanges = trim((string) $this->option('changes'));
+        $changedFields = $rawChanges !== '' ? array_filter(explode(',', $rawChanges)) : [];
 
-        $sentCount = MeetingMailService::sendSynchronously($meetingId, $type);
+        $sentCount = MeetingMailService::sendSynchronously($meetingId, $type, $changedFields);
         $this->info("Berhasil mengirim {$sentCount} email rapat #{$meetingId} ({$type}).");
 
         return self::SUCCESS;

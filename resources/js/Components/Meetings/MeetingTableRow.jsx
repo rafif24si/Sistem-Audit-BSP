@@ -90,7 +90,7 @@ export default function MeetingTableRow({
                         </span>
                         {declinedCount > 0 && (
                             <span className="px-1.5 py-0.5 rounded bg-red-50 text-red-700 font-semibold border border-red-200">
-                                Tolak: {declinedCount}
+                                Tidak Hadir: {declinedCount}
                             </span>
                         )}
                     </div>

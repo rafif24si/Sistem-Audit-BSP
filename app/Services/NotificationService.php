@@ -196,8 +196,12 @@ class NotificationService
             ? 'Peserta Berhalangan Hadir (RSVP)'
             : 'Konfirmasi Kehadiran Rapat (RSVP)';
 
+        $reasonText = ($isDeclined && ! empty($attendance->decline_reason))
+            ? " Alasan: {$attendance->decline_reason}"
+            : '';
+
         $message = $isDeclined
-            ? "{$participantLabel} menyatakan TIDAK HADIR pada rapat \"{$meeting->title}\"."
+            ? "{$participantLabel} menyatakan TIDAK HADIR pada rapat \"{$meeting->title}\".{$reasonText}"
             : "{$participantLabel} telah mengonfirmasi HADIR pada rapat \"{$meeting->title}\".";
 
         $targetUsers = collect();

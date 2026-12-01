@@ -13,19 +13,22 @@ class MeetingMailService
     /**
      * Dispatch meeting invitation or revision emails asynchronously so the HTTP
      * response returns immediately without waiting for SMTP handshakes.
+     *
+     * @param  array<int, string>  $changedFields
      */
-    public static function dispatchMeetingEmails(Meeting $meeting, string $type = 'invitation'): bool
+    public static function dispatchMeetingEmails(Meeting $meeting, string $type = 'invitation', array $changedFields = []): bool
     {
         $meetingId = $meeting->id;
         $normalizedType = $type === 'updated' ? 'updated' : 'invitation';
+        $cleanChanges = self::sanitizeChangedFields($changedFields);
 
-        if (self::spawnBackgroundArtisan($meetingId, $normalizedType)) {
+        if (self::spawnBackgroundArtisan($meetingId, $normalizedType, $cleanChanges)) {
             return true;
         }
 
         // Safe fallback if spawning background CLI is disabled on the host
-        dispatch(static function () use ($meetingId, $normalizedType): void {
-            self::sendSynchronously($meetingId, $normalizedType);
+        dispatch(static function () use ($meetingId, $normalizedType, $cleanChanges): void {
+            self::sendSynchronously($meetingId, $normalizedType, $cleanChanges);
         })->afterResponse();
 
         return false;
@@ -33,8 +36,10 @@ class MeetingMailService
 
     /**
      * Send meeting emails to all synced attendees (executed in background CLI).
+     *
+     * @param  array<int, string>  $changedFields
      */
-    public static function sendSynchronously(int $meetingId, string $type = 'invitation'): int
+    public static function sendSynchronously(int $meetingId, string $type = 'invitation', array $changedFields = []): int
     {
         $meeting = Meeting::with('attendances')->find($meetingId);
         if (! $meeting || $meeting->attendances->isEmpty()) {
@@ -42,6 +47,7 @@ class MeetingMailService
         }
 
         $isRevision = $type === 'updated';
+        $cleanChanges = self::sanitizeChangedFields($changedFields);
         $sentCount = 0;
 
         foreach ($meeting->attendances as $attendance) {
@@ -51,7 +57,7 @@ class MeetingMailService
 
             try {
                 $mailable = $isRevision
-                    ? new MeetingUpdatedMail($meeting, $attendance)
+                    ? new MeetingUpdatedMail($meeting, $attendance, $cleanChanges)
                     : new MeetingInvitationMail($meeting, $attendance);
 
                 Mail::to($attendance->email)->send($mailable);
@@ -67,8 +73,10 @@ class MeetingMailService
 
     /**
      * Spawn a truly detached background PHP CLI process to run the mail command.
+     *
+     * @param  array<int, string>  $changedFields
      */
-    private static function spawnBackgroundArtisan(int $meetingId, string $type): bool
+    private static function spawnBackgroundArtisan(int $meetingId, string $type, array $changedFields = []): bool
     {
         $phpCli = self::resolvePhpCliBinary();
         $artisan = base_path('artisan');
@@ -77,6 +85,8 @@ class MeetingMailService
             return false;
         }
 
+        $changesArg = implode(',', $changedFields);
+
         try {
             if (PHP_OS_FAMILY === 'Windows') {
                 // Launch truly detached background PHP CLI via cmd start /B (~30ms, non-blocking)
@@ -84,11 +94,12 @@ class MeetingMailService
                 $safeArtisan = str_replace('"', '', $artisan);
                 $safeType = $type === 'updated' ? 'updated' : 'invitation';
                 $command = sprintf(
-                    'start /B "" "%s" "%s" meetings:send-emails %d --type=%s > NUL 2>&1',
+                    'start /B "" "%s" "%s" meetings:send-emails %d --type=%s --changes=%s > NUL 2>&1',
                     $safePhp,
                     $safeArtisan,
                     $meetingId,
-                    $safeType
+                    $safeType,
+                    $changesArg
                 );
 
                 $handle = @popen($command, 'r');
@@ -101,11 +112,12 @@ class MeetingMailService
             }
 
             $command = sprintf(
-                '%s %s meetings:send-emails %d --type=%s > /dev/null 2>&1 &',
+                '%s %s meetings:send-emails %d --type=%s --changes=%s > /dev/null 2>&1 &',
                 escapeshellarg($phpCli),
                 escapeshellarg($artisan),
                 $meetingId,
-                escapeshellarg($type)
+                escapeshellarg($type),
+                escapeshellarg($changesArg)
             );
 
             $handle = @popen($command, 'r');
@@ -118,6 +130,22 @@ class MeetingMailService
         }
 
         return false;
+    }
+
+    /**
+     * Allow only known safe change keys.
+     *
+     * @param  array<int, string>  $changedFields
+     * @return array<int, string>
+     */
+    private static function sanitizeChangedFields(array $changedFields): array
+    {
+        $allowed = ['title', 'meeting_type', 'confidentiality', 'status', 'date', 'time', 'mode', 'location', 'discussion', 'attachment'];
+
+        return array_values(array_unique(array_filter(
+            $changedFields,
+            static fn ($key) => is_string($key) && in_array($key, $allowed, true)
+        )));
     }
 
     /**

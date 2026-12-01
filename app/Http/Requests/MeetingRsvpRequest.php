@@ -23,6 +23,7 @@ class MeetingRsvpRequest extends FormRequest
     {
         return [
             'status' => ['required', 'in:attending,declined'],
+            'decline_reason' => ['nullable', 'string', 'max:500'],
         ];
     }
 
@@ -36,6 +37,7 @@ class MeetingRsvpRequest extends FormRequest
         return [
             'status.required' => 'Status konfirmasi kehadiran wajib dipilih.',
             'status.in' => 'Status konfirmasi kehadiran harus Hadir atau Tidak Hadir.',
+            'decline_reason.max' => 'Keterangan berhalangan hadir maksimal 500 karakter.',
         ];
     }
 }

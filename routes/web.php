@@ -17,6 +17,8 @@ Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'ind
 Route::get('/meetings/rsvp/{token}/{status}', [\App\Http\Controllers\MeetingController::class, 'respondRsvp'])
     ->whereIn('status', ['attending', 'declined'])
     ->name('meetings.rsvp');
+Route::post('/meetings/rsvp/{token}/reason', [\App\Http\Controllers\MeetingController::class, 'saveRsvpReason'])
+    ->name('meetings.rsvp-reason');
 
 
 Route::middleware('auth')->group(function () {

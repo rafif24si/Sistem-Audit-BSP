@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Konfirmasi Kehadiran Rapat — Dewan Komisaris PT Bumi Siak Pusako</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}?v=2">
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -26,6 +27,17 @@
             color: #ffffff;
             padding: 24px 28px;
             text-align: center;
+            border-bottom: 4px solid #22c55e;
+        }
+        .header-logo {
+            max-height: 54px;
+            width: auto;
+            background: #ffffff;
+            padding: 6px 16px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
         }
         .header h1 {
             margin: 0;
@@ -79,6 +91,71 @@
             display: inline-block;
             width: 115px;
         }
+        .reason-box {
+            text-align: left;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 18px 0;
+        }
+        .reason-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 4px;
+        }
+        .reason-hint {
+            font-size: 12px;
+            color: #64748b;
+            margin: 0 0 10px;
+        }
+        .reason-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            resize: vertical;
+        }
+        .reason-textarea:focus {
+            outline: none;
+            border-color: #194f2b;
+            box-shadow: 0 0 0 2px rgba(25, 79, 43, 0.15);
+        }
+        .submit-btn {
+            margin-top: 10px;
+            background: #194f2b;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 9px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .submit-btn:hover {
+            background: #123b20;
+        }
+        .alert-success {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .alert-error {
+            color: #b91c1c;
+            font-size: 12px;
+            margin-top: 6px;
+        }
         .switch-btn {
             display: inline-block;
             margin-top: 8px;
@@ -107,8 +184,11 @@
 <body>
     <div class="card">
         <div class="header">
+            @if(file_exists(public_path('images/logo.png')))
+                <img src="{{ asset('images/logo.png') }}" alt="Logo PT Bumi Siak Pusako" class="header-logo">
+            @endif
             <h1>DEWAN KOMISARIS PT BUMI SIAK PUSAKO</h1>
-            <p>Sistem Integrasi Dewan Komisaris • Konfirmasi Kehadiran (RSVP)</p>
+            <p>Sistem Integrasi Dewan Komisaris &bull; Konfirmasi Kehadiran (RSVP)</p>
         </div>
         <div class="body">
             @if($attendance->status === 'attending')
@@ -138,6 +218,37 @@
                         {{ substr($meeting->start_time, 0, 5) }} WIB s.d. {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' WIB' : 'Selesai' }}
                     </div>
                     <div class="info-row"><span class="info-label">Lokasi / Mode</span>: {{ $meeting->location }} ({{ $meeting->meeting_mode }})</div>
+                </div>
+            @endif
+
+            @if($attendance->status === 'declined')
+                <div class="reason-box">
+                    @if(session('reason_saved'))
+                        <div class="alert-success">&#10003; {{ session('reason_saved') }}</div>
+                    @endif
+                    <div class="reason-title">Keterangan Berhalangan Hadir / Perwakilan (Opsional)</div>
+                    <p class="reason-hint">
+                        Tuliskan alasan ketidakhadiran 
+                    </p>
+                    <form method="POST" action="{{ route('meetings.rsvp-reason', ['token' => $attendance->token]) }}">
+                        @csrf
+                        <textarea
+                            id="decline_reason"
+                            name="decline_reason"
+                            rows="3"
+                            maxlength="500"
+                            class="reason-textarea"
+                            placeholder="Contoh: Dinas luar ke Jakarta, kehadiran diwakilkan oleh Bapak..."
+                        >{{ old('decline_reason', $attendance->decline_reason) }}</textarea>
+                        @error('decline_reason')
+                            <div class="alert-error">{{ $message }}</div>
+                        @enderror
+                        <div style="text-align: right;">
+                            <button type="submit" class="submit-btn">
+                                {{ $attendance->decline_reason ? 'Perbarui Keterangan' : 'Simpan Keterangan' }}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             @endif
 
