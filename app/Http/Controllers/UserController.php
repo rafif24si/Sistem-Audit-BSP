@@ -80,7 +80,9 @@ class UserController extends Controller
         }
 
         $data = $request->validated();
-        $data['password'] = Hash::make($data['password']);
+        $cleanEmail = trim((string) $data['email']);
+        $data['email'] = $cleanEmail;
+        $data['password'] = Hash::make($cleanEmail);
         $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
 
         if ($request->exists('department_id')) {

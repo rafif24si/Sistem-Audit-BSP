@@ -10,7 +10,7 @@
 
 ## 2. Struktur Direktori Utama
 - `app/Models/`: Model Eloquent dengan trait `SoftDeletes` dan relasi antar tabel (termasuk `User` belongsTo `Employee`, `Employee` belongsTo `Department`, `Disposition` hasMany `DispositionRecipient`, dan `Meeting` hasMany `MeetingAttendance`).
-- `app/Http/Controllers/`: Pengatur logika bisnis, penomoran otomatis, agregasi statistik grafik, ekspor PDF, konfirmasi RSVP publik (`MeetingController@respondRsvp`), repositori E-Notulen & arsip rapat lampau (`MeetingController@minutesIndex`, `storePastArchive`, `downloadMinutesAttachment`), dan pemanggil `Inertia::render()`.
+- `app/Http/Controllers/`: Pengatur logika bisnis, penomoran otomatis, agregasi statistik grafik, ekspor PDF, konfirmasi RSVP publik (`MeetingController@respondRsvp`), repositori E-Notulen & arsip rapat lampau (`MeetingController@minutesIndex`, `storePastArchive`, `downloadMinutesAttachment`), E-Book Panduan Sistem (`GuideController`), dan pemanggil `Inertia::render()`.
 - `app/Http/Requests/`: Kelas FormRequest untuk memvalidasi input form (termasuk array `recipient_ids` pada disposisi, opsi `cc` pada surat, serta `PastMeetingArchiveRequest` & `MeetingMinutesRequest` untuk Hybrid E-Notulen) serta ukuran/tipe file sebelum masuk ke Controller.
 - `app/Mail/`: Mailable class (`MeetingInvitationMail.php`, `MeetingUpdatedMail.php`) yang mendukung **attachment file undangan fisik** dari storage dan tautan token RSVP per peserta.
 - `app/Services/`: Kelas bantuan khusus, seperti `DocumentNumberService.php`, `ActivityLogger.php`, `MeetingMailService.php`, dan `NotificationService.php` (pengiriman notifikasi multi-penerima disposisi dan notifikasi status RSVP rapat).
@@ -23,6 +23,7 @@
   - `Letters/` (Surat Internal, Surat Eksternal, Surat Tembusan & Follow-Up, Auto-Numbering)
   - `Dispositions/` (Lembar Disposisi Digital Multi-Tujuan, Cetak PDF, & Tindak Lanjut)
   - `Meetings/` (`Index.jsx` untuk menu **Manajemen Rapat** & penjadwalan/RSVP, `MinutesIndex.jsx` untuk menu **E-Notulen & Risalah** + Arsip Rapat Lampau, dan `Show.jsx` untuk halaman detail Hybrid E-Notulen)
+  - `Guide/` (`Index.jsx`: halaman E-Book Panduan Sistem Interaktif berbasis data terstruktur `resources/js/Data/ebookGuideData.js` & komponen modular `Components/Guide/`)
   - `MasterData/` (Pengelolaan 10 Data Master: Peran, Departemen, Pegawai, Tipe Dokumen, Instruksi Disposisi, Jenis/Ruang/Platform Rapat, Kategori/Periode KPI)
 - `resources/js/Components/`: Komponen UI modular (`StatusBadge`, `Modal`, `Pagination`, `FileUploader`, `ChartWidgets`), komponen rapat/notulen (`PastMeetingArchiveModal.jsx`, `ExecutiveNotulenForm.jsx`, `ExecutiveNotulenView.jsx`), serta sub-direktori `Common/` sebagai pusat **Reusable Components**:
   - `Common/FilterBar.jsx`: Bilah pencarian dan filter terstandarisasi yang dilengkapi tombol **Reset Filter** instan dalam sekali klik.

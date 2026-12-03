@@ -22,6 +22,7 @@ use App\Services\NotificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -237,19 +238,20 @@ class MeetingController extends Controller
         $minutesPath = null;
 
         if ($request->hasFile('minutes_attachment')) {
-            $minutesPath = Storage::disk('local')->putFile('meetings/minutes', $request->file('minutes_attachment'));
+            $minutesPath = $this->storeMinutesAttachmentFile($request->file('minutes_attachment'));
         }
 
         $meeting = Meeting::create([
             'title' => $data['title'],
             'letter_number' => ! empty($data['letter_number']) ? trim((string) $data['letter_number']) : null,
+            'sub_agenda' => ! empty($data['sub_agenda']) ? trim((string) $data['sub_agenda']) : null,
             'meeting_type' => $data['meeting_type'],
             'meeting_mode' => 'Offline',
             'platform' => null,
             'meeting_date_start' => $data['meeting_date_start'],
             'meeting_date_end' => $data['meeting_date_end'] ?? null,
-            'start_time' => null,
-            'end_time' => null,
+            'start_time' => ! empty($data['start_time']) ? substr((string) $data['start_time'], 0, 5) : null,
+            'end_time' => ! empty($data['end_time']) ? substr((string) $data['end_time'], 0, 5) : null,
             'location' => ! empty($data['location']) ? trim((string) $data['location']) : null,
             'invitees' => [],
             'confidentiality' => $data['confidentiality'],
@@ -437,6 +439,8 @@ class MeetingController extends Controller
         $trackedFields = [
             'letter_number',
             'location',
+            'start_time',
+            'end_time',
             'sub_agenda',
             'minutes_attendees',
             'minutes_basis',
@@ -453,7 +457,18 @@ class MeetingController extends Controller
         ];
         $oldValues = $meeting->only($trackedFields);
         $data = $request->validated();
-        $data['status'] = $data['status'] ?? $meeting->status;
+        $data['status'] = 'Selesai';
+
+        if (! $meeting->is_past_archive) {
+            unset($data['start_time'], $data['end_time']);
+        } else {
+            if ($request->exists('start_time')) {
+                $data['start_time'] = ! empty($data['start_time']) ? substr((string) $data['start_time'], 0, 5) : null;
+            }
+            if ($request->exists('end_time')) {
+                $data['end_time'] = ! empty($data['end_time']) ? substr((string) $data['end_time'], 0, 5) : null;
+            }
+        }
 
         if ($request->has('minutes_point_titles')) {
             $submittedTitles = is_array($data['minutes_point_titles'] ?? null) ? $data['minutes_point_titles'] : [];
@@ -486,14 +501,10 @@ class MeetingController extends Controller
         unset($data['sync_additional_points']);
 
         if ($request->hasFile('minutes_attachment')) {
-            if ($meeting->minutes_attachment_path && Storage::disk('local')->exists($meeting->minutes_attachment_path)) {
-                Storage::disk('local')->delete($meeting->minutes_attachment_path);
-            }
-            $data['minutes_attachment_path'] = Storage::disk('local')->putFile('meetings/minutes', $request->file('minutes_attachment'));
+            $this->deleteMinutesAttachmentFile($meeting->minutes_attachment_path);
+            $data['minutes_attachment_path'] = $this->storeMinutesAttachmentFile($request->file('minutes_attachment'));
         } elseif ($request->boolean('remove_minutes_attachment')) {
-            if ($meeting->minutes_attachment_path && Storage::disk('local')->exists($meeting->minutes_attachment_path)) {
-                Storage::disk('local')->delete($meeting->minutes_attachment_path);
-            }
+            $this->deleteMinutesAttachmentFile($meeting->minutes_attachment_path);
             $data['minutes_attachment_path'] = null;
         }
         unset($data['minutes_attachment'], $data['remove_minutes_attachment']);
@@ -516,8 +527,12 @@ class MeetingController extends Controller
             $newValues
         );
 
-        return redirect()->back()
-            ->with('success', 'E-Notulen dan/atau file lampiran notulen rapat berhasil disimpan.');
+        $redirect = $user->hasPermission('read_minutes')
+            ? redirect()->route('minutes.show', $meeting->id)
+            : redirect()->back();
+
+        return $redirect
+            ->with('success', 'E-Notulen berhasil disimpan dan tercatat di halaman E-Notulen.');
     }
 
     /**
@@ -617,10 +632,13 @@ class MeetingController extends Controller
             "Mengunduh file dokumen notulen rapat: {$meeting->title}"
         );
 
+        $storedBase = basename($meeting->minutes_attachment_path);
+        $isLegacyHashName = (bool) preg_match('/^[A-Za-z0-9]{40}\.[A-Za-z0-9]+$/', $storedBase);
         $ext = pathinfo($meeting->minutes_attachment_path, PATHINFO_EXTENSION) ?: 'pdf';
         $safeBase = Str::slug($meeting->title ?: 'Notulen-Rapat-' . $meeting->id);
+        $downloadName = $isLegacyHashName ? "Notulen_{$safeBase}.{$ext}" : $storedBase;
 
-        return Storage::disk('local')->download($meeting->minutes_attachment_path, "Notulen_{$safeBase}.{$ext}");
+        return Storage::disk('local')->download($meeting->minutes_attachment_path, $downloadName);
     }
 
     /**
@@ -929,5 +947,39 @@ class MeetingController extends Controller
         }
 
         return $meeting->attendances()->orderBy('id')->get();
+    }
+
+    /**
+     * Store physical minutes attachment inside a unique subfolder while keeping sanitized original filename.
+     */
+    private function storeMinutesAttachmentFile(UploadedFile $file): string
+    {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+        $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $cleanBase = trim((string) preg_replace('/[^A-Za-z0-9._\-\s()]+/', '', $rawBase));
+        $cleanBase = preg_replace('/\s+/', '_', $cleanBase) ?: 'Dokumen_Notulen';
+        $safeFileName = "{$cleanBase}.{$ext}";
+        $subDir = 'meetings/minutes/' . uniqid('arc_');
+
+        return Storage::disk('local')->putFileAs($subDir, $file, $safeFileName);
+    }
+
+    /**
+     * Delete physical minutes attachment and remove its empty unique subfolder if applicable.
+     */
+    private function deleteMinutesAttachmentFile(?string $path): void
+    {
+        if (! $path) {
+            return;
+        }
+
+        if (Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
+
+        $dir = dirname($path);
+        if (str_starts_with($dir, 'meetings/minutes/arc_') && empty(Storage::disk('local')->files($dir))) {
+            Storage::disk('local')->deleteDirectory($dir);
+        }
     }
 }

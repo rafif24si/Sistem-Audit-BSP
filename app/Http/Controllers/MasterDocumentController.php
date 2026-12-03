@@ -29,8 +29,11 @@ class MasterDocumentController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Dokumen Master SOP.');
         }
 
+        MasterDocument::syncRetentionStatuses();
+
         $tab = $request->input('tab', 'active');
         $search = $request->input('search');
+        $year = $request->input('year');
         $departmentId = $request->input('department_id');
         $documentTypeId = $request->input('document_type_id') ?? $request->input('document_type');
         $confidentiality = $request->input('confidentiality');
@@ -41,6 +44,10 @@ class MasterDocumentController extends Controller
             $query->where('control_status', 'KADALUARSA');
         } elseif ($tab === 'active') {
             $query->where('control_status', 'TERKENDALI');
+        }
+
+        if ($year) {
+            $query->whereYear('effective_date', $year);
         }
 
         if ($search) {
@@ -69,13 +76,36 @@ class MasterDocumentController extends Controller
         $documents = $query->latest('effective_date')->paginate(10)->withQueryString();
         $documentTypes = DocumentType::where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']);
 
+        $yearsQuery = MasterDocument::whereNotNull('effective_date');
+        if ($tab === 'expired') {
+            $yearsQuery->where('control_status', 'KADALUARSA');
+        } elseif ($tab === 'active') {
+            $yearsQuery->where('control_status', 'TERKENDALI');
+        }
+
+        $availableYears = $yearsQuery
+            ->selectRaw('DISTINCT YEAR(effective_date) as yr')
+            ->orderByDesc('yr')
+            ->pluck('yr')
+            ->map(fn ($y) => (int) $y)
+            ->filter()
+            ->values()
+            ->toArray();
+
+        if ($year && ! in_array((int) $year, $availableYears, true)) {
+            $availableYears[] = (int) $year;
+            rsort($availableYears);
+        }
+
         return Inertia::render('Documents/Index', [
             'documents' => $documents,
             'departments' => Department::orderBy('name')->get(['id', 'code', 'name']),
             'documentTypes' => $documentTypes,
+            'availableYears' => $availableYears,
             'filters' => [
                 'tab' => $tab,
                 'search' => $search,
+                'year' => $year,
                 'department_id' => $departmentId,
                 'document_type_id' => $documentTypeId,
                 'confidentiality' => $confidentiality,
@@ -151,6 +181,13 @@ class MasterDocumentController extends Controller
         $data['file_path'] = $path;
         $data['created_by'] = Auth::id();
 
+        if (empty($data['expired_date']) && ! empty($data['effective_date'])) {
+            $data['expired_date'] = Carbon::parse($data['effective_date'])->addYears(3)->toDateString();
+        }
+        if (($data['control_status'] ?? null) === 'TERKENDALI' && ! empty($data['expired_date']) && $data['expired_date'] <= Carbon::today()->toDateString()) {
+            $data['control_status'] = 'KADALUARSA';
+        }
+
         // Auto Status Control: Jika dokumen baru TERKENDALI dan nomor dokumen sama, arsipkan versi lama
         if ($data['control_status'] === 'TERKENDALI') {
             $existing = MasterDocument::where('document_number', $data['document_number'])->first();
@@ -205,6 +242,13 @@ class MasterDocumentController extends Controller
 
             $path = $file->storeAs('private/documents', $fileName, 'local');
             $data['file_path'] = $path;
+        }
+
+        if (empty($data['expired_date']) && ! empty($data['effective_date'])) {
+            $data['expired_date'] = Carbon::parse($data['effective_date'])->addYears(3)->toDateString();
+        }
+        if (($data['control_status'] ?? null) === 'TERKENDALI' && ! empty($data['expired_date']) && $data['expired_date'] <= Carbon::today()->toDateString()) {
+            $data['control_status'] = 'KADALUARSA';
         }
 
         $fieldsToTrack = [

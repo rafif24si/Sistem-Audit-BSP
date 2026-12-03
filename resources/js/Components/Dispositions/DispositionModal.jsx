@@ -19,7 +19,7 @@ export default function DispositionModal({
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
         letter_id: incomingLetters[0]?.id || '',
-        recipient_ids: staffUsers[0]?.id ? [Number(staffUsers[0].id)] : [],
+        recipient_ids: [],
         urgency: 'Biasa',
         instruction: defaultInstruction,
         due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -48,7 +48,7 @@ export default function DispositionModal({
             reset();
             setData({
                 letter_id: incomingLetters[0]?.id || '',
-                recipient_ids: staffUsers[0]?.id ? [Number(staffUsers[0].id)] : [],
+                recipient_ids: [],
                 urgency: 'Biasa',
                 instruction: initialInstruction,
                 due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -124,6 +124,7 @@ export default function DispositionModal({
 
                     <RecipientMultiSelect
                         staffUsers={staffUsers}
+                        existingRecipients={disposition?.recipients || []}
                         selectedIds={data.recipient_ids}
                         onChange={(ids) => setData('recipient_ids', ids)}
                         error={errors.recipient_ids || errors.to_user_id}

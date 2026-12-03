@@ -6,6 +6,7 @@ use App\Models\Department;
 use App\Models\DocumentType;
 use App\Models\KpiPeriod;
 use App\Models\Letter;
+use App\Models\MasterRole;
 use App\Models\Meeting;
 use App\Models\Permission;
 use App\Models\User;
@@ -218,5 +219,100 @@ class PermissionDrivenRbacTest extends TestCase
         ])->assertRedirect(route('documents.index'));
 
         $this->assertDatabaseHas('master_documents', ['document_number' => 'OPS-BSP/SOP/099']);
+    }
+
+    public function test_disposition_recipient_options_follow_new_users_and_rbac_permissions(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $dept = Department::create(['code' => 'OPS', 'name' => 'Operations']);
+        $existingAuditee = User::factory()->create([
+            'name' => 'PIC Existing Departemen',
+            'role' => 'auditee',
+            'department_id' => $dept->id,
+        ]);
+
+        $letter = Letter::create([
+            'letter_number' => '010/BSP/EXT/XII/2026',
+            'direction' => 'incoming',
+            'scope' => 'external',
+            'sender' => 'SKK Migas',
+            'recipient' => 'Dewan Komisaris',
+            'letter_date' => '2026-12-01',
+            'received_date' => '2026-12-01',
+            'subject' => 'Koordinasi Operasional Q4',
+            'urgency' => 'Biasa',
+            'confidentiality' => 'Terbatas',
+            'approval_status' => 'approved',
+            'created_by' => $admin->id,
+        ]);
+
+        // 1. Buat MasterRole kustom & user baru tanpa izin read_disposition terlebih dahulu
+        MasterRole::create([
+            'code' => 'staf_ahli',
+            'name' => 'Staf Ahli Komisaris',
+            'is_active' => true,
+            'order_index' => 99,
+        ]);
+
+        $this->actingAs($admin)->post(route('users.store'), [
+            'name' => 'Budi Staf Ahli',
+            'email' => 'budi.stafahli@bsp.co.id',
+            'password' => 'Password123!',
+            'password_confirmation' => 'Password123!',
+            'role' => 'staf_ahli',
+            'department_id' => $dept->id,
+        ])->assertRedirect(route('users.index'));
+
+        $customUser = User::where('email', 'budi.stafahli@bsp.co.id')->firstOrFail();
+
+        // Sebelum diberi izin RBAC disposisi: tidak muncul di staffUsers & tidak bisa dijadikan penerima disposisi
+        $this->actingAs($admin)->get(route('dispositions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('staffUsers', function ($users) use ($customUser, $existingAuditee) {
+                    $ids = collect($users)->pluck('id')->all();
+                    return ! in_array($customUser->id, $ids, true)
+                        && in_array($existingAuditee->id, $ids, true);
+                })
+            );
+
+        $this->actingAs($admin)->post(route('dispositions.store'), [
+            'letter_id' => $letter->id,
+            'recipient_ids' => [$customUser->id],
+            'urgency' => 'Biasa',
+            'instruction' => 'Untuk Ditindaklanjuti',
+            'due_date' => '2026-12-10',
+        ])->assertSessionHasErrors('recipient_ids');
+
+        // 2. Berikan izin RBAC disposisi ke pengguna kustom baru -> otomatis muncul di dropdown & bisa didisposisikan
+        $dispPermIds = Permission::whereIn('name', ['read_disposition', 'update_disposition'])->pluck('id')->all();
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $customUser->id), ['permission_ids' => $dispPermIds])
+            ->assertRedirect();
+
+        $this->actingAs($admin)->get(route('dispositions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('staffUsers', function ($users) use ($customUser) {
+                    $found = collect($users)->firstWhere('id', $customUser->id);
+                    return $found !== null && ($found['role_label'] ?? null) === 'Staf Ahli Komisaris';
+                })
+            );
+
+        $this->actingAs($admin)->post(route('dispositions.store'), [
+            'letter_id' => $letter->id,
+            'recipient_ids' => [$customUser->id],
+            'urgency' => 'Biasa',
+            'instruction' => 'Untuk Ditindaklanjuti',
+            'due_date' => '2026-12-10',
+        ])->assertRedirect(route('dispositions.index'));
+
+        // 3. Cabut seluruh izin dari auditee lama -> hilang dari opsi penerima disposisi
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $existingAuditee->id), ['permission_ids' => []])
+            ->assertRedirect();
+
+        $this->actingAs($admin)->get(route('dispositions.index'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('staffUsers', fn ($users) => ! collect($users)->pluck('id')->contains($existingAuditee->id))
+            );
     }
 }

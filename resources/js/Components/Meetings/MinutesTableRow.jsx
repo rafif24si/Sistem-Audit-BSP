@@ -2,7 +2,7 @@ import { Link } from '@inertiajs/react';
 import StatusBadge from '@/Components/StatusBadge';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
-import { FileText, FileDown, Paperclip } from 'lucide-react';
+import { FileText } from 'lucide-react';
 
 export const DEFAULT_MINUTES_POINT_TITLES = {
     attendees: 'Peserta Rapat',
@@ -38,9 +38,6 @@ export default function MinutesTableRow({
     onDetail,
     onDelete,
 }) {
-    const hasFile = Boolean(meeting.minutes_attachment_path);
-    const hasManual = hasManualMinutesContent(meeting);
-
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">
             <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -51,33 +48,13 @@ export default function MinutesTableRow({
                     deleteTitle="Hapus Arsip Rapat"
                 >
                     <Link
-                        href={route('meetings.show', meeting.id)}
+                        href={route('minutes.show', meeting.id)}
                         className="inline-flex items-center px-2.5 py-1 text-xs font-semibold text-white bg-[#194f2b] rounded-lg hover:bg-[#123b20] shadow-2xs"
                         title="Buka Halaman E-Notulen"
                     >
                         <FileText className="h-3.5 w-3.5 me-1" />
                         Buka
                     </Link>
-
-                    {hasFile && (
-                        <a
-                            href={route('meetings.minutes-attachment', meeting.id)}
-                            className="inline-flex items-center p-1.5 text-sky-700 hover:bg-sky-50 rounded-lg transition-colors"
-                            title="Unduh File Notulen Fisik (PDF/Word)"
-                        >
-                            <Paperclip className="h-4 w-4" />
-                        </a>
-                    )}
-
-                    {hasManual && (
-                        <a
-                            href={route('meetings.pdf', meeting.id)}
-                            className="inline-flex items-center p-1.5 text-[#c5221f] hover:bg-red-50 rounded-lg transition-colors"
-                            title="Unduh PDF Resmi E-Notulen 6 Poin"
-                        >
-                            <FileDown className="h-4 w-4" />
-                        </a>
-                    )}
                 </ActionButtons>
             </td>
 
@@ -88,6 +65,11 @@ export default function MinutesTableRow({
                     </div>
                 )}
                 <div className="font-bold text-gray-900 text-sm max-w-sm">{meeting.title}</div>
+                {meeting.sub_agenda && (
+                    <div className="text-xs text-gray-500 mt-0.5 max-w-sm line-clamp-1" title={meeting.sub_agenda}>
+                        Sub: {meeting.sub_agenda}
+                    </div>
+                )}
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                     <span className="inline-block text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         {meeting.meeting_type}
@@ -116,14 +98,6 @@ export default function MinutesTableRow({
                         {meeting.location}
                     </div>
                 )}
-            </td>
-
-            <td className="px-6 py-4 whitespace-nowrap">
-                <div className="flex flex-wrap items-center gap-1.5">
-                    {hasFile && <StatusBadge status="file_attachment" type="minutes_method" />}
-                    {hasManual && <StatusBadge status="manual_6_points" type="minutes_method" />}
-                    {!hasFile && !hasManual && <StatusBadge status="empty_minutes" type="minutes_method" />}
-                </div>
             </td>
 
             <td className="px-6 py-4 whitespace-nowrap">

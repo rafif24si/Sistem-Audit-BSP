@@ -57,10 +57,9 @@ export default function MinutesIndex({
     };
 
     const columns = [
-        { key: 'actions', label: 'Aksi & Unduh', className: 'text-center w-44' },
+        { key: 'actions', label: 'Aksi', className: 'text-center w-36' },
         { key: 'agenda', label: 'Agenda Rapat & Sumber' },
         { key: 'datetime', label: 'Tanggal Pelaksanaan' },
-        { key: 'method', label: 'Kelengkapan Notulen' },
         { key: 'confidentiality', label: 'Kerahasiaan' },
     ];
 

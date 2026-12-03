@@ -6,7 +6,7 @@ export function FilterSelect({ value, onChange, children, title, className = '' 
             value={value}
             onChange={onChange}
             title={title}
-            className={`w-full sm:w-auto lg:min-w-[155px] rounded-lg border-gray-300 text-sm py-2 focus:border-[#194f2b] focus:ring-[#194f2b] ${className}`}
+            className={`w-full sm:w-auto sm:max-w-[210px] truncate rounded-lg border-gray-300 text-sm py-2 focus:border-[#194f2b] focus:ring-[#194f2b] ${className}`}
         >
             {children}
         </select>
@@ -32,9 +32,9 @@ export default function FilterBar({
 
     return (
         <div className={`bg-white p-4 rounded-xl shadow-sm border border-gray-100 ${className}`}>
-            <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+            <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-3">
                 {onSearchChange && (
-                    <div className="relative flex-1 min-w-[220px]">
+                    <div className="relative flex-1 min-w-[200px]">
                         <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400 pointer-events-none" />
                         <input
                             type="text"
@@ -48,7 +48,7 @@ export default function FilterBar({
                 )}
 
                 {children && (
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-3">
+                    <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5">
                         {children}
                     </div>
                 )}

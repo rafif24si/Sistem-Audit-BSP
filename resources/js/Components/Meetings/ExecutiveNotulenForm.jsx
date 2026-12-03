@@ -97,6 +97,21 @@ export default function ExecutiveNotulenForm({ data, setData, errors, processing
                 </div>
             </div>
 
+            {isPastArchive && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <InputLabel htmlFor="notulen_start_time" value="Waktu Mulai (Opsional)" />
+                        <TextInput id="notulen_start_time" type="time" value={data.start_time || ''} onChange={(e) => setData('start_time', e.target.value)} className="mt-1 w-full text-sm" />
+                        <InputError message={errors.start_time} className="mt-1" />
+                    </div>
+                    <div>
+                        <InputLabel htmlFor="notulen_end_time" value="Waktu Selesai (Opsional)" />
+                        <TextInput id="notulen_end_time" type="time" value={data.end_time || ''} onChange={(e) => setData('end_time', e.target.value)} className="mt-1 w-full text-sm" />
+                        <InputError message={errors.end_time} className="mt-1" />
+                    </div>
+                </div>
+            )}
+
             {/* Sub Agenda */}
             <div>
                 <InputLabel htmlFor="sub_agenda" value="Sub Agenda Rapat (Opsional)" />
@@ -125,7 +140,7 @@ export default function ExecutiveNotulenForm({ data, setData, errors, processing
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">
                                 <Pencil className="h-3 w-3 me-1" />
-                                Poin {point.num}{point.num === 1 && isPastArchive ? ' (Opsional jika unggah file)' : ' • Judul Dapat Diedit'}
+                                Poin {point.num} &bull; Judul Dapat Diedit
                             </span>
 
                             <div className="flex items-center gap-2">

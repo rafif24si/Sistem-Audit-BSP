@@ -1,6 +1,7 @@
-import { X, Calendar, MapPin, Video, Users, FileText, Download, ExternalLink } from 'lucide-react';
+import { X, Calendar, MapPin, Video, Users, FileText, ExternalLink } from 'lucide-react';
 import StatusBadge from '@/Components/StatusBadge';
 import MeetingAttendanceList from '@/Components/Meetings/MeetingAttendanceList';
+import MeetingDetailFilesSection from '@/Components/Meetings/MeetingDetailFilesSection';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
 import { Link } from '@inertiajs/react';
 
@@ -156,68 +157,33 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                     </div>
 
                     {/* Peserta Undangan & Status Konfirmasi Kehadiran (RSVP) */}
-                    <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-xs font-semibold text-gray-700 flex items-center">
-                                <Users className="h-3.5 w-3.5 me-1 text-emerald-700" />
-                                Daftar Peserta &amp; Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
-                            </span>
+                    {!meeting.is_past_archive && (
+                        <div>
+                            <div className="flex items-center justify-between mb-1.5">
+                                <span className="text-xs font-semibold text-gray-700 flex items-center">
+                                    <Users className="h-3.5 w-3.5 me-1 text-emerald-700" />
+                                    Daftar Peserta &amp; Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
+                                </span>
+                            </div>
+                            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                <MeetingAttendanceList
+                                    meetingId={meeting.id}
+                                    meetingStatus={meeting.status}
+                                    attendances={meeting.attendances || []}
+                                    inviteesList={inviteesList}
+                                    compact={true}
+                                />
+                            </div>
                         </div>
-                        <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-                            <MeetingAttendanceList
-                                meetingId={meeting.id}
-                                meetingStatus={meeting.status}
-                                attendances={meeting.attendances || []}
-                                inviteesList={inviteesList}
-                                compact={true}
-                            />
-                        </div>
-                    </div>
+                    )}
 
-                    {/* Berkas Lampiran Dokumen Rapat & File Notulen */}
-                    <div>
-                        <span className="text-xs font-semibold text-gray-700">Berkas Lampiran Materi &amp; File Notulen:</span>
-                        {meeting.minutes_attachment_path && (
-                            <div className="mt-1.5 flex items-center justify-between p-3.5 bg-sky-50/70 border border-sky-200 rounded-xl">
-                                <div className="flex items-center space-x-2 text-xs">
-                                    <FileText className="h-4 w-4 text-sky-800 shrink-0" />
-                                    <div>
-                                        <div className="font-semibold text-gray-900">Dokumen File Notulen Resmi</div>
-                                        <div className="text-[11px] text-gray-500">Arsip scan / dokumen risalah rapat</div>
-                                    </div>
-                                </div>
-                                <a href={route('meetings.minutes-attachment', meeting.id)} className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-sky-700 rounded-lg hover:bg-sky-800 transition shadow-2xs">
-                                    <Download className="h-3.5 w-3.5 me-1.5" />
-                                    Unduh File Notulen
-                                </a>
-                            </div>
-                        )}
-                        {meeting.attachment_path ? (
-                            <div className="mt-1.5 flex items-center justify-between p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl">
-                                <div className="flex items-center space-x-2 text-xs">
-                                    <FileText className="h-4 w-4 text-emerald-800 shrink-0" />
-                                    <div>
-                                        <div className="font-semibold text-gray-900">Dokumen Lampiran Undangan / Materi</div>
-                                        <div className="text-[11px] text-gray-500">Materi paparan / daftar hadir / surat undangan</div>
-                                    </div>
-                                </div>
-                                <a href={route('meetings.download', meeting.id)} className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition shadow-2xs">
-                                    <Download className="h-3.5 w-3.5 me-1.5" />
-                                    Unduh Lampiran
-                                </a>
-                            </div>
-                        ) : !meeting.minutes_attachment_path ? (
-                            <div className="mt-1 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs text-gray-400 italic">
-                                Tidak ada berkas lampiran materi atau file notulen yang diunggah untuk rapat ini.
-                            </div>
-                        ) : null}
-                    </div>
+                    <MeetingDetailFilesSection meeting={meeting} />
                 </div>
 
                 {/* Footer Modal */}
                 <div className="flex items-center justify-between px-6 py-3.5 bg-gray-50 border-t border-gray-100">
                     <Link
-                        href={route('meetings.show', meeting.id)}
+                        href={route(meeting.is_past_archive ? 'minutes.show' : 'meetings.show', meeting.id)}
                         className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-[#194f2b] rounded-lg hover:bg-[#123b20] transition shadow-2xs"
                     >
                         <FileText className="h-3.5 w-3.5 me-1.5" />

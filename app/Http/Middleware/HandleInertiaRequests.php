@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\MasterRole;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,11 +39,15 @@ class HandleInertiaRequests extends Middleware
         $authUser = $request->user()
             ? $request->user()->load(['department', 'employee.department', 'permissions:id,name'])
             : null;
+        $roleLabel = $authUser
+            ? MasterRole::withTrashed()->where('code', $authUser->role)->value('name')
+            : null;
 
         return [
             ...parent::share($request),
             'auth' => [
                 'user' => $authUser,
+                'role_label' => $roleLabel,
                 'permissions' => $authUser ? $authUser->effectivePermissionNames() : [],
             ],
             'flash' => [

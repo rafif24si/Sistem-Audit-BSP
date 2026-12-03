@@ -7,7 +7,7 @@ export default function AuthenticatedLayout({ header, children }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen bg-slate-50 print:bg-white">
             {/* Global Flash Toast */}
             <Toast />
 
@@ -18,16 +18,16 @@ export default function AuthenticatedLayout({ header, children }) {
             />
 
             {/* Main Content Area */}
-            <div className="flex flex-1 flex-col lg:pl-72 transition-all duration-300">
+            <div className="flex min-w-0 flex-1 flex-col lg:pl-72 transition-all duration-300 print:pl-0">
                 <Topbar onMenuClick={() => setSidebarOpen(true)} />
 
                 {header && (
-                    <div className="bg-white border-b border-gray-200 px-4 py-4 sm:px-6 lg:px-8">
+                    <div className="bg-white border-b border-gray-200 px-4 py-4 sm:px-6 lg:px-8 print:hidden">
                         {header}
                     </div>
                 )}
 
-                <main className="flex-1 p-4 sm:p-6 lg:p-8">
+                <main className="flex-1 p-4 sm:p-6 lg:p-8 print:p-0">
                     {children}
                 </main>
             </div>

@@ -14,6 +14,11 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                         </p>
                     )}
                     <h4 className="text-sm font-bold text-gray-900">{meeting.title}</h4>
+                    {meeting.sub_agenda && (
+                        <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">
+                            Sub Agenda: {meeting.sub_agenda}
+                        </p>
+                    )}
                     <p className="text-xs text-emerald-800 font-medium mt-0.5">{meeting.meeting_type}</p>
                 </div>
                 <div className="space-y-3 text-xs text-gray-600">
@@ -75,22 +80,24 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                 )}
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
-                <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <div className="flex items-center space-x-2">
-                        <Users className="h-4 w-4 text-emerald-600" />
-                        <h3 className="text-sm font-bold text-gray-900">
-                            Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
-                        </h3>
+            {!meeting.is_past_archive && (
+                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 space-y-3">
+                    <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+                        <div className="flex items-center space-x-2">
+                            <Users className="h-4 w-4 text-emerald-600" />
+                            <h3 className="text-sm font-bold text-gray-900">
+                                Status Kehadiran RSVP ({meeting.attendances?.length || inviteesList.length})
+                            </h3>
+                        </div>
                     </div>
+                    <MeetingAttendanceList
+                        meetingId={meeting.id}
+                        meetingStatus={meeting.status}
+                        attendances={meeting.attendances || []}
+                        inviteesList={inviteesList}
+                    />
                 </div>
-                <MeetingAttendanceList
-                    meetingId={meeting.id}
-                    meetingStatus={meeting.status}
-                    attendances={meeting.attendances || []}
-                    inviteesList={inviteesList}
-                />
-            </div>
+            )}
         </div>
     );
 }

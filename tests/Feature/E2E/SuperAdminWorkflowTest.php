@@ -17,8 +17,10 @@ use App\Models\MeetingType;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class SuperAdminWorkflowTest extends TestCase
@@ -240,16 +242,16 @@ class SuperAdminWorkflowTest extends TestCase
             'position' => 'Kepala Bagian Akuntansi',
         ]);
 
-        // Buat user tertaut ke employee_id tanpa mengisi department_id manual
+        // Buat user tertaut ke employee_id tanpa mengisi password maupun department_id manual -> password awal otomatis = email
         $this->actingAs($admin)->post(route('users.store'), [
             'name' => $employee->name,
             'email' => 'user.dewi@bsp.co.id',
-            'password' => 'PasswordKuat123!',
             'role' => 'auditee',
             'employee_id' => $employee->id,
         ])->assertRedirect();
 
         $linkedUser = User::where('email', 'user.dewi@bsp.co.id')->firstOrFail();
+        $this->assertTrue(Hash::check('user.dewi@bsp.co.id', $linkedUser->password));
         $this->assertSame($dept->id, $linkedUser->department_id);
         $this->assertSame('Kepala Bagian Akuntansi', $linkedUser->position);
 
@@ -370,5 +372,75 @@ class SuperAdminWorkflowTest extends TestCase
         $this->assertNotNull($updateLog);
         $this->assertNotEmpty($updateLog->old_values);
         $this->assertNotEmpty($updateLog->new_values);
+    }
+
+    public function test_master_document_auto_expires_after_3_year_retention_and_filters_by_effective_date_year(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $dept = Department::firstOrCreate(['code' => 'QHSE'], ['name' => 'QHSE PT BSP']);
+        $docType = DocumentType::firstOrCreate(['code' => 'WI'], ['name' => 'Work Instruction', 'is_active' => true]);
+
+        $this->actingAs($admin);
+
+        // Dokumen lama tahun 2022 yang diinput di tahun berjalan sebagai TERKENDALI tanpa expired_date manual
+        $legacyDoc = MasterDocument::create([
+            'document_number' => 'QHSE-BSP/WI/004',
+            'title' => 'Instruksi Kerja Investigasi Insiden K3LL',
+            'department_id' => $dept->id,
+            'document_type_id' => $docType->id,
+            'version' => '03',
+            'effective_date' => '2022-12-23',
+            'expired_date' => null,
+            'control_status' => 'TERKENDALI',
+            'confidentiality' => 'Biasa',
+            'file_path' => 'private/documents/wi_004.pdf',
+            'created_by' => $admin->id,
+        ]);
+
+        // Dokumen aktif tahun 2026
+        $activeDoc = MasterDocument::create([
+            'document_number' => 'SPI-BSP/SOP/010',
+            'title' => 'SOP Pengawasan Lapangan 2026',
+            'department_id' => $dept->id,
+            'document_type_id' => $docType->id,
+            'version' => '01',
+            'effective_date' => '2026-09-05',
+            'expired_date' => null,
+            'control_status' => 'TERKENDALI',
+            'confidentiality' => 'Terbatas',
+            'file_path' => 'private/documents/sop_010.pdf',
+            'created_by' => $admin->id,
+        ]);
+
+        // 1. Membuka tab Aktif memicu auto-expire dokumen 2022 (>3 tahun retensi) -> tersisa hanya dokumen 2026 & tahun tab aktif hanya [2026]
+        $this->get(route('documents.index', ['tab' => 'active']))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('documents.data', fn ($items) => count($items) === 1 && $items[0]['id'] === $activeDoc->id)
+                ->where('availableYears', fn ($years) => collect($years)->all() === [2026])
+            );
+
+        $legacyDoc->refresh();
+        $this->assertSame('KADALUARSA', $legacyDoc->control_status);
+        $this->assertSame('2025-12-23', $legacyDoc->expired_date?->format('Y-m-d'));
+        $this->assertDatabaseHas('activity_logs', ['action' => 'AUTO_EXPIRE_SOP']);
+
+        // 2. Dokumen 2022 kini muncul di tab Arsip Kadaluarsa & availableYears tab kadaluarsa berisi [2022]
+        $this->get(route('documents.index', ['tab' => 'expired']))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('documents.data', fn ($items) => count($items) === 1 && $items[0]['id'] === $legacyDoc->id)
+                ->where('availableYears', fn ($years) => collect($years)->all() === [2022])
+            );
+
+        // 3. Filter tahun 2022 pada tab Seluruh Dokumen memfilter berdasarkan effective_date (bukan created_at yang bernilai 2026)
+        $this->get(route('documents.index', ['tab' => 'all', 'year' => 2022]))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('documents.data', fn ($items) => count($items) === 1 && $items[0]['id'] === $legacyDoc->id)
+                ->where('availableYears', fn ($years) => in_array(2022, collect($years)->all(), true) && in_array(2026, collect($years)->all(), true))
+            );
     }
 }

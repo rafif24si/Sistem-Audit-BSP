@@ -139,7 +139,7 @@ export default function Index({ logs, actionTypes = [], filters = {} }) {
                                 <div>
                                     <div className="font-semibold text-gray-900 text-xs">{log.user.name}</div>
                                     <div className="text-[11px] text-gray-400 capitalize">
-                                        {log.user.role?.replace('_', ' ')}
+                                        {log.user.role?.replace(/_/g, ' ')}
                                     </div>
                                 </div>
                             ) : (

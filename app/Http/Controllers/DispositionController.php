@@ -8,6 +8,7 @@ use App\Models\Disposition;
 use App\Models\DispositionInstruction;
 use App\Models\DispositionRecipient;
 use App\Models\Letter;
+use App\Models\MasterRole;
 use App\Models\User;
 use App\Services\ActivityLogger;
 use App\Services\NotificationService;
@@ -114,10 +115,32 @@ class DispositionController extends Controller
             ->limit(50)
             ->get(['id', 'letter_number', 'subject', 'sender', 'scope', 'direction', 'letter_date']);
 
-        $staffUsers = User::with(['department', 'employee.department'])
-            ->whereIn('role', ['super_admin', 'manager_spi', 'auditor', 'auditee'])
+        $masterRolesMap = MasterRole::pluck('name', 'code')->all();
+
+        $staffUsers = User::with(['department', 'employee.department', 'permissions'])
             ->orderBy('name')
-            ->get(['id', 'name', 'role', 'department_id', 'employee_id']);
+            ->get([
+                'id',
+                'name',
+                'role',
+                'department_id',
+                'employee_id',
+                'has_custom_permissions',
+                'is_pjs',
+                'pjs_role',
+                'pjs_start_date',
+                'pjs_end_date',
+            ])
+            ->filter(fn (User $u) => $u->hasPermission('read_disposition'))
+            ->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'role' => $u->role,
+                'role_label' => $masterRolesMap[$u->role] ?? null,
+                'department' => $u->department ?? $u->employee?->department,
+                'position' => $u->employee?->position,
+            ])
+            ->values();
 
         $dispQuery = Disposition::with('letter');
         if ($user->role === 'auditee' || $tab === 'received') {

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { router } from '@inertiajs/react';
-import { Shield, Save, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Shield, Save } from 'lucide-react';
 
 const MODULE_CONFIG = [
     { id: 'kpis', title: 'Target & Capaian Kinerja (KPI)', read: 'read_kpi', create: 'create_kpi', update: 'update_kpi', delete: 'delete_kpi' },
@@ -13,7 +13,7 @@ const MODULE_CONFIG = [
     { id: 'minutes', title: 'E-Notulen', read: 'read_minutes', create: 'create_minutes', update: 'update_minutes', delete: 'delete_minutes' },
 ];
 
-export default function PermissionCrudMatrix({ user, allPermissions = [], rolePresets = {} }) {
+export default function PermissionCrudMatrix({ user, allPermissions = [], rolePresets = {}, roleLabel = null }) {
     const isSuperAdmin = user?.role === 'super_admin';
     const [selectedIds, setSelectedIds] = useState([]);
     const [isSaving, setIsSaving] = useState(false);
@@ -41,11 +41,6 @@ export default function PermissionCrudMatrix({ user, allPermissions = [], rolePr
         const existingIds = (user.permissions || []).map((p) => p.id);
         setSelectedIds(Array.from(new Set([...presetIds, ...existingIds])));
     }, [user, allPermissions]);
-
-    const handleResetPreset = () => {
-        const presetNames = rolePresets[user?.role] || [];
-        setSelectedIds(presetNames.map((n) => permMap[n]).filter(Boolean));
-    };
 
     const isChecked = (name) => {
         const id = permMap[name];
@@ -117,21 +112,12 @@ export default function PermissionCrudMatrix({ user, allPermissions = [], rolePr
                         <h3 className="text-base font-bold text-gray-900">Matriks Hak Akses CRUD Granular</h3>
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5">
-                        Tentukan hak aksi per modul secara spesifik untuk <strong>{user?.name}</strong> ({user?.role})
+                        Tentukan hak aksi per modul secara spesifik untuk <strong>{user?.name}</strong> ({roleLabel ? `${roleLabel} • ${user?.role}` : user?.role})
                     </p>
                 </div>
 
                 {!isSuperAdmin && (
                     <div className="flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={handleResetPreset}
-                            className="inline-flex items-center text-xs text-blue-700 font-semibold hover:bg-blue-50 px-2.5 py-1.5 rounded-lg border border-blue-200 transition"
-                            title="Kembalikan centang ke bawaan standar peran pengguna ini"
-                        >
-                            <RotateCcw className="h-3.5 w-3.5 me-1" />
-                            Preset Role
-                        </button>
                         <button
                             type="button"
                             onClick={handleSelectAll}

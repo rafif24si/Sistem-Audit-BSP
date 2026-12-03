@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\MasterRole;
 use App\Models\Permission;
 use App\Models\User;
 use App\Services\ActivityLogger;
@@ -66,6 +67,7 @@ class PermissionController extends Controller
                 'auditor' => User::defaultPermissionsForRole('auditor'),
                 'auditee' => User::defaultPermissionsForRole('auditee'),
             ],
+            'masterRoles' => MasterRole::pluck('name', 'code')->all(),
             'filters' => [
                 'search' => $search,
                 'user_id' => $selectedUser?->id,

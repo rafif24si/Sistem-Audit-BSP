@@ -97,6 +97,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
 
         $response = $this->actingAs($auditor)->post(route('minutes.archive.store'), [
             'title' => 'Rapat Pembahasan RKAP Tahun 2024',
+            'sub_agenda' => 'Evaluasi Anggaran Eksplorasi Semester I',
             'letter_number' => '012/DK-BSP/UND/IV/2024',
             'location' => 'Ruang Rapat Komisaris Lt. 6',
             'meeting_date_start' => '2024-04-12',
@@ -115,10 +116,36 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->assertSame('Selesai', $meeting->status);
         $this->assertNull($meeting->start_time);
         $this->assertSame('012/DK-BSP/UND/IV/2024', $meeting->letter_number);
+        $this->assertSame('Evaluasi Anggaran Eksplorasi Semester I', $meeting->sub_agenda);
         $this->assertSame('Ruang Rapat Komisaris Lt. 6', $meeting->location);
         $this->assertNotNull($meeting->minutes_attachment_path);
         $this->assertStringStartsWith('meetings/minutes/', $meeting->minutes_attachment_path);
+        $this->assertSame('notulen-2024.pdf', basename($meeting->minutes_attachment_path));
         Storage::disk('local')->assertExists($meeting->minutes_attachment_path);
+
+        $downloadRes = $this->actingAs($auditor)
+            ->get(route('meetings.minutes-attachment', $meeting->id));
+        $downloadRes->assertStatus(200);
+        $this->assertStringContainsString('notulen-2024.pdf', (string) $downloadRes->headers->get('Content-Disposition'));
+
+        // Buka melalui route E-Notulen (/minutes/{meeting}) & edit metadata tanpa menyentuh file tersimpan
+        $this->actingAs($auditor)
+            ->get(route('minutes.show', $meeting->id))
+            ->assertStatus(200);
+
+        $savedPath = $meeting->minutes_attachment_path;
+        $this->actingAs($auditor)->patch(route('meetings.update-minutes', $meeting->id), [
+            'letter_number' => '012-REV/DK-BSP/UND/IV/2024',
+            'location' => 'Ruang Rapat Komisaris Lt. 6 (Gedung Utama)',
+            'sub_agenda' => 'Finalisasi RKAP 2024',
+            'status' => 'Selesai',
+        ])->assertRedirect();
+
+        $meeting->refresh();
+        $this->assertSame('012-REV/DK-BSP/UND/IV/2024', $meeting->letter_number);
+        $this->assertSame('Finalisasi RKAP 2024', $meeting->sub_agenda);
+        $this->assertSame($savedPath, $meeting->minutes_attachment_path);
+        Storage::disk('local')->assertExists($savedPath);
 
         $this->assertDatabaseHas('activity_logs', [
             'user_id' => $auditor->id,
@@ -135,6 +162,8 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $response = $this->actingAs($manager)->post(route('minutes.archive.store'), [
             'title' => 'Rapat Evaluasi Audit Lampau 2024 (Ketik Manual)',
             'meeting_date_start' => '2024-08-18',
+            'start_time' => '09:30',
+            'end_time' => '11:45',
             'meeting_type' => 'Rapat Komite Audit',
             'confidentiality' => 'Terbatas',
             'input_mode' => 'manual',
@@ -145,6 +174,8 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $meeting = Meeting::where('title', 'Rapat Evaluasi Audit Lampau 2024 (Ketik Manual)')->firstOrFail();
         $this->assertTrue($meeting->is_past_archive);
         $this->assertSame('Selesai', $meeting->status);
+        $this->assertSame('09:30', substr((string) $meeting->start_time, 0, 5));
+        $this->assertSame('11:45', substr((string) $meeting->end_time, 0, 5));
         $response->assertRedirect(route('meetings.show', $meeting->id));
 
         // Isi nomor surat, tempat pertemuan, & 6 poin manual -> simpan -> unduh PDF resmi
@@ -572,5 +603,49 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->actingAs($specialAuditee)->get(route('meetings.show', $rahasiaMeeting->id))->assertStatus(403);
         $this->actingAs($specialAuditee)->get(route('meetings.minutes-attachment', $rahasiaMeeting->id))->assertStatus(403);
         $this->actingAs($regularAuditee)->get(route('meetings.show', $rahasiaMeeting->id))->assertStatus(403);
+    }
+
+    public function test_saving_minutes_after_unlocking_scheduled_meeting_never_reverts_status_to_terjadwal(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager_spi']);
+        $auditor = User::factory()->create(['role' => 'auditor']);
+
+        $meeting = Meeting::create([
+            'title' => 'Rapat Terjadwal Menjadi E-Notulen',
+            'meeting_type' => 'Entry Meeting',
+            'meeting_mode' => 'Offline',
+            'meeting_date_start' => '2026-12-02',
+            'start_time' => '09:00',
+            'end_time' => '11:00',
+            'location' => 'Ruang Rapat Pedada Lt. 6',
+            'invitees' => [],
+            'confidentiality' => 'Terbatas',
+            'status' => 'Terjadwal',
+            'is_past_archive' => false,
+            'created_by' => $manager->id,
+        ]);
+
+        // 1. User membuka E-Notulen lalu menekan 'Tandai Rapat Selesai & Buka E-Notulen'
+        $this->actingAs($manager)
+            ->patch(route('meetings.update-status', $meeting->id), ['status' => 'Selesai'])
+            ->assertRedirect();
+
+        // 2. Meskipun frontend mengirim status lama ('Terjadwal'), backend wajib mempertahankan 'Selesai'
+        $response = $this->actingAs($auditor)->patch(route('meetings.update-minutes', $meeting->id), [
+            'minutes_attendees' => 'Dewan Komisaris & Staf SPI.',
+            'minutes_decisions' => 'Hasil rapat resmi disahkan.',
+            'status' => 'Terjadwal',
+        ]);
+
+        $response->assertRedirect(route('minutes.show', $meeting->id));
+
+        $meeting->refresh();
+        $this->assertSame('Selesai', $meeting->status);
+        $this->assertSame('Hasil rapat resmi disahkan.', $meeting->minutes_decisions);
+
+        // 3. Rapat otomatis muncul di halaman daftar E-Notulen (/minutes)
+        $minutesRes = $this->actingAs($auditor)->get(route('minutes.index'));
+        $minutesRes->assertStatus(200);
+        $minutesRes->assertSee('Rapat Terjadwal Menjadi E-Notulen');
     }
 }

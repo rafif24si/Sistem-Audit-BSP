@@ -28,6 +28,8 @@ class MeetingMinutesRequest extends FormRequest
         return [
             'letter_number' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:255'],
+            'start_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
+            'end_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'sub_agenda' => ['nullable', 'string', 'max:255'],
             'minutes_attendees' => ['nullable', 'string'],
             'minutes_basis' => ['nullable', 'string'],

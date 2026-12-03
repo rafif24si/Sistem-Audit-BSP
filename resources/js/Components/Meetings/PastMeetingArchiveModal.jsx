@@ -4,6 +4,7 @@ import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import TextInput from '@/Components/TextInput';
 import ArchiveInputModeSection from '@/Components/Meetings/ArchiveInputModeSection';
+import ArchiveScheduleSection from '@/Components/Meetings/ArchiveScheduleSection';
 import { X, Archive, Info } from 'lucide-react';
 
 export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes = [], meetingRooms = [] }) {
@@ -11,10 +12,13 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
 
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         title: '',
+        sub_agenda: '',
         letter_number: '',
         location: '',
         meeting_date_start: '',
         meeting_date_end: '',
+        start_time: '',
+        end_time: '',
         meeting_type: defaultType,
         confidentiality: 'Terbatas',
         input_mode: 'upload',
@@ -79,6 +83,18 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
                         <InputError message={errors.title} className="mt-1" />
                     </div>
 
+                    <div>
+                        <InputLabel htmlFor="archive_sub_agenda" value="Sub Agenda Rapat (Opsional)" />
+                        <TextInput
+                            id="archive_sub_agenda"
+                            value={data.sub_agenda}
+                            onChange={(e) => setData('sub_agenda', e.target.value)}
+                            placeholder="Contoh: Pembahasan Rencana Kerja & Anggaran Triwulan IV"
+                            className="mt-1 block w-full text-sm"
+                        />
+                        <InputError message={errors.sub_agenda} className="mt-1" />
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <InputLabel htmlFor="archive_letter_number" value="Nomor Surat" />
@@ -111,32 +127,7 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <InputLabel htmlFor="archive_date_start" value="Tanggal Pelaksanaan (Mulai)" />
-                            <TextInput
-                                id="archive_date_start"
-                                type="date"
-                                value={data.meeting_date_start}
-                                onChange={(e) => setData('meeting_date_start', e.target.value)}
-                                className="mt-1 block w-full"
-                                required
-                            />
-                            <InputError message={errors.meeting_date_start} className="mt-1" />
-                        </div>
-                        <div>
-                            <InputLabel htmlFor="archive_date_end" value="Tanggal Selesai (Opsional)" />
-                            <TextInput
-                                id="archive_date_end"
-                                type="date"
-                                value={data.meeting_date_end}
-                                min={data.meeting_date_start || undefined}
-                                onChange={(e) => setData('meeting_date_end', e.target.value)}
-                                className="mt-1 block w-full"
-                            />
-                            <InputError message={errors.meeting_date_end} className="mt-1" />
-                        </div>
-                    </div>
+                    <ArchiveScheduleSection data={data} setData={setData} errors={errors} />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>

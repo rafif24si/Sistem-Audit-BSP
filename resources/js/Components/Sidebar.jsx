@@ -7,8 +7,9 @@ import {
 } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
-    const { url } = usePage();
-    const { user, permissions = [] } = usePage().props.auth;
+    const { url, props } = usePage();
+    const { user, permissions = [] } = props.auth;
+    const isPastArchiveDetail = Boolean(props.meeting?.is_past_archive);
     const isSuperAdmin = user?.role === 'super_admin';
     const hasPerm = (perm) => isSuperAdmin || !perm || permissions.includes(perm);
     const [searchQuery, setSearchQuery] = useState('');
@@ -20,8 +21,8 @@ export default function Sidebar({ isOpen, onClose }) {
         { name: 'Surat Internal', href: route('letters.internal'), icon: Mail, active: url.startsWith('/letters/internal'), permission: 'read_letters_internal' },
         { name: 'Surat Eksternal', href: route('letters.external'), icon: Send, active: url.startsWith('/letters/external'), permission: 'read_letters_external' },
         { name: 'Lembar Disposisi', href: route('dispositions.index'), icon: CheckSquare, active: url.startsWith('/dispositions'), permission: 'read_disposition' },
-        { name: 'Manajemen Rapat', href: route('meetings.index'), icon: Calendar, active: url.startsWith('/meetings'), permission: 'read_meeting' },
-        { name: 'E-Notulen', href: route('minutes.index'), icon: FileCheck2, active: url.startsWith('/minutes'), permission: 'read_minutes' },
+        { name: 'Manajemen Rapat', href: route('meetings.index'), icon: Calendar, active: url.startsWith('/meetings') && !isPastArchiveDetail, permission: 'read_meeting' },
+        { name: 'E-Notulen', href: route('minutes.index'), icon: FileCheck2, active: url.startsWith('/minutes') || isPastArchiveDetail, permission: 'read_minutes' },
     ].filter((item) => hasPerm(item.permission));
 
     const adminNavItems = [
@@ -50,9 +51,9 @@ export default function Sidebar({ isOpen, onClose }) {
 
     return (
         <>
-            {isOpen && <div onClick={onClose} className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden" />}
+            {isOpen && <div onClick={onClose} className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden print:hidden" />}
 
-            <aside className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col bg-[#194f2b] text-white transition-transform duration-300 ease-in-out lg:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+            <aside className={`fixed top-0 bottom-0 left-0 z-50 flex w-72 flex-col bg-[#194f2b] text-white transition-transform duration-300 ease-in-out lg:translate-x-0 print:hidden ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 {/* Branding Header */}
                 <div className="relative flex h-20 items-center justify-center border-b border-white/10 px-6 flex-shrink-0">
                     <div className="flex h-14 items-center justify-center rounded-xl bg-white px-5 py-2 shadow-sm ring-1 ring-white/20">
@@ -146,14 +147,6 @@ export default function Sidebar({ isOpen, onClose }) {
                             Tidak ada menu yang sesuai "{searchQuery}"
                         </div>
                     )}
-                </div>
-
-                {/* Branding Footer */}
-                <div className="border-t border-white/10 p-3.5 flex-shrink-0">
-                    <div className="rounded-xl bg-white/5 px-3 py-2 text-center ring-1 ring-white/10">
-                        <p className="text-xs font-bold tracking-wider text-white uppercase">Dewan Komisaris PT BSP</p>
-                        <p className="mt-0.5 text-[10px] font-medium text-emerald-200/80">Sistem Integrasi Dewan Komisaris</p>
-                    </div>
                 </div>
             </aside>
         </>

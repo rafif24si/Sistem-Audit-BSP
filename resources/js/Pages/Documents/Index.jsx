@@ -8,7 +8,7 @@ import DocumentDetailModal from '@/Components/Documents/DocumentDetailModal';
 import DocumentTableRow from '@/Components/Documents/DocumentTableRow';
 import { Plus, FileText } from 'lucide-react';
 
-export default function Index({ documents, departments = [], documentTypes = [], filters = {} }) {
+export default function Index({ documents, departments = [], documentTypes = [], availableYears = [], filters = {} }) {
     const { permissions = [] } = usePage().props.auth;
     const canCreate = permissions.includes('create_sop');
     const canEdit = permissions.includes('update_sop');
@@ -18,34 +18,46 @@ export default function Index({ documents, departments = [], documentTypes = [],
     const [selectedDoc, setSelectedDoc] = useState(null);
     const [selectedDetailDoc, setSelectedDetailDoc] = useState(null);
     const [search, setSearch] = useState(filters.search || '');
+    const [yearFilter, setYearFilter] = useState(filters.year || '');
     const [deptFilter, setDeptFilter] = useState(filters.department_id || '');
     const [typeFilter, setTypeFilter] = useState(filters.document_type_id || filters.document_type || '');
 
     const activeTab = filters.tab || 'active';
-    const hasActiveFilters = Boolean(search || deptFilter || typeFilter);
+    const hasActiveFilters = Boolean(search || yearFilter || deptFilter || typeFilter);
+
+    const buildCleanParams = (overrides = {}) => {
+        const raw = {
+            tab: activeTab,
+            search,
+            year: yearFilter,
+            department_id: deptFilter,
+            document_type_id: typeFilter,
+            ...overrides,
+        };
+        return Object.fromEntries(
+            Object.entries(raw).filter(([, val]) => val !== '' && val !== null && val !== undefined)
+        );
+    };
 
     const handleFilterChange = (newFilters = {}) => {
-        router.get(
-            route('documents.index'),
-            {
-                tab: activeTab,
-                search: newFilters.search !== undefined ? newFilters.search : search,
-                department_id: newFilters.department_id !== undefined ? newFilters.department_id : deptFilter,
-                document_type_id: newFilters.document_type_id !== undefined ? newFilters.document_type_id : typeFilter,
-            },
-            { preserveState: true, replace: true }
-        );
+        router.get(route('documents.index'), buildCleanParams(newFilters), { preserveState: true, replace: true });
     };
 
     const handleReset = () => {
         setSearch('');
+        setYearFilter('');
         setDeptFilter('');
         setTypeFilter('');
-        router.get(route('documents.index'), {}, { preserveState: true, replace: true });
+        router.get(route('documents.index'), { tab: activeTab }, { preserveState: true, replace: true });
     };
 
     const handleTabChange = (tabName) => {
-        router.get(route('documents.index'), { ...filters, tab: tabName }, { preserveState: true });
+        setYearFilter('');
+        router.get(
+            route('documents.index'),
+            buildCleanParams({ tab: tabName, year: '' }),
+            { preserveState: true, replace: true }
+        );
     };
 
     const handleDelete = (doc) => {
@@ -86,26 +98,29 @@ export default function Index({ documents, departments = [], documentTypes = [],
             <Head title="Dokumen Master SOP - Dewan Komisaris PT BSP" />
 
             <div className="border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">
-                <nav className="flex space-x-6">
+                <nav className="flex space-x-6 overflow-x-auto">
                     <button
+                        type="button"
                         onClick={() => handleTabChange('active')}
-                        className={`py-3 px-1 border-b-2 text-sm font-semibold transition-colors ${
+                        className={`py-3 px-1 border-b-2 text-sm font-semibold whitespace-nowrap focus:outline-none transition-colors ${
                             activeTab === 'active' ? 'border-emerald-700 text-emerald-800' : 'border-transparent text-gray-500 hover:text-gray-700'
                         }`}
                     >
                         Dokumen Terkendali (Aktif)
                     </button>
                     <button
+                        type="button"
                         onClick={() => handleTabChange('expired')}
-                        className={`py-3 px-1 border-b-2 text-sm font-semibold transition-colors ${
+                        className={`py-3 px-1 border-b-2 text-sm font-semibold whitespace-nowrap focus:outline-none transition-colors ${
                             activeTab === 'expired' ? 'border-red-600 text-red-700' : 'border-transparent text-gray-500 hover:text-gray-700'
                         }`}
                     >
                         Arsip Kadaluarsa (Retensi 3 Thn)
                     </button>
                     <button
+                        type="button"
                         onClick={() => handleTabChange('all')}
-                        className={`py-3 px-1 border-b-2 text-sm font-semibold transition-colors ${
+                        className={`py-3 px-1 border-b-2 text-sm font-semibold whitespace-nowrap focus:outline-none transition-colors ${
                             activeTab === 'all' ? 'border-gray-800 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-700'
                         }`}
                     >
@@ -122,6 +137,16 @@ export default function Index({ documents, departments = [], documentTypes = [],
                 hasActiveFilters={hasActiveFilters}
                 onReset={handleReset}
             >
+                <FilterSelect
+                    value={yearFilter}
+                    onChange={(e) => { setYearFilter(e.target.value); handleFilterChange({ year: e.target.value }); }}
+                >
+                    <option value="">Semua Tahun</option>
+                    {availableYears.map((yr) => (
+                        <option key={yr} value={yr}>Tahun {yr}</option>
+                    ))}
+                </FilterSelect>
+
                 <FilterSelect
                     value={deptFilter}
                     onChange={(e) => { setDeptFilter(e.target.value); handleFilterChange({ department_id: e.target.value }); }}

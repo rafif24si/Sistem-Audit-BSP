@@ -28,7 +28,7 @@ class UserRequest extends FormRequest
                 Rule::unique('users', 'email')->ignore($userId),
             ],
             'password' => $isCreate
-                ? ['required', 'string', Password::defaults()]
+                ? ['nullable', 'string']
                 : ['nullable', 'string', Password::defaults()],
             'role' => [
                 'required',

@@ -172,6 +172,10 @@ export default function StatusBadge({ status, type = 'status' }) {
                 label: '6 Poin Digital',
                 style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
             },
+            available_minutes: {
+                label: 'Tersedia',
+                style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            },
             empty_minutes: {
                 label: 'Belum Diisi',
                 style: 'bg-amber-100 text-amber-800 border-amber-200',

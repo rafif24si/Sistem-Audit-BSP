@@ -70,6 +70,7 @@ class DashboardController extends Controller
 
         // General System Stats
         $user = $request->user();
+        MasterDocument::syncRetentionStatuses();
         $activeDispositions = Disposition::whereIn('status', ['pending', 'in_progress'])->count();
         $controlledDocuments = MasterDocument::where('control_status', 'TERKENDALI')->count();
         $upcomingMeetingsCount = Meeting::accessibleBy($user)

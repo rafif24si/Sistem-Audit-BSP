@@ -32,6 +32,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/mark-all-as-read', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-as-read');
     Route::post('/notifications/{id}/mark-as-read', [\App\Http\Controllers\NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
 
+    // E-Book Panduan Sistem Interaktif (Akses seluruh peran terautentikasi)
+    Route::get('/panduan', [\App\Http\Controllers\GuideController::class, 'index'])->name('guide.index');
+    Route::get('/panduan/pdf', [\App\Http\Controllers\GuideController::class, 'downloadPdf'])->name('guide.pdf');
+
     // Dokumen Master SOP
     Route::get('/documents/generate-number', [\App\Http\Controllers\MasterDocumentController::class, 'generateNumber'])->name('documents.generate-number');
     Route::get('/documents/{document}/download', [\App\Http\Controllers\MasterDocumentController::class, 'download'])->name('documents.download');
@@ -60,6 +64,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/meetings', [\App\Http\Controllers\MeetingController::class, 'index'])->name('meetings.index');
     Route::get('/minutes', [\App\Http\Controllers\MeetingController::class, 'minutesIndex'])->name('minutes.index');
     Route::post('/minutes/archive', [\App\Http\Controllers\MeetingController::class, 'storePastArchive'])->name('minutes.archive.store');
+    Route::get('/minutes/{meeting}', [\App\Http\Controllers\MeetingController::class, 'show'])->whereNumber('meeting')->name('minutes.show');
     Route::post('/meetings', [\App\Http\Controllers\MeetingController::class, 'store'])->name('meetings.store');
     Route::get('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'show'])->name('meetings.show');
     Route::put('/meetings/{meeting}', [\App\Http\Controllers\MeetingController::class, 'update'])->name('meetings.update');

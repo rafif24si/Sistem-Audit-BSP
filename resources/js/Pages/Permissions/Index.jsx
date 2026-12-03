@@ -5,7 +5,7 @@ import PermissionCrudMatrix from '@/Components/Permissions/PermissionCrudMatrix'
 import PjsAssignmentCard from '@/Components/Permissions/PjsAssignmentCard';
 import { ShieldCheck, Search, Users, User, Building, ArrowRight } from 'lucide-react';
 
-export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, filters = {} }) {
+export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
     const handleSelectUser = (user) => {
@@ -26,15 +26,18 @@ export default function Index({ users = [], selectedUser = null, permissions = [
     };
 
     const getRoleBadge = (role) => {
+        const customLabel = masterRoles[role] || (role ? role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) : '-');
         switch (role) {
             case 'super_admin':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">Super Admin</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">{masterRoles[role] || 'Super Admin'}</span>;
             case 'manager_spi':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">Komisaris / Komite</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">{masterRoles[role] || 'Komisaris / Komite'}</span>;
             case 'auditor':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Staf Sekretariat</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">{masterRoles[role] || 'Staf Sekretariat'}</span>;
+            case 'auditee':
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">{masterRoles[role] || 'PIC Departemen'}</span>;
             default:
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">PIC Departemen</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">{customLabel}</span>;
         }
     };
 
@@ -162,7 +165,12 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                             <PjsAssignmentCard user={selectedUser} />
 
                             {/* CRUD Permissions Matrix */}
-                            <PermissionCrudMatrix user={selectedUser} allPermissions={permissions} rolePresets={rolePresets} />
+                            <PermissionCrudMatrix
+                                user={selectedUser}
+                                allPermissions={permissions}
+                                rolePresets={rolePresets}
+                                roleLabel={masterRoles[selectedUser.role] || null}
+                            />
                         </>
                     ) : (
                         <div className="bg-white rounded-2xl p-12 text-center text-gray-400 border border-gray-100">
