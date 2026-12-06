@@ -154,11 +154,14 @@ class DashboardController extends Controller
             ->limit(4)
             ->get(['id', 'title', 'meeting_type', 'meeting_date_start', 'meeting_date_end', 'start_time', 'location', 'confidentiality', 'status']);
 
-        // 6. Recent Audit Trail Activities (tanpa mengekspos old_values / new_values sensitif)
-        $recentActivities = ActivityLog::with('user:id,name,role')
-            ->latest('created_at')
-            ->limit(6)
-            ->get(['id', 'user_id', 'action', 'description', 'ip_address', 'created_at']);
+        // 6. Recent Audit Trail Activities (hanya jika pengguna memiliki hak akses read_activity_log)
+        $canReadActivityLog = (bool) $user?->hasPermission('read_activity_log');
+        $recentActivities = $canReadActivityLog
+            ? ActivityLog::with('user:id,name,role')
+                ->latest('created_at')
+                ->limit(6)
+                ->get(['id', 'user_id', 'action', 'description', 'ip_address', 'created_at'])
+            : collect();
 
         return Inertia::render('Dashboard', [
             'filters' => [

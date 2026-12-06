@@ -57,6 +57,9 @@ class PermissionSeeder extends Seeder
             ['name' => 'create_kpi', 'label' => 'Tambah Target Indikator KPI', 'module' => 'kpis'],
             ['name' => 'update_kpi', 'label' => 'Update Progres & Realisasi KPI', 'module' => 'kpis'],
             ['name' => 'delete_kpi', 'label' => 'Hapus Indikator KPI', 'module' => 'kpis'],
+
+            // 9. Log Aktivitas (Audit Trail)
+            ['name' => 'read_activity_log', 'label' => 'Lihat Log Aktivitas (Audit Trail)', 'module' => 'activity_logs'],
         ];
 
         // Hapus izin data master & izin rahasia terpisah agar kerahasiaan murni mengikuti Role + PJS

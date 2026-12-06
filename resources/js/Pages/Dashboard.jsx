@@ -17,7 +17,8 @@ export default function Dashboard({
     upcomingMeetings = [],
     recentActivities = [],
 }) {
-    const user = usePage().props.auth.user;
+    const { user, permissions = [] } = usePage().props.auth;
+    const canReadActivityLog = user?.role === 'super_admin' || permissions.includes('read_activity_log');
 
     const roleDisplayMap = {
         super_admin: 'SUPER ADMIN KOMISARIS',
@@ -102,58 +103,58 @@ export default function Dashboard({
                 </div>
 
                 {/* Two-Column Section: Upcoming Meetings & Activity Log Feed */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className={canReadActivityLog ? 'grid grid-cols-1 lg:grid-cols-2 gap-6' : 'grid grid-cols-1 gap-6'}>
                     <MeetingPreviewCard upcomingMeetings={upcomingMeetings} />
 
                     {/* Audit Trail Activity Feed */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between">
-                        <div>
-                            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-                                <div className="flex items-center space-x-2">
-                                    <History className="w-4 h-4 text-[#194f2b]" />
-                                    <h3 className="font-bold text-gray-900 text-sm">Jejak Audit Terkini</h3>
-                                </div>
-                                {user?.role === 'super_admin' && (
+                    {canReadActivityLog && (
+                        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col justify-between">
+                            <div>
+                                <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+                                    <div className="flex items-center space-x-2">
+                                        <History className="w-4 h-4 text-[#194f2b]" />
+                                        <h3 className="font-bold text-gray-900 text-sm">Jejak Audit Terkini</h3>
+                                    </div>
                                     <Link
                                         href={route('activity-logs.index')}
                                         className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                                     >
                                         Lihat Semua
                                     </Link>
-                                )}
-                            </div>
-                            <div className="mt-3 divide-y divide-gray-100 max-h-64 overflow-y-auto">
-                                {recentActivities.length > 0 ? (
-                                    recentActivities.map((act) => (
-                                        <div key={act.id} className="py-2.5 flex items-center justify-between text-xs gap-3">
-                                            <div className="flex items-center space-x-2.5 min-w-0">
-                                                <span className="font-mono text-gray-400 whitespace-nowrap text-[11px]">
-                                                    {formatDate(act.created_at)}
-                                                </span>
-                                                <span className="font-semibold text-gray-900 whitespace-nowrap">
-                                                    {act.user?.name || 'Sistem'}
-                                                </span>
-                                                <span className="text-gray-600 truncate max-w-xs" title={act.description}>
-                                                    {act.description}
+                                </div>
+                                <div className="mt-3 divide-y divide-gray-100 max-h-64 overflow-y-auto">
+                                    {recentActivities.length > 0 ? (
+                                        recentActivities.map((act) => (
+                                            <div key={act.id} className="py-2.5 flex items-center justify-between text-xs gap-3">
+                                                <div className="flex items-center space-x-2.5 min-w-0">
+                                                    <span className="font-mono text-gray-400 whitespace-nowrap text-[11px]">
+                                                        {formatDate(act.created_at)}
+                                                    </span>
+                                                    <span className="font-semibold text-gray-900 whitespace-nowrap">
+                                                        {act.user?.name || 'Sistem'}
+                                                    </span>
+                                                    <span className="text-gray-600 truncate max-w-xs" title={act.description}>
+                                                        {act.description}
+                                                    </span>
+                                                </div>
+                                                <span className="font-mono text-[10px] text-gray-400 whitespace-nowrap">
+                                                    {act.ip_address}
                                                 </span>
                                             </div>
-                                            <span className="font-mono text-[10px] text-gray-400 whitespace-nowrap">
-                                                {act.ip_address}
-                                            </span>
+                                        ))
+                                    ) : (
+                                        <div className="py-8 text-center text-gray-400 text-xs italic">
+                                            Belum ada catatan aktivitas sistem terkini.
                                         </div>
-                                    ))
-                                ) : (
-                                    <div className="py-8 text-center text-gray-400 text-xs italic">
-                                        Belum ada catatan aktivitas sistem terkini.
-                                    </div>
-                                )}
+                                    )}
+                                </div>
+                            </div>
+
+                            <div className="mt-3 pt-3 border-t border-gray-100 text-right">
+                                <span className="text-[11px] text-gray-400">Pembaruan realtime sistem Dewan Komisaris</span>
                             </div>
                         </div>
-
-                        <div className="mt-3 pt-3 border-t border-gray-100 text-right">
-                            <span className="text-[11px] text-gray-400">Pembaruan realtime sistem Dewan Komisaris</span>
-                        </div>
-                    </div>
+                    )}
                 </div>
             </div>
         </AuthenticatedLayout>

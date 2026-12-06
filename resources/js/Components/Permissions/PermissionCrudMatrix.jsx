@@ -11,6 +11,7 @@ const MODULE_CONFIG = [
     { id: 'dispositions', title: 'Lembar Disposisi', read: 'read_disposition', create: 'create_disposition', update: 'update_disposition', delete: 'delete_disposition' },
     { id: 'meetings', title: 'Manajemen Rapat', read: 'read_meeting', create: 'create_meeting', update: 'update_meeting', delete: 'delete_meeting' },
     { id: 'minutes', title: 'E-Notulen', read: 'read_minutes', create: 'create_minutes', update: 'update_minutes', delete: 'delete_minutes' },
+    { id: 'activity_logs', title: 'Log Aktivitas (Audit Trail)', badge: 'Read-Only', badgeClass: 'text-slate-700 bg-slate-100 border-slate-200', read: 'read_activity_log' },
 ];
 
 export default function PermissionCrudMatrix({ user, allPermissions = [], rolePresets = {}, roleLabel = null }) {

@@ -115,6 +115,7 @@ class User extends Authenticatable
             'read_disposition', 'create_disposition', 'update_disposition', 'delete_disposition',
             'read_meeting', 'create_meeting', 'update_meeting', 'delete_meeting',
             'read_minutes', 'create_minutes', 'update_minutes', 'delete_minutes',
+            'read_activity_log',
         ];
 
         return match ($role) {

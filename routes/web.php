@@ -85,7 +85,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/kpis/{kpi}/evidence', [\App\Http\Controllers\KpiController::class, 'downloadEvidence'])->name('kpis.evidence');
     Route::delete('/kpis/{kpi}', [\App\Http\Controllers\KpiController::class, 'destroy'])->name('kpis.destroy');
     
-    // Khusus Super Admin (Kelola Pengguna, Hak Akses & PJS, Data Master & Audit Trail)
+    // Log Aktivitas / Audit Trail (dikendalikan oleh hak akses read_activity_log)
+    Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
+
+    // Khusus Super Admin (Kelola Pengguna, Hak Akses & PJS, dan Data Master)
     Route::middleware('role:super_admin')->group(function () {
         Route::resource('users', \App\Http\Controllers\UserController::class)->except(['create', 'show', 'edit']);
         Route::patch('/users/{id}/restore', [\App\Http\Controllers\UserController::class, 'restore'])->name('users.restore');
@@ -93,7 +96,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/permissions/{user}', [\App\Http\Controllers\PermissionController::class, 'updateUserPermissions'])->name('permissions.update');
         Route::post('/permissions/{user}/pjs', [\App\Http\Controllers\PermissionController::class, 'updateUserPjs'])->name('permissions.update-pjs');
         Route::delete('/permissions/{user}/pjs', [\App\Http\Controllers\PermissionController::class, 'revokeUserPjs'])->name('permissions.revoke-pjs');
-        Route::get('/activity-logs', [\App\Http\Controllers\ActivityLogController::class, 'index'])->name('activity-logs.index');
 
         // Manajemen Data Master
         Route::resource('departments', \App\Http\Controllers\DepartmentController::class)->except(['create', 'show', 'edit']);

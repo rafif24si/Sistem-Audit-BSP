@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -14,6 +15,10 @@ class ActivityLogController extends Controller
      */
     public function index(Request $request): Response
     {
+        if (! Auth::user()?->hasPermission('read_activity_log')) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk melihat Log Aktivitas (Audit Trail).');
+        }
+
         $search = $request->input('search');
         $action = $request->input('action');
 

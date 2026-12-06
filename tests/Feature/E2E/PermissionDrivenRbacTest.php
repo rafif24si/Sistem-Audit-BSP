@@ -315,4 +315,73 @@ class PermissionDrivenRbacTest extends TestCase
                 ->where('staffUsers', fn ($users) => ! collect($users)->pluck('id')->contains($existingAuditee->id))
             );
     }
+
+    public function test_activity_log_access_and_dashboard_feed_follow_read_activity_log_permission(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $komisaris = User::factory()->create(['role' => 'manager_spi']);
+        $komisaris->syncDefaultRolePermissions();
+        $auditee = User::factory()->create(['role' => 'auditee']);
+        $auditee->syncDefaultRolePermissions();
+
+        // Trigger at least 1 activity log record
+        $this->actingAs($admin)
+            ->post(route('users.store'), [
+                'name' => 'Pegawai Audit Trigger',
+                'email' => 'trigger.audit@bsp.co.id',
+                'role' => 'auditee',
+            ])
+            ->assertRedirect(route('users.index'));
+
+        // 1. Super Admin selalu berhak mengakses /activity-logs dan menerima recentActivities
+        $this->actingAs($admin)->get(route('activity-logs.index'))->assertStatus(200);
+        $this->actingAs($admin)->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.permissions', fn ($perms) => collect($perms)->contains('read_activity_log'))
+                ->where('recentActivities', fn ($logs) => count($logs) > 0)
+            );
+
+        // 2. Secara default Komisaris & Auditee TIDAK memiliki read_activity_log -> 403 & Dashboard feed kosong
+        foreach ([$komisaris, $auditee] as $nonAdmin) {
+            $this->actingAs($nonAdmin)->get(route('activity-logs.index'))->assertStatus(403);
+            $this->actingAs($nonAdmin)->get(route('dashboard'))
+                ->assertStatus(200)
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('auth.permissions', fn ($perms) => ! collect($perms)->contains('read_activity_log'))
+                    ->where('recentActivities', fn ($logs) => count($logs) === 0)
+                );
+        }
+
+        // 3. Super Admin memberikan centang read_activity_log ke Komisaris
+        $readActivityLogId = Permission::where('name', 'read_activity_log')->value('id');
+        $this->assertNotNull($readActivityLogId);
+
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $komisaris->id), ['permission_ids' => [$readActivityLogId]])
+            ->assertRedirect();
+
+        $komisaris->refresh();
+        $this->actingAs($komisaris)->get(route('activity-logs.index'))->assertStatus(200);
+        $this->actingAs($komisaris)->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.permissions', fn ($perms) => collect($perms)->contains('read_activity_log'))
+                ->where('recentActivities', fn ($logs) => count($logs) > 0)
+            );
+
+        // 4. Super Admin mencabut izin read_activity_log dari Komisaris -> kembali 403 & Dashboard feed kosong
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $komisaris->id), ['permission_ids' => []])
+            ->assertRedirect();
+
+        $komisaris->refresh();
+        $this->actingAs($komisaris)->get(route('activity-logs.index'))->assertStatus(403);
+        $this->actingAs($komisaris)->get(route('dashboard'))
+            ->assertStatus(200)
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('auth.permissions', fn ($perms) => ! collect($perms)->contains('read_activity_log'))
+                ->where('recentActivities', fn ($logs) => count($logs) === 0)
+            );
+    }
 }

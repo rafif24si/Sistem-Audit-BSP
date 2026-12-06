@@ -23,6 +23,9 @@ export default function Sidebar({ isOpen, onClose }) {
         { name: 'Lembar Disposisi', href: route('dispositions.index'), icon: CheckSquare, active: url.startsWith('/dispositions'), permission: 'read_disposition' },
         { name: 'Manajemen Rapat', href: route('meetings.index'), icon: Calendar, active: url.startsWith('/meetings') && !isPastArchiveDetail, permission: 'read_meeting' },
         { name: 'E-Notulen', href: route('minutes.index'), icon: FileCheck2, active: url.startsWith('/minutes') || isPastArchiveDetail, permission: 'read_minutes' },
+        ...(!isSuperAdmin && permissions.includes('read_activity_log')
+            ? [{ name: 'Log Aktivitas', href: route('activity-logs.index'), icon: History, active: url.startsWith('/activity-logs') }]
+            : []),
     ].filter((item) => hasPerm(item.permission));
 
     const adminNavItems = [
