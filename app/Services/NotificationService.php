@@ -17,10 +17,11 @@ class NotificationService
      */
     public static function syncActionableNotifications(User $user): void
     {
-        $canApproveOrDispose = in_array($user->role, ['super_admin', 'manager_spi']) || $user->is_pjs_active;
+        $canApproveLetter = $user->hasPermission('approve_letter');
+        $canCreateDisposition = $user->hasPermission('create_disposition');
 
         // 1. Pending Approvals for Outgoing Letters
-        if ($canApproveOrDispose) {
+        if ($canApproveLetter) {
             $pendingLetters = Letter::where('direction', 'outgoing')
                 ->where('approval_status', 'pending_approval')
                 ->latest()
@@ -40,8 +41,10 @@ class NotificationService
                     ]));
                 }
             }
+        }
 
-            // 2. Pending Dispositions for Incoming / CC Letters
+        // 2. Pending Dispositions for Incoming / CC Letters
+        if ($canCreateDisposition) {
             $pendingDispositions = Letter::whereIn('direction', ['incoming', 'cc'])
                 ->doesntHave('dispositions')
                 ->latest()
@@ -243,15 +246,9 @@ class NotificationService
             return;
         }
 
-        $today = Carbon::today()->toDateString();
-        $managers = User::whereIn('role', ['manager_spi', 'super_admin'])
-            ->orWhere(function ($q) use ($today) {
-                $q->where('is_pjs', true)
-                    ->where('pjs_role', 'manager_spi')
-                    ->where('pjs_start_date', '<=', $today)
-                    ->where('pjs_end_date', '>=', $today);
-            })
-            ->get();
+        $managers = User::with('permissions:id,name')
+            ->get()
+            ->filter(fn (User $u) => $u->hasPermission('approve_letter'));
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
@@ -274,15 +271,9 @@ class NotificationService
      */
     public static function notifyResubmittedLetter(Letter $letter): void
     {
-        $today = Carbon::today()->toDateString();
-        $managers = User::whereIn('role', ['manager_spi', 'super_admin'])
-            ->orWhere(function ($q) use ($today) {
-                $q->where('is_pjs', true)
-                    ->where('pjs_role', 'manager_spi')
-                    ->where('pjs_start_date', '<=', $today)
-                    ->where('pjs_end_date', '>=', $today);
-            })
-            ->get();
+        $managers = User::with('permissions:id,name')
+            ->get()
+            ->filter(fn (User $u) => $u->hasPermission('approve_letter'));
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 

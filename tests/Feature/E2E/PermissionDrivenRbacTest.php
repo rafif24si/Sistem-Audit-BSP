@@ -384,4 +384,67 @@ class PermissionDrivenRbacTest extends TestCase
                 ->where('recentActivities', fn ($logs) => count($logs) === 0)
             );
     }
+
+    public function test_custom_role_approver_receives_notification_and_can_approve_auditor_outgoing_letter(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+
+        MasterRole::create([
+            'code' => 'komisaris',
+            'name' => 'Komisaris',
+            'is_active' => true,
+            'order_index' => 10,
+        ]);
+
+        $komisaris = User::factory()->create(['role' => 'komisaris']);
+        $komisarisPerms = Permission::whereIn('name', ['read_letters_external', 'approve_letter'])->pluck('id')->all();
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $komisaris->id), ['permission_ids' => $komisarisPerms])
+            ->assertRedirect();
+
+        $auditor = User::factory()->create(['role' => 'auditor']);
+        $auditorPerms = Permission::whereIn('name', ['read_letters_external', 'create_letters_external'])->pluck('id')->all();
+        $this->actingAs($admin)
+            ->put(route('permissions.update', $auditor->id), ['permission_ids' => $auditorPerms])
+            ->assertRedirect();
+
+        $auditor->refresh();
+        $this->actingAs($auditor)
+            ->post(route('letters.store'), [
+                'scope' => 'external',
+                'direction' => 'outgoing',
+                'letter_type_code' => 'ST',
+                'subject' => 'Surat Pengujian Approval Komisaris',
+                'sender' => 'Auditor',
+                'recipient' => 'SKK Migas',
+                'letter_date' => '2026-12-06',
+                'confidentiality' => 'Terbatas',
+                'file' => UploadedFile::fake()->create('konsep_surat.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect(route('letters.external'));
+
+        $letter = Letter::where('subject', 'Surat Pengujian Approval Komisaris')->firstOrFail();
+        $this->assertSame('pending_approval', $letter->approval_status);
+
+        $komisaris->refresh();
+        $this->assertTrue(
+            $komisaris->notifications()
+                ->where('data', 'like', '%"reference_type":"letter_approval"%')
+                ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
+                ->exists()
+        );
+
+        $this->actingAs($komisaris)
+            ->patch(route('letters.approve', $letter->id), [
+                'approval_status' => 'approved',
+                'approval_notes' => 'Disetujui oleh Komisaris',
+            ])
+            ->assertRedirect();
+
+        $letter->refresh();
+        $this->assertSame('approved', $letter->approval_status);
+        $this->assertStringNotContainsString('DRAFT-', $letter->letter_number);
+    }
 }
