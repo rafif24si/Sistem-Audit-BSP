@@ -116,7 +116,7 @@ class Meeting extends Model
 
     /**
      * Check whether the user holds internal Komisaris / Sekretariat access
-     * (Super Admin, Komisaris/Komite Audit, Auditor/Staf Sekretariat, or active PJS).
+     * (Super Admin, Komisaris, Komite Audit, Manager, Staf Sekretariat, or active PJS).
      */
     public static function userHasInternalMinutesAccess(?User $user): bool
     {
@@ -124,8 +124,7 @@ class Meeting extends Model
             return false;
         }
 
-        return in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true)
-            || (bool) $user->is_pjs_active;
+        return ! $user->isDepartmentScoped() || (bool) $user->is_pjs_active;
     }
 
     /**

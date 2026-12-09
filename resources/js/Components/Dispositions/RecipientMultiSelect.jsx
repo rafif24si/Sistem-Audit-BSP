@@ -37,7 +37,7 @@ export default function RecipientMultiSelect({
 
     const roleDisplay = {
         super_admin: 'Super Admin',
-        manager_spi: 'Komisaris / Komite',
+        manager_spi: 'Manager',
         auditor: 'Sekretariat',
         auditee: 'PIC Dept',
     };

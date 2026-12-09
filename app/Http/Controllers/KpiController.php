@@ -6,6 +6,7 @@ use App\Http\Requests\KpiRequest;
 use App\Models\Kpi;
 use App\Models\KpiCategory;
 use App\Models\KpiPeriod;
+use App\Models\MasterRole;
 use App\Services\ActivityLogger;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
@@ -180,6 +181,14 @@ class KpiController extends Controller
             "Mengunduh laporan ringkasan capaian KPI Komisaris Tahun {$year}"
         );
 
+        $authUser = Auth::user();
+        $signerTitle = 'Komisaris';
+        if ($authUser && $authUser->role !== 'super_admin') {
+            $signerTitle = $authUser->position
+                ?: MasterRole::withTrashed()->where('code', $authUser->role)->value('name')
+                ?: ($authUser->role === 'manager_spi' ? 'Manager' : 'Komisaris');
+        }
+
         $pdf = Pdf::loadView('pdf.kpi_summary', [
             'period' => $period,
             'year' => $year,
@@ -192,7 +201,8 @@ class KpiController extends Controller
             'categoryStats' => $categoryStats,
             'skkLogoBase64' => $skkLogoBase64,
             'bspLogoBase64' => $bspLogoBase64,
-            'printedBy' => Auth::user()?->name ?? 'Sistem Komisaris',
+            'signerTitle' => $signerTitle,
+            'printedBy' => $authUser?->name ?? 'Sistem Komisaris',
             'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
         ])->setPaper('a4', 'portrait');
 
@@ -349,7 +359,7 @@ class KpiController extends Controller
             abort(401, 'Silakan login terlebih dahulu.');
         }
 
-        if (! $user->hasPermission('read_kpi') || (! in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) && ! $user->is_pjs_active)) {
+        if (! $user->hasPermission('read_kpi') || ($user->isDepartmentScoped() && ! $user->is_pjs_active)) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh berkas bukti kinerja internal.');
         }
 

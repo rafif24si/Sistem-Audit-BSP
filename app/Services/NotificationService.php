@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Disposition;
 use App\Models\Letter;
+use App\Models\MasterRole;
 use App\Models\Meeting;
 use App\Models\MeetingAttendance;
 use App\Models\User;
@@ -17,8 +18,8 @@ class NotificationService
      */
     public static function syncActionableNotifications(User $user): void
     {
-        $canApproveLetter = $user->hasPermission('approve_letter');
-        $canCreateDisposition = $user->hasPermission('create_disposition');
+        $canApproveLetter = $user->hasPermission('approve_letter') || $user->is_pjs_active;
+        $canCreateDisposition = $user->hasPermission('create_disposition') || $user->is_pjs_active;
 
         // 1. Pending Approvals for Outgoing Letters
         if ($canApproveLetter) {
@@ -103,7 +104,7 @@ class NotificationService
                     ->orWhere('approval_status', 'approved');
             });
 
-        if ($user->role === 'auditee') {
+        if ($user->isDepartmentScoped()) {
             if ($user->department_id) {
                 $followupQuery->where('recipient_department_id', $user->department_id);
             } else {
@@ -134,7 +135,7 @@ class NotificationService
 
         foreach ($meetings as $meeting) {
             $isInvited = is_array($meeting->invitees) && in_array($user->email, $meeting->invitees);
-            $isCreatorOrAdmin = in_array($user->role, ['super_admin', 'manager_spi']) || $meeting->created_by === $user->id;
+            $isCreatorOrAdmin = $user->role === 'super_admin' || $user->hasPermission('create_meeting') || $meeting->created_by === $user->id;
 
             if ($isInvited || $isCreatorOrAdmin) {
                 if (! self::hasNotification($user, 'meeting', (string) $meeting->id)) {
@@ -331,7 +332,13 @@ class NotificationService
             ]));
 
             if ($letter->recipient_department_id) {
-                $auditees = User::where('role', 'auditee')
+                $deptScopedCodes = MasterRole::where('access_scope', MasterRole::SCOPE_DEPARTMENT_ONLY)
+                    ->pluck('code')
+                    ->push('auditee')
+                    ->unique()
+                    ->all();
+
+                $auditees = User::whereIn('role', $deptScopedCodes)
                     ->where(function ($q) use ($letter) {
                         $q->where('department_id', $letter->recipient_department_id)
                             ->orWhereHas('employee', function ($eq) use ($letter) {

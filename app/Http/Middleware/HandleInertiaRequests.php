@@ -37,7 +37,7 @@ class HandleInertiaRequests extends Middleware
         }
 
         $authUser = $request->user()
-            ? $request->user()->load(['department', 'employee.department', 'permissions:id,name'])
+            ? $request->user()->load(['department', 'employee.department', 'permissions:id,name', 'masterRole'])
             : null;
         $roleLabel = $authUser
             ? MasterRole::withTrashed()->where('code', $authUser->role)->value('name')

@@ -49,6 +49,7 @@ class User extends Authenticatable
     protected $appends = [
         'is_pjs_active',
         'position',
+        'is_department_scoped',
     ];
 
     /**
@@ -148,8 +149,43 @@ class User extends Authenticatable
                 'read_meeting',
                 'read_minutes',
             ],
-            default => [],
+            default => MasterRole::withTrashed()->where('code', $role)->value('access_scope') === MasterRole::SCOPE_DEPARTMENT_ONLY
+                ? [
+                    'read_kpi',
+                    'read_sop',
+                    'read_letters_internal',
+                    'read_letters_external', 'update_letters_external',
+                    'read_disposition', 'update_disposition',
+                    'read_meeting',
+                    'read_minutes',
+                ]
+                : [],
         };
+    }
+
+    /**
+     * Determine whether this user's role is isolated to their own department (PIC Unit Kerja).
+     */
+    public function isDepartmentScoped(): bool
+    {
+        if ($this->role === 'super_admin') {
+            return false;
+        }
+
+        $scope = $this->relationLoaded('masterRole')
+            ? $this->getRelation('masterRole')?->access_scope
+            : MasterRole::withTrashed()->where('code', $this->role)->value('access_scope');
+
+        if ($scope !== null) {
+            return $scope === MasterRole::SCOPE_DEPARTMENT_ONLY;
+        }
+
+        return $this->role === 'auditee';
+    }
+
+    public function getIsDepartmentScopedAttribute(): bool
+    {
+        return $this->isDepartmentScoped();
     }
 
     /**
@@ -197,7 +233,7 @@ class User extends Authenticatable
             ? $pivotNames
             : array_merge(self::defaultPermissionsForRole((string) $this->role), $pivotNames);
 
-        if ($this->is_pjs_active && $this->pjs_role === 'manager_spi') {
+        if ($this->is_pjs_active && ! $this->isDepartmentScoped() && ! empty($this->pjs_role) && ! in_array($this->pjs_role, ['super_admin', 'auditee'], true)) {
             $effective = array_merge($effective, self::defaultPermissionsForRole('manager_spi'));
         }
 
@@ -253,6 +289,11 @@ class User extends Authenticatable
         return $this->employee?->department_id !== null
             ? (int) $this->employee->department_id
             : null;
+    }
+
+    public function masterRole(): BelongsTo
+    {
+        return $this->belongsTo(MasterRole::class, 'role', 'code')->withTrashed();
     }
 
     public function employee(): BelongsTo

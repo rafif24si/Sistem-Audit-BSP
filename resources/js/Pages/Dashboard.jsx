@@ -17,12 +17,12 @@ export default function Dashboard({
     upcomingMeetings = [],
     recentActivities = [],
 }) {
-    const { user, permissions = [] } = usePage().props.auth;
+    const { user, permissions = [], role_label: roleLabel } = usePage().props.auth;
     const canReadActivityLog = user?.role === 'super_admin' || permissions.includes('read_activity_log');
 
     const roleDisplayMap = {
         super_admin: 'SUPER ADMIN KOMISARIS',
-        manager_spi: 'KOMISARIS / KOMITE AUDIT',
+        manager_spi: 'MANAGER',
         auditor: 'STAF SEKRETARIAT',
         auditee: 'PIC DEPARTEMEN',
     };
@@ -68,7 +68,7 @@ export default function Dashboard({
                         <div className="inline-flex items-center space-x-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 backdrop-blur-sm mb-3">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>
-                                Role: {roleDisplayMap[user?.role] || user?.role?.replace('_', ' ').toUpperCase()}
+                                Role: {(roleLabel || roleDisplayMap[user?.role] || user?.role?.replace(/_/g, ' ') || '').toUpperCase()}
                                 {dashboardDeptLabel ? ` • ${dashboardDeptLabel}` : ''}
                             </span>
                         </div>

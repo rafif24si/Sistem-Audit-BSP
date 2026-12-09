@@ -34,7 +34,7 @@ class DispositionController extends Controller
         }
 
         $canCreateDisposition = $user->hasPermission('create_disposition');
-        if ($user->role === 'auditee' && ! $canCreateDisposition) {
+        if ($user->isDepartmentScoped() && ! $canCreateDisposition) {
             $tab = 'received';
         } else {
             $defaultTab = $canCreateDisposition ? 'all' : 'received';
@@ -58,7 +58,7 @@ class DispositionController extends Controller
             $query->whereYear('due_date', $year);
         }
 
-        if ($user->role === 'auditee' || $tab === 'received') {
+        if ($user->isDepartmentScoped() || $tab === 'received') {
             $query->where(function ($q) use ($user) {
                 $q->where('to_user_id', $user->id)
                     ->orWhereHas('recipients', function ($rq) use ($user) {
@@ -68,7 +68,7 @@ class DispositionController extends Controller
         } elseif ($tab === 'given') {
             if ($user->role === 'super_admin') {
                 // Super Admin dapat melihat seluruh disposisi yang pernah diterbitkan
-            } elseif ($user->role === 'manager_spi' || $user->is_pjs_active) {
+            } elseif ($user->hasPermission('create_disposition') || $user->is_pjs_active) {
                 $query->where(function ($q) use ($user) {
                     $q->where('from_user_id', $user->id)
                         ->orWhereHas('sender', function ($sq) {
@@ -143,13 +143,13 @@ class DispositionController extends Controller
             ->values();
 
         $dispQuery = Disposition::with('letter');
-        if ($user->role === 'auditee' || $tab === 'received') {
+        if ($user->isDepartmentScoped() || $tab === 'received') {
             $dispQuery->where(function ($q) use ($user) {
                 $q->where('to_user_id', $user->id)
                     ->orWhereHas('recipients', fn ($rq) => $rq->where('user_id', $user->id));
             });
         } elseif ($tab === 'given' && $user->role !== 'super_admin') {
-            if ($user->role === 'manager_spi' || $user->is_pjs_active) {
+            if ($user->hasPermission('create_disposition') || $user->is_pjs_active) {
                 $dispQuery->where(function ($q) use ($user) {
                     $q->where('from_user_id', $user->id)
                         ->orWhereHas('sender', fn ($sq) => $sq->withTrashed()->where('role', 'manager_spi'));
@@ -348,7 +348,7 @@ class DispositionController extends Controller
 
         $isAssigned = $disposition->to_user_id === $user->id
             || $disposition->recipients()->where('user_id', $user->id)->exists();
-        $isPrivileged = in_array($user->role, ['super_admin', 'manager_spi', 'auditor']) || $user->is_pjs_active;
+        $isPrivileged = ! $user->isDepartmentScoped() || (bool) $user->is_pjs_active;
 
         if (! $isAssigned && ! $isPrivileged) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lembar disposisi ini.');
@@ -386,11 +386,19 @@ class DispositionController extends Controller
         $safeLetterNum = preg_replace('/[^A-Za-z0-9\-_]+/', '_', $disposition->letter?->letter_number ?? "Disposisi_{$disposition->id}");
         $fileName = "Lembar_Disposisi_{$safeLetterNum}.pdf";
 
+        $sender = $disposition->sender;
+        $senderTitle = $sender?->position
+            ?: ($sender?->role && $sender->role !== 'super_admin'
+                ? (MasterRole::withTrashed()->where('code', $sender->role)->value('name')
+                    ?: ($sender->role === 'manager_spi' ? 'Manager' : ucwords(str_replace('_', ' ', $sender->role))))
+                : 'Komisaris');
+
         $pdf = Pdf::loadView('pdf.disposition', [
             'disposition' => $disposition,
             'allInstructions' => $allInstructions,
             'bspLogoBase64' => $bspLogoBase64,
             'skkLogoBase64' => $skkLogoBase64,
+            'senderTitle' => $senderTitle,
             'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
         ])->setPaper('a4', 'portrait');
 

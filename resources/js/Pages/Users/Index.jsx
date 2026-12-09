@@ -101,7 +101,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                     ) : (
                         <>
                             <option value="super_admin">Super Admin Komisaris</option>
-                            <option value="manager_spi">Komisaris / Komite Audit</option>
+                            <option value="manager_spi">Manager</option>
                             <option value="auditor">Staf Sekretariat</option>
                             <option value="auditee">PIC Departemen</option>
                         </>

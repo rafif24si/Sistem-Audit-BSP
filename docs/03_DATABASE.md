@@ -184,7 +184,8 @@
 - `code`: varchar(50), unique
 - `name`: varchar(100)
 - `description`: text, nullable
-- `is_system`: boolean, default: false
+- `access_scope`: varchar(30), default: 'internal' (`internal`: lintas departemen Komisaris; `department_only`: terisolasi per departemen / PIC Unit Kerja)
+- `is_system`: boolean, default: false *(Hanya `super_admin` bernilai `true`; peran lain dapat dikelola CRUD selama tidak dipakai akun aktif)*
 - `is_active`: boolean, default: true
 - `order_index`: integer, default: 0
 - `timestamps` & `softDeletes`

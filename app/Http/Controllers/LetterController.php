@@ -44,8 +44,8 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'internal');
 
-        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming/cc letters) addressed to their department
-        if ($user->role === 'auditee') {
+        // RBAC Isolation: Department-scoped PIC can ONLY view approved letters (or incoming/cc letters) addressed to their department
+        if ($user->isDepartmentScoped()) {
             if ($user->department_id) {
                 $query->where('recipient_department_id', $user->department_id)
                     ->where(function ($q) {
@@ -91,7 +91,7 @@ class LetterController extends Controller
 
         $availableYears = Letter::where('scope', 'internal')
             ->whereNotNull('letter_date')
-            ->when($user->role === 'auditee', function ($q) use ($user) {
+            ->when($user->isDepartmentScoped(), function ($q) use ($user) {
                 if ($user->department_id) {
                     $q->where('recipient_department_id', $user->department_id)
                         ->where(function ($sub) {
@@ -182,8 +182,8 @@ class LetterController extends Controller
         $query = Letter::with(['creator', 'recipientDepartment', 'approver'])
             ->where('scope', 'external');
 
-        // RBAC Isolation: Auditee can ONLY view approved letters (or incoming/cc letters) addressed to their department
-        if ($user->role === 'auditee') {
+        // RBAC Isolation: Department-scoped PIC can ONLY view approved letters (or incoming/cc letters) addressed to their department
+        if ($user->isDepartmentScoped()) {
             if ($user->department_id) {
                 $query->where('recipient_department_id', $user->department_id)
                     ->where(function ($q) {
@@ -229,7 +229,7 @@ class LetterController extends Controller
 
         $availableYears = Letter::where('scope', 'external')
             ->whereNotNull('letter_date')
-            ->when($user->role === 'auditee', function ($q) use ($user) {
+            ->when($user->isDepartmentScoped(), function ($q) use ($user) {
                 if ($user->department_id) {
                     $q->where('recipient_department_id', $user->department_id)
                         ->where(function ($sub) {
@@ -385,9 +385,9 @@ class LetterController extends Controller
             ? 'update_letters_external'
             : 'update_letters_internal';
 
-        // RBAC: Permission-driven; auditee with default update_letters_external only updates follow-up unless granted create_letters_external
+        // RBAC: Permission-driven; department-scoped PIC with default update_letters_external only updates follow-up unless granted create_letters_external
         $auditeeExternalMetaBlocked = $letter->scope === 'external'
-            && $user->role === 'auditee'
+            && $user->isDepartmentScoped()
             && ! $user->hasPermission('create_letters_external');
 
         if (! $user?->hasPermission($requiredPerm) || $auditeeExternalMetaBlocked) {
@@ -517,8 +517,8 @@ class LetterController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui tindak lanjut surat eksternal.');
         }
 
-        // Auditee can ONLY update followup if letter is directed to their department
-        if ($user->role === 'auditee' && ! $user->is_pjs_active) {
+        // Department-scoped PIC can ONLY update followup if letter is directed to their department
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
             if (! $letter->recipient_department_id || (int) $letter->recipient_department_id !== (int) $user->department_id) {
                 abort(403, 'Akses Ditolak: Anda hanya berhak memperbarui tindak lanjut surat yang ditujukan ke unit kerja Anda.');
             }
@@ -580,8 +580,8 @@ class LetterController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat ini.');
         }
 
-        // Isolasi Departemen & Status Pengesahan ketat untuk Auditee (mencegah IDOR semua klasifikasi)
-        if ($user->role === 'auditee') {
+        // Isolasi Departemen & Status Pengesahan ketat untuk PIC Departemen (mencegah IDOR semua klasifikasi)
+        if ($user->isDepartmentScoped()) {
             $isOwnDepartment = $letter->recipient_department_id !== null
                 && $user->department_id !== null
                 && (int) $user->department_id === (int) $letter->recipient_department_id;
@@ -592,7 +592,7 @@ class LetterController extends Controller
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat ini.');
             }
         } elseif (in_array($letter->confidentiality, ['Rahasia', 'Sangat Rahasia'], true)) {
-            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) || $user->is_pjs_active;
+            $hasSpecialRole = ! $user->isDepartmentScoped() || (bool) $user->is_pjs_active;
             $isCreator = $user->id === $letter->created_by;
 
             if (! $hasSpecialRole && ! $isCreator) {

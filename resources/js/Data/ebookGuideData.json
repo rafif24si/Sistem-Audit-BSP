@@ -48,7 +48,9 @@
         "requiredPermission": "read_kpi",
         "superAdminOnly": false,
         "roles": [
-            "Komisaris / Komite",
+            "Komisaris",
+            "Komite Audit",
+            "Manager",
             "Staf Sekretariat",
             "PIC Departemen",
             "Super Admin"
@@ -127,7 +129,7 @@
             },
             {
                 "term": "Kerahasiaan: Rahasia (Badge Oranye)",
-                "definition": "Dokumen sensitif yang disimpan di Private Storage terproteksi; hanya boleh diunduh oleh Super Admin, Komisaris/Komite, Sekretariat, PJS aktif, atau PIC Departemen pemilik dokumen (unit lain otomatis ditolak 403)."
+                "definition": "Dokumen sensitif yang disimpan di Private Storage terproteksi; hanya boleh diunduh oleh Super Admin, Komisaris, Komite Audit, Manager, Sekretariat, PJS aktif, atau PIC Departemen pemilik dokumen (unit lain otomatis ditolak 403)."
             },
             {
                 "term": "Kerahasiaan: Sangat Rahasia (Badge Merah Tebal)",
@@ -149,7 +151,9 @@
         "superAdminOnly": false,
         "roles": [
             "Super Admin",
-            "Komisaris / Komite (Approval)",
+            "Komisaris (Approval)",
+            "Komite Audit",
+            "Manager",
             "Staf Sekretariat",
             "PIC Dept (Sesuai Tujuan)"
         ],
@@ -200,7 +204,9 @@
         "superAdminOnly": false,
         "roles": [
             "Super Admin",
-            "Komisaris / Komite",
+            "Komisaris",
+            "Komite Audit",
+            "Manager",
             "Staf Sekretariat",
             "PIC Dept (Follow-Up)"
         ],
@@ -246,7 +252,9 @@
         "requiredPermission": "read_disposition",
         "superAdminOnly": false,
         "roles": [
-            "Komisaris / Komite (Terbit)",
+            "Komisaris (Terbit)",
+            "Komite Audit",
+            "Manager",
             "Super Admin",
             "Staf & PIC Dept (Tindak Lanjut)"
         ],
@@ -288,7 +296,9 @@
         "requiredPermission": "read_meeting",
         "superAdminOnly": false,
         "roles": [
-            "Komisaris / Komite",
+            "Komisaris",
+            "Komite Audit",
+            "Manager",
             "Super Admin",
             "Staf Sekretariat",
             "Peserta Undangan"
@@ -318,7 +328,7 @@
             },
             {
                 "term": "Kerahasiaan Rapat (Biasa, Terbatas, Rahasia)",
-                "definition": "Biasa: terlihat oleh seluruh unit kerja termasuk PIC Departemen. Terbatas: khusus Komisaris/Komite, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Komisaris/Komite Audit/Sekretariat/PJS (disembunyikan dari PIC Departemen lain)."
+                "definition": "Biasa: terlihat oleh seluruh unit kerja termasuk PIC Departemen. Terbatas: khusus Komisaris, Komite Audit, Manager, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Komisaris, Komite Audit, Manager, Sekretariat & PJS (disembunyikan dari PIC Departemen lain)."
             }
         ],
         "outputs": [
@@ -336,7 +346,9 @@
         "superAdminOnly": false,
         "roles": [
             "Super Admin",
-            "Komisaris / Komite",
+            "Komisaris",
+            "Komite Audit",
+            "Manager",
             "Staf Sekretariat",
             "Peserta Undangan (Read-Only)"
         ],
@@ -365,7 +377,7 @@
             },
             {
                 "term": "Kerahasiaan E-Notulen & Watermark RAHASIA",
-                "definition": "Arsip Biasa terbuka lintas unit, Terbatas hanya dapat diakses peserta undangan + internal Komisaris/Sekretariat, sedangkan Rahasia terkunci eksklusif bagi Komisaris/Komite/Sekretariat/PJS serta otomatis mencetak watermark \"RAHASIA\" pada PDF."
+                "definition": "Arsip Biasa terbuka lintas unit, Terbatas hanya dapat diakses peserta undangan + internal Komisaris, Komite Audit, Manager & Sekretariat, sedangkan Rahasia terkunci eksklusif bagi Komisaris, Komite Audit, Manager, Sekretariat & PJS serta otomatis mencetak watermark \"RAHASIA\" pada PDF."
             }
         ],
         "outputs": [

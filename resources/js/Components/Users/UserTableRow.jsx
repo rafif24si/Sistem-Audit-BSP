@@ -3,7 +3,13 @@ import ActionButtons from '@/Components/Common/ActionButtons';
 export default function UserTableRow({ user, currentUser, roles = [], onEdit, onDelete, onRestore }) {
     const isTrashed = !!user.deleted_at;
     const roleObj = roles.find((r) => r.code === user.role);
-    const roleName = roleObj?.name || user.role;
+    const roleName = roleObj?.name || (user.role === 'manager_spi' ? 'Manager' : user.role);
+    const pjsFallbackLabels = { komisaris: 'Komisaris', komite_audit: 'Komite Audit', manager: 'Manager', manager_spi: 'Manager' };
+    const pjsRoleLabel = user.pjs_role
+        ? (user.pjs_role === 'manager_spi'
+            ? 'Manager'
+            : (roles.find((r) => r.code === user.pjs_role)?.name || pjsFallbackLabels[user.pjs_role] || user.pjs_role.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())))
+        : 'Pimpinan';
     const userDept = user.department || user.employee?.department;
     const userPosition = user.employee?.position || user.position;
 
@@ -62,7 +68,7 @@ export default function UserTableRow({ user, currentUser, roles = [], onEdit, on
                     )}
                     {user.is_pjs_active || user.pjs_role ? (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                            PJS {user.pjs_role === 'manager_spi' ? 'Pimpinan / Komite' : (user.pjs_role || 'Pimpinan')}
+                            PJS {pjsRoleLabel}
                         </span>
                     ) : null}
                 </div>

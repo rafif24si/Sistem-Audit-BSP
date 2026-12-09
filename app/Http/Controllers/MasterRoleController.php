@@ -62,6 +62,7 @@ class MasterRoleController extends Controller
 
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
+        $data['access_scope'] = $data['access_scope'] ?? MasterRole::SCOPE_INTERNAL;
         $data['is_system'] = false;
 
         // Auto-generate kode unik peran (slug snake_case) jika tidak diisi manual
@@ -113,19 +114,23 @@ class MasterRoleController extends Controller
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
 
-        // Jika peran sistem bawaan, lindungi kode agar tidak berubah dan selalu aktif
+        // Jika peran sistem bawaan (super_admin), lindungi kode, lingkup akses, dan status aktif
         if ($masterRole->is_system) {
             unset($data['code']);
             $data['is_active'] = true;
-        } elseif (empty($data['code'])) {
-            $data['code'] = $masterRole->code;
+            $data['access_scope'] = MasterRole::SCOPE_INTERNAL;
+        } else {
+            if (empty($data['code'])) {
+                $data['code'] = $masterRole->code;
+            }
+            $data['access_scope'] = $data['access_scope'] ?? ($masterRole->access_scope ?: MasterRole::SCOPE_INTERNAL);
         }
 
         if (!isset($data['order_index']) || $data['order_index'] === null) {
             $data['order_index'] = $masterRole->order_index;
         }
 
-        $fieldsToTrack = ['code', 'name', 'description', 'is_active', 'order_index'];
+        $fieldsToTrack = ['code', 'name', 'description', 'access_scope', 'is_active', 'order_index'];
         $oldValues = $masterRole->only($fieldsToTrack);
 
         $masterRole->update($data);

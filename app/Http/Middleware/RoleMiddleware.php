@@ -37,9 +37,11 @@ class RoleMiddleware
             return $next($request);
         }
 
-        // PJS Manager SPI yang masih aktif masa berlakunya mewarisi wewenang rute manager_spi
-        if ($user->is_pjs_active && ($user->pjs_role === 'manager_spi' || $user->is_pjs) && in_array('manager_spi', $roles)) {
-            return $next($request);
+        // PJS jabatan manajerial/pimpinan yang masih aktif mewarisi wewenang rute manager_spi atau rute peran PJS-nya
+        if ($user->is_pjs_active && ! empty($user->pjs_role) && ! in_array($user->pjs_role, ['super_admin', 'auditee'], true)) {
+            if (in_array('manager_spi', $roles, true) || in_array($user->pjs_role, $roles, true)) {
+                return $next($request);
+            }
         }
 
         if (! in_array($user->role, $roles)) {

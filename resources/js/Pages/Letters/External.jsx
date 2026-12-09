@@ -12,9 +12,10 @@ import { Plus, Send } from 'lucide-react';
 
 export default function External({ letters, departments = [], employees = [], senderSuggestions = [], recipientSuggestions = [], availableYears = [], filters = {} }) {
     const { user, permissions = [] } = usePage().props.auth;
+    const isDeptScoped = Boolean(user?.is_department_scoped || user?.role === 'auditee');
     const canCreate = permissions.includes('create_letters_external');
     const canUpdatePerm = permissions.includes('update_letters_external');
-    const canEdit = canUpdatePerm && (user?.role !== 'auditee' || canCreate);
+    const canEdit = canUpdatePerm && (!isDeptScoped || canCreate);
     const canDelete = permissions.includes('delete_letters_external');
     const canApprove = permissions.includes('approve_letter');
 
@@ -52,7 +53,7 @@ export default function External({ letters, departments = [], employees = [], se
         if (confirm(`Hapus surat eksternal nomor ${letter.letter_number}?`)) router.delete(route('letters.destroy', letter.id));
     };
 
-    const canFollowUp = (letter) => canUpdatePerm && (user?.role !== 'auditee' || user?.is_pjs_active || letter.recipient_department_id === user.department_id);
+    const canFollowUp = (letter) => canUpdatePerm && (!isDeptScoped || user?.is_pjs_active || letter.recipient_department_id === user.department_id);
 
     const columns = [
         { key: 'actions', label: 'Aksi', className: 'text-center w-28' },

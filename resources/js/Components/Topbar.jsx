@@ -23,7 +23,7 @@ export default function Topbar({ onMenuClick }) {
 
     const roleLabels = {
         super_admin: 'Super Admin',
-        manager_spi: 'Komisaris / Komite Audit',
+        manager_spi: 'Manager',
         auditor: 'Staf Sekretariat',
         auditee: 'PIC Departemen',
     };
@@ -40,7 +40,7 @@ export default function Topbar({ onMenuClick }) {
                   .replace(/\b\w/g, (c) => c.toUpperCase())
             : '';
 
-    const displayRoleLabel = roleLabels[user?.role] || auth.role_label || formatRoleFallback(user?.role);
+    const displayRoleLabel = auth.role_label || roleLabels[user?.role] || formatRoleFallback(user?.role);
     const displayRoleBadgeStyle = 'bg-gray-100 text-gray-700 border-gray-200';
 
     return (

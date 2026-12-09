@@ -31,12 +31,17 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
             });
         } else {
             reset();
+            const defaultRole =
+                roles.find((r) => r.code === 'auditor')?.code ||
+                roles.find((r) => r.code !== 'super_admin')?.code ||
+                roles[0]?.code ||
+                'auditor';
             setData({
                 employee_id: '',
                 name: '',
                 email: '',
                 password: '',
-                role: 'auditor',
+                role: defaultRole,
                 department_id: departments[0]?.id ? String(departments[0].id) : '',
             });
         }
@@ -180,7 +185,7 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
                                 ) : (
                                     <>
                                         <option value="super_admin">Super Admin Komisaris</option>
-                                        <option value="manager_spi">Komisaris / Komite Audit</option>
+                                        <option value="manager_spi">Manager</option>
                                         <option value="auditor">Staf Sekretariat</option>
                                         <option value="auditee">PIC Departemen</option>
                                     </>

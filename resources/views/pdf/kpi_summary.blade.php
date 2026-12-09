@@ -291,11 +291,11 @@
                 </td>
                 <td class="signature-cell" style="width: 50%;">
                     <div>Pekanbaru, {{ now()->locale('id')->isoFormat('D MMMM Y') }}</div>
-                    <div style="font-weight: bold; margin-top: 3px; color: #000000;">Komisaris / Komite Audit</div>
+                    <div style="font-weight: bold; margin-top: 3px; color: #000000;">{{ $signerTitle ?? 'Komisaris' }}</div>
                     <div style="font-weight: bold; color: #000000;">PT Bumi Siak Pusako</div>
                     <div style="height: 60px;"></div>
-                    <div style="font-weight: bold; text-decoration: underline; color: #000000;">Komisaris PT Bumi Siak Pusako</div>
-                    <div style="font-size: 8.5pt; color: #222222;">NIP / Jabatan Resmi</div>
+                    <div style="font-weight: bold; text-decoration: underline; color: #000000;">{{ $printedBy ?? 'Komisaris PT Bumi Siak Pusako' }}</div>
+                    <div style="font-size: 8.5pt; color: #222222;">{{ $signerTitle ?? 'Komisaris' }}</div>
                 </td>
             </tr>
         </table>

@@ -37,6 +37,7 @@ class MasterRoleRequest extends FormRequest
                 Rule::unique('master_roles')->ignore($roleId)->whereNull('deleted_at'),
             ],
             'description' => ['nullable', 'string', 'max:255'],
+            'access_scope' => ['nullable', 'string', Rule::in(['internal', 'department_only'])],
             'order_index' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['boolean'],
         ];

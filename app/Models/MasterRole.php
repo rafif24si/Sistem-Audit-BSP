@@ -11,10 +11,14 @@ class MasterRole extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const SCOPE_INTERNAL = 'internal';
+    public const SCOPE_DEPARTMENT_ONLY = 'department_only';
+
     protected $fillable = [
         'code',
         'name',
         'description',
+        'access_scope',
         'is_system',
         'is_active',
         'order_index',
@@ -25,6 +29,11 @@ class MasterRole extends Model
         'is_active' => 'boolean',
         'order_index' => 'integer',
     ];
+
+    public function isDepartmentScoped(): bool
+    {
+        return $this->access_scope === self::SCOPE_DEPARTMENT_ONLY;
+    }
 
     /**
      * Users assigned to this role (via code).

@@ -79,6 +79,7 @@ export const FIELD_LABELS = {
 
     // Data Master
     code: 'Kode Referensi',
+    access_scope: 'Lingkup Akses Peran',
     capacity: 'Kapasitas Ruangan',
     is_active: 'Status Keaktifan',
     description: 'Deskripsi Keterangan',
@@ -114,9 +115,13 @@ export const VALUE_LABELS = {
 
     // Role
     super_admin: 'Super Admin Komisaris',
-    manager_spi: 'Komisaris / Komite Audit',
+    komisaris: 'Komisaris',
+    komite_audit: 'Komite Audit',
+    manager: 'Manager',
+    manager_spi: 'Manager',
     auditor: 'Staf Sekretariat',
     auditee: 'PIC Departemen',
+    department_only: 'Terisolasi per Departemen (PIC Unit Kerja)',
 
     // Polarisasi KPI
     maximize: 'Maksimal (Semakin tinggi semakin baik)',

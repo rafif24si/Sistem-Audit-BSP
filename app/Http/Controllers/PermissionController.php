@@ -9,6 +9,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,7 +27,7 @@ class PermissionController extends Controller
         $search = $request->input('search');
         $selectedUserId = $request->input('user_id');
 
-        $usersQuery = User::with(['department', 'permissions:id,name'])
+        $usersQuery = User::with(['department', 'permissions:id,name', 'masterRole'])
             ->orderBy('name');
 
         if ($search) {
@@ -68,6 +69,12 @@ class PermissionController extends Controller
                 'auditee' => User::defaultPermissionsForRole('auditee'),
             ],
             'masterRoles' => MasterRole::pluck('name', 'code')->all(),
+            'departmentScopedRoleCodes' => MasterRole::where('access_scope', MasterRole::SCOPE_DEPARTMENT_ONLY)
+                ->pluck('code')
+                ->push('auditee')
+                ->unique()
+                ->values()
+                ->all(),
             'filters' => [
                 'search' => $search,
                 'user_id' => $selectedUser?->id,
@@ -117,11 +124,36 @@ class PermissionController extends Controller
             abort(403, 'Akses Ditolak.');
         }
 
+        if ($user->role === 'super_admin' || $user->isDepartmentScoped()) {
+            return redirect()->back()->withErrors([
+                'pjs_role' => 'Penugasan PJS Pimpinan hanya dapat diberikan kepada personel internal Komisaris, Komite Audit, atau Sekretariat (bukan PIC Departemen/Terisolasi per Departemen).',
+            ]);
+        }
+
+        $activeMasterCodes = MasterRole::where('is_active', true)
+            ->where('access_scope', '!=', MasterRole::SCOPE_DEPARTMENT_ONLY)
+            ->whereNotIn('code', ['super_admin', 'auditee'])
+            ->pluck('code')
+            ->all();
+        $allowedPjsRoles = array_values(array_unique(array_merge(
+            ['komisaris', 'komite_audit', 'manager', 'manager_spi'],
+            $activeMasterCodes
+        )));
+
         $validated = $request->validate([
-            'pjs_role' => ['required', 'string', 'in:manager_spi'],
+            'pjs_role' => ['required', 'string', Rule::in($allowedPjsRoles)],
             'pjs_start_date' => ['required', 'date'],
             'pjs_end_date' => ['required', 'date', 'after_or_equal:pjs_start_date'],
         ]);
+
+        $pjsFallbackLabels = [
+            'komisaris' => 'Komisaris',
+            'komite_audit' => 'Komite Audit',
+            'manager' => 'Manager',
+            'manager_spi' => 'Manager',
+        ];
+        $pjsLabel = MasterRole::where('code', $validated['pjs_role'])->value('name')
+            ?? ($pjsFallbackLabels[$validated['pjs_role']] ?? ucwords(str_replace('_', ' ', $validated['pjs_role'])));
 
         $oldPjs = [
             'pjs_role' => $user->pjs_role,
@@ -144,12 +176,12 @@ class PermissionController extends Controller
 
         ActivityLogger::logChange(
             'ASSIGN_PJS',
-            "Menetapkan {$user->name} sebagai PJS Pimpinan Komisaris ({$validated['pjs_start_date']} s/d {$validated['pjs_end_date']})",
+            "Menetapkan {$user->name} sebagai PJS {$pjsLabel} ({$validated['pjs_start_date']} s/d {$validated['pjs_end_date']})",
             $oldPjs,
             $newPjs
         );
 
-        return redirect()->back()->with('success', "Penugasan PJS Pimpinan Komisaris untuk {$user->name} berhasil ditetapkan.");
+        return redirect()->back()->with('success', "Penugasan PJS {$pjsLabel} untuk {$user->name} berhasil ditetapkan.");
     }
 
     /**

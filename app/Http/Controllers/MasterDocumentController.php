@@ -306,7 +306,7 @@ class MasterDocumentController extends Controller
 
         // Access control for Rahasia and Sangat Rahasia
         if (in_array($document->confidentiality, ['Rahasia', 'Sangat Rahasia'], true)) {
-            $hasSpecialRole = in_array($user->role, ['super_admin', 'manager_spi', 'auditor'], true) || $user->is_pjs_active;
+            $hasSpecialRole = ! $user->isDepartmentScoped() || (bool) $user->is_pjs_active;
             $isOwnerDepartment = $user->department_id !== null
                 && $document->department_id !== null
                 && (int) $user->department_id === (int) $document->department_id;

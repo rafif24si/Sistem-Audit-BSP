@@ -288,11 +288,11 @@
                 <td width="52%" style="border: none;"></td>
                 <td width="48%" align="center" style="border: none; text-align: center;">
                     <div>Pekanbaru, {{ \Carbon\Carbon::parse($disposition->created_at)->locale('id')->isoFormat('D MMMM Y') }}</div>
-                    <div style="font-weight: bold; margin-top: 3px;">Komisaris / Pemberi Disposisi</div>
+                    <div style="font-weight: bold; margin-top: 3px;">{{ $senderTitle ?? 'Komisaris' }}</div>
                     <div style="font-weight: bold;">PT Bumi Siak Pusako</div>
                     <div style="height: 55px;"></div>
                     <div style="font-weight: bold; text-decoration: underline;">{{ $disposition->sender?->name ?? 'Komisaris' }}</div>
-                    <div style="font-size: 8.5pt; color: #333333;">{{ $disposition->sender?->position ?? 'Pimpinan / Komisaris' }}</div>
+                    <div style="font-size: 8.5pt; color: #333333;">{{ $senderTitle ?? 'Komisaris' }}</div>
                 </td>
             </tr>
         </table>

@@ -5,7 +5,7 @@ import PermissionCrudMatrix from '@/Components/Permissions/PermissionCrudMatrix'
 import PjsAssignmentCard from '@/Components/Permissions/PjsAssignmentCard';
 import { ShieldCheck, Search, Users, User, Building, ArrowRight } from 'lucide-react';
 
-export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, filters = {} }) {
+export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, departmentScopedRoleCodes = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
     const handleSelectUser = (user) => {
@@ -31,7 +31,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
             case 'super_admin':
                 return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">{masterRoles[role] || 'Super Admin'}</span>;
             case 'manager_spi':
-                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">{masterRoles[role] || 'Komisaris / Komite'}</span>;
+                return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">{masterRoles[role] || 'Manager'}</span>;
             case 'auditor':
                 return <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">{masterRoles[role] || 'Staf Sekretariat'}</span>;
             case 'auditee':
@@ -162,7 +162,11 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                             </div>
 
                             {/* PJS Assignment Card */}
-                            <PjsAssignmentCard user={selectedUser} />
+                            <PjsAssignmentCard
+                                user={selectedUser}
+                                masterRoles={masterRoles}
+                                departmentScopedRoleCodes={departmentScopedRoleCodes}
+                            />
 
                             {/* CRUD Permissions Matrix */}
                             <PermissionCrudMatrix
