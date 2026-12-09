@@ -68,7 +68,7 @@ export default function ArchiveMetadataForm({ data, setData, errors, processing,
                     type="text"
                     value={data.sub_agenda || ''}
                     onChange={(e) => setData('sub_agenda', e.target.value)}
-                    placeholder="Contoh: Pembahasan Rencana Kerja & Anggaran Triwulan IV"
+                    placeholder="Contoh: Pembahasan Evaluasi KPI Triwulan IV"
                     className="w-full text-sm"
                 />
                 <InputError message={errors.sub_agenda} className="mt-1" />

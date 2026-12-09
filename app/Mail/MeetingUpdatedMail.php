@@ -40,7 +40,7 @@ class MeetingUpdatedMail extends Mailable
     public function envelope(): Envelope
     {
         $fromAddress = config('mail.from.address');
-        $fromName = config('mail.from.name', 'Dewan Komisaris PT Bumi Siak Pusako');
+        $fromName = config('mail.from.name', 'Komisaris PT Bumi Siak Pusako');
 
         $from = filter_var($fromAddress, FILTER_VALIDATE_EMAIL)
             ? new Address($fromAddress, $fromName)
@@ -52,7 +52,7 @@ class MeetingUpdatedMail extends Mailable
 
         return new Envelope(
             from: $from,
-            subject: "{$prefix} {$this->meeting->title} - Dewan Komisaris PT Bumi Siak Pusako",
+            subject: "{$prefix} {$this->meeting->title} - Komisaris PT Bumi Siak Pusako",
         );
     }
 

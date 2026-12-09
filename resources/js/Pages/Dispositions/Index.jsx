@@ -66,7 +66,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Lembar Disposisi Digital</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pendelegasian instruksi dan tindak lanjut pimpinan Dewan Komisaris PT Bumi Siak Pusako</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Pendelegasian instruksi dan tindak lanjut pimpinan Komisaris PT Bumi Siak Pusako</p>
                     </div>
                     {canManage && (
                         <button
@@ -80,7 +80,7 @@ export default function Index({ dispositions, incomingLetters, staffUsers, dispo
                 </div>
             }
         >
-            <Head title="Lembar Disposisi - Dewan Komisaris PT BSP" />
+            <Head title="Lembar Disposisi - Komisaris PT BSP" />
 
             {canManage && (
                 <div className="border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">

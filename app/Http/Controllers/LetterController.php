@@ -115,9 +115,9 @@ class LetterController extends Controller
             ->where('sender', '!=', '')
             ->pluck('sender')
             ->concat([
-                'Dewan Komisaris PT Bumi Siak Pusako',
-                'Komite Audit Dewan Komisaris PT BSP',
-                'Sekretariat Dewan Komisaris PT BSP',
+                'Komisaris PT Bumi Siak Pusako',
+                'Komite Audit Komisaris PT BSP',
+                'Sekretariat Komisaris PT BSP',
             ])
             ->unique()
             ->filter()
@@ -258,7 +258,7 @@ class LetterController extends Controller
                 'Badan Pengawasan Keuangan dan Pembangunan (BPKP)',
                 'KAP Tanudiredja, Wibisana, Rintis & Rekan (PwC)',
                 'Kementerian ESDM Republik Indonesia',
-                'Dewan Komisaris PT Bumi Siak Pusako',
+                'Komisaris PT Bumi Siak Pusako',
             ])
             ->unique()
             ->filter()
@@ -270,7 +270,7 @@ class LetterController extends Controller
             ->where('recipient', '!=', '')
             ->pluck('recipient')
             ->concat([
-                'Dewan Komisaris PT Bumi Siak Pusako',
+                'Komisaris PT Bumi Siak Pusako',
                 'General Manager PT BSP',
                 'Kepala Departemen QHSE PT BSP',
                 'Kepala Perwakilan SKK Migas Sumbagut',

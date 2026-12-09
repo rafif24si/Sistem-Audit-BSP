@@ -13,7 +13,7 @@ export default function GuideBannerHeader({
             {/* Clean Print Header (visible only when printing / Save as PDF) */}
             <div className="hidden print:block border-b-2 border-[#194f2b] pb-4 mb-6">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#194f2b]">
-                    Dewan Komisaris PT Bumi Siak Pusako
+                    Komisaris PT Bumi Siak Pusako
                 </p>
                 <h1 className="text-2xl font-extrabold text-gray-900 mt-1">
                     E-Book Panduan Penggunaan Sistem Integrasi
@@ -31,7 +31,7 @@ export default function GuideBannerHeader({
                             E-Book Panduan Penggunaan Sistem
                         </h1>
                         <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-2xl leading-relaxed">
-                            Panduan lengkap fungsi modul, alur kerja harian, arti istilah formulir, serta output sistem untuk seluruh pengguna Dewan Komisaris PT Bumi Siak Pusako.
+                            Panduan lengkap fungsi modul, alur kerja harian, arti istilah formulir, serta output sistem untuk seluruh pengguna Komisaris PT Bumi Siak Pusako.
                         </p>
                     </div>
 

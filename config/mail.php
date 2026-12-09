@@ -112,7 +112,7 @@ return [
 
     'from' => [
         'address' => filter_var(env('MAIL_FROM_ADDRESS'), FILTER_VALIDATE_EMAIL) ? env('MAIL_FROM_ADDRESS') : 'no-reply@ptbsp.id',
-        'name' => env('MAIL_FROM_NAME', 'Dewan Komisaris PT Bumi Siak Pusako'),
+        'name' => env('MAIL_FROM_NAME', 'Komisaris PT Bumi Siak Pusako'),
     ],
 
 ];

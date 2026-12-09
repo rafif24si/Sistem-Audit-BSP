@@ -96,7 +96,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $file = UploadedFile::fake()->create('notulen-2024.pdf', 500, 'application/pdf');
 
         $response = $this->actingAs($auditor)->post(route('minutes.archive.store'), [
-            'title' => 'Rapat Pembahasan RKAP Tahun 2024',
+            'title' => 'Rapat Pembahasan KPI Tahun 2024',
             'sub_agenda' => 'Evaluasi Anggaran Eksplorasi Semester I',
             'letter_number' => '012/DK-BSP/UND/IV/2024',
             'location' => 'Ruang Rapat Komisaris Lt. 6',
@@ -111,7 +111,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $response->assertRedirect(route('minutes.index'));
         Mail::assertNothingSent();
 
-        $meeting = Meeting::where('title', 'Rapat Pembahasan RKAP Tahun 2024')->firstOrFail();
+        $meeting = Meeting::where('title', 'Rapat Pembahasan KPI Tahun 2024')->firstOrFail();
         $this->assertTrue($meeting->is_past_archive);
         $this->assertSame('Selesai', $meeting->status);
         $this->assertNull($meeting->start_time);
@@ -137,13 +137,13 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->actingAs($auditor)->patch(route('meetings.update-minutes', $meeting->id), [
             'letter_number' => '012-REV/DK-BSP/UND/IV/2024',
             'location' => 'Ruang Rapat Komisaris Lt. 6 (Gedung Utama)',
-            'sub_agenda' => 'Finalisasi RKAP 2024',
+            'sub_agenda' => 'Finalisasi KPI 2024',
             'status' => 'Selesai',
         ])->assertRedirect();
 
         $meeting->refresh();
         $this->assertSame('012-REV/DK-BSP/UND/IV/2024', $meeting->letter_number);
-        $this->assertSame('Finalisasi RKAP 2024', $meeting->sub_agenda);
+        $this->assertSame('Finalisasi KPI 2024', $meeting->sub_agenda);
         $this->assertSame($savedPath, $meeting->minutes_attachment_path);
         Storage::disk('local')->assertExists($savedPath);
 
@@ -183,7 +183,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
             'letter_number' => '025/DK-BSP/UND/VIII/2024',
             'location' => 'Hotel Pangeran Pekanbaru',
             'sub_agenda' => 'Evaluasi Kepatuhan 2024',
-            'minutes_attendees' => 'Dewan Komisaris & Komite Audit.',
+            'minutes_attendees' => 'Komisaris & Komite Audit.',
             'minutes_basis' => 'Program Pengawasan Tahunan 2024.',
             'minutes_opening' => 'Rapat dibuka oleh Ketua Komite Audit.',
             'minutes_directions' => 'Manajemen memaparkan progres tindak lanjut.',
@@ -231,11 +231,11 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->post(route('meetings.update-minutes', $meeting->id), [
             '_method' => 'PATCH',
             'minutes_attachment' => $file,
-            'minutes_attendees' => 'Dewan Komisaris dan Direksi.',
+            'minutes_attendees' => 'Komisaris dan Direksi.',
             'minutes_basis' => 'Undangan Pleno.',
             'minutes_opening' => 'Pembukaan resmi.',
             'minutes_directions' => 'Paparan Direksi.',
-            'minutes_responses' => 'Tanggapan Dewan Komisaris.',
+            'minutes_responses' => 'Tanggapan Komisaris.',
             'minutes_decisions' => 'Keputusan bersama disahkan.',
             'status' => 'Selesai',
         ])->assertRedirect();
@@ -283,7 +283,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->post(route('meetings.update-minutes', $scheduledMeeting->id), [
             '_method' => 'PATCH',
             'minutes_attachment' => UploadedFile::fake()->create('fisik.pdf', 150, 'application/pdf'),
-            'minutes_attendees' => 'Dewan Komisaris.',
+            'minutes_attendees' => 'Komisaris.',
             'status' => 'Selesai',
         ])->assertSessionHasErrors('minutes_attendees');
 
@@ -291,7 +291,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
         $this->patch(route('meetings.update-minutes', $scheduledMeeting->id), [
             'letter_number' => '099/DK-BSP/XII/2026',
             'location' => 'Ruang Rapat Pedada Lt. 6',
-            'minutes_attendees' => 'Dewan Komisaris dan Manajemen.',
+            'minutes_attendees' => 'Komisaris dan Manajemen.',
             'minutes_decisions' => 'Hasil rapat disetujui bersama.',
             'status' => 'Selesai',
         ])->assertRedirect();
@@ -327,7 +327,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
 
         // 1. Edit judul poin 1-6 (sebagian kustom, sebagian kosong -> fallback ke default) + tambah Poin 7 & 8
         $this->patch(route('meetings.update-minutes', $meeting->id), [
-            'minutes_attendees' => 'Dewan Komisaris & Komite Audit.',
+            'minutes_attendees' => 'Komisaris & Komite Audit.',
             'minutes_directions' => 'Paparan Manajer Operasi dan Legal.',
             'minutes_decisions' => 'Disetujui dengan tindak lanjut.',
             'minutes_point_titles' => [
@@ -335,7 +335,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
                 'basis' => '',
                 'opening' => 'Pembukaan oleh Komisaris Utama',
                 'directions' => 'Paparan Operasional & Legal',
-                'responses' => 'Tanggapan dan Arahan Dewan Komisaris',
+                'responses' => 'Tanggapan dan Arahan Komisaris',
                 'decisions' => 'Keputusan Rapat',
             ],
             'additional_minutes_points' => [
@@ -366,7 +366,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
 
         // 3. Menghapus semua poin tambahan dengan sync_additional_points=true membersihkan array di DB
         $this->patch(route('meetings.update-minutes', $meeting->id), [
-            'minutes_attendees' => 'Dewan Komisaris & Komite Audit.',
+            'minutes_attendees' => 'Komisaris & Komite Audit.',
             'minutes_decisions' => 'Disetujui final.',
             'additional_minutes_points' => [],
             'sync_additional_points' => true,
@@ -430,7 +430,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
             'confidentiality' => 'Rahasia',
             'status' => 'Selesai',
             'is_past_archive' => false,
-            'minutes_attendees' => 'Dewan Komisaris & Komite Audit.',
+            'minutes_attendees' => 'Komisaris & Komite Audit.',
             'minutes_attachment_path' => 'meetings/minutes/rahasia.pdf',
             'created_by' => $auditor->id,
         ]);
@@ -542,7 +542,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
             'confidentiality' => 'Terbatas',
             'status' => 'Selesai',
             'is_past_archive' => false,
-            'minutes_attendees' => 'Dewan Komisaris & Corsec.',
+            'minutes_attendees' => 'Komisaris & Corsec.',
             'created_by' => $superAdmin->id,
         ]);
 
@@ -555,7 +555,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
             'confidentiality' => 'Rahasia',
             'status' => 'Selesai',
             'is_past_archive' => false,
-            'minutes_attendees' => 'Dewan Komisaris.',
+            'minutes_attendees' => 'Komisaris.',
             'minutes_attachment_path' => 'meetings/minutes/secret-board.pdf',
             'created_by' => $superAdmin->id,
         ]);
@@ -579,7 +579,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
 
         // 1. specialAuditee kini boleh mengedit E-Notulen pada rapat Terbatas yang mengundangnya (302)
         $this->actingAs($specialAuditee)->patch(route('meetings.update-minutes', $terbatasMeeting->id), [
-            'minutes_attendees' => 'Dewan Komisaris & Corporate Secretary.',
+            'minutes_attendees' => 'Komisaris & Corporate Secretary.',
             'minutes_decisions' => 'Keputusan koordinasi disahkan.',
             'status' => 'Selesai',
         ])->assertRedirect();
@@ -632,7 +632,7 @@ class PastMeetingArchiveAndMinutesTest extends TestCase
 
         // 2. Meskipun frontend mengirim status lama ('Terjadwal'), backend wajib mempertahankan 'Selesai'
         $response = $this->actingAs($auditor)->patch(route('meetings.update-minutes', $meeting->id), [
-            'minutes_attendees' => 'Dewan Komisaris & Staf SPI.',
+            'minutes_attendees' => 'Komisaris & Staf SPI.',
             'minutes_decisions' => 'Hasil rapat resmi disahkan.',
             'status' => 'Terjadwal',
         ]);

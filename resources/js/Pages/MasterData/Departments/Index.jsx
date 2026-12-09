@@ -44,7 +44,7 @@ export default function Index({ departments, filters }) {
                 </div>
             }
         >
-            <Head title="Master Departemen - Dewan Komisaris PT BSP" />
+            <Head title="Master Departemen - Komisaris PT BSP" />
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <div className="relative max-w-md">

@@ -61,10 +61,10 @@ export default function LetterDetailModal({ isOpen, onClose, letter = null }) {
                             </div>
                             <p className="text-[10px] text-gray-500 leading-tight">
                                 {letter.direction === 'incoming'
-                                    ? 'Diterima Dewan Komisaris'
+                                    ? 'Diterima Komisaris'
                                     : letter.direction === 'cc'
                                         ? 'Tembusan untuk diketahui'
-                                        : 'Diterbitkan Dewan Komisaris'}
+                                        : 'Diterbitkan Komisaris'}
                             </p>
                         </div>
 

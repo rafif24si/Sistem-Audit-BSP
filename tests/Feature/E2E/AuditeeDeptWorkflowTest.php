@@ -56,7 +56,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Konsep Teguran K3 (Pending)',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'QHSE',
             'recipient_department_id' => $deptQhse->id,
             'letter_date' => '2026-05-01',
@@ -72,7 +72,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Konsep Teguran K3 (Rejected)',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'QHSE',
             'recipient_department_id' => $deptQhse->id,
             'letter_date' => '2026-05-02',
@@ -88,7 +88,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Permintaan Rekonsiliasi Pajak Finance',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'Finance',
             'recipient_department_id' => $deptFin->id,
             'letter_date' => '2026-05-03',
@@ -104,7 +104,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Tindak Lanjut Audit Lingkungan QHSE',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'QHSE',
             'recipient_department_id' => $deptQhse->id,
             'letter_date' => '2026-05-04',
@@ -148,7 +148,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Arahan Perbaikan Limbah B3',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'QHSE',
             'recipient_department_id' => $deptQhse->id,
             'letter_date' => '2026-06-01',
@@ -163,7 +163,7 @@ class AuditeeDeptWorkflowTest extends TestCase
             'scope' => 'external',
             'direction' => 'outgoing',
             'subject' => 'Arahan Audit Kas Finance',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'Finance',
             'recipient_department_id' => $deptFin->id,
             'letter_date' => '2026-06-01',
@@ -249,8 +249,8 @@ class AuditeeDeptWorkflowTest extends TestCase
 
         // Rapat 2: Auditee TIDAK DIUNDANG -> IDOR ke detail, lampiran, dan PDF WAJIB 403
         $uninvitedMeeting = Meeting::create([
-            'title' => 'Rapat Tertutup Dewan Komisaris & Komite Remunerasi',
-            'meeting_type' => 'Rapat Internal Dewan Komisaris',
+            'title' => 'Rapat Tertutup Komisaris & Komite Remunerasi',
+            'meeting_type' => 'Rapat Internal Komisaris',
             'meeting_mode' => 'Offline',
             'platform' => 'Tatap Muka',
             'meeting_date_start' => '2026-08-12',
@@ -307,7 +307,7 @@ class AuditeeDeptWorkflowTest extends TestCase
 
         // Bukti KPI internal Komisaris -> IDOR WAJIB 403 bagi Auditee
         $kpi = Kpi::create([
-            'title' => 'KPI Internal Dewan Komisaris',
+            'title' => 'KPI Internal Komisaris',
             'category' => 'Pengawasan',
             'target_value' => 10,
             'realization_value' => 10,

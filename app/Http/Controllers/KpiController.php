@@ -177,7 +177,7 @@ class KpiController extends Controller
 
         ActivityLogger::log(
             'EXPORT_KPI_SUMMARY_PDF',
-            "Mengunduh laporan ringkasan capaian RKA Dewan Komisaris Tahun {$year}"
+            "Mengunduh laporan ringkasan capaian KPI Komisaris Tahun {$year}"
         );
 
         $pdf = Pdf::loadView('pdf.kpi_summary', [
@@ -192,11 +192,11 @@ class KpiController extends Controller
             'categoryStats' => $categoryStats,
             'skkLogoBase64' => $skkLogoBase64,
             'bspLogoBase64' => $bspLogoBase64,
-            'printedBy' => Auth::user()?->name ?? 'Sistem Dewan Komisaris',
+            'printedBy' => Auth::user()?->name ?? 'Sistem Komisaris',
             'printedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->download("Laporan_Ringkasan_RKA_Komisaris_{$year}.pdf");
+        return $pdf->download("Laporan_Ringkasan_KPI_Komisaris_{$year}.pdf");
     }
 
     /**

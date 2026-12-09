@@ -60,10 +60,10 @@ export default function DispositionDetailModal({ isOpen, onClose, disposition = 
                             </div>
                             <p className="text-[10px] text-gray-500 leading-tight">
                                 {letter?.direction === 'incoming'
-                                    ? 'Diterima Dewan Komisaris'
+                                    ? 'Diterima Komisaris'
                                     : letter?.direction === 'cc'
                                         ? 'Tembusan untuk diketahui'
-                                        : 'Diterbitkan Dewan Komisaris'}
+                                        : 'Diterbitkan Komisaris'}
                             </p>
                         </div>
 
@@ -178,7 +178,7 @@ export default function DispositionDetailModal({ isOpen, onClose, disposition = 
                         </div>
 
                         <div className="mt-3">
-                            <span className="text-xs font-semibold text-gray-700">Instruksi Pimpinan Dewan Komisaris:</span>
+                            <span className="text-xs font-semibold text-gray-700">Instruksi Komisaris PT Bumi Siak Pusako:</span>
                             <div className="mt-1 p-3 bg-emerald-800 text-white rounded-lg font-bold text-xs sm:text-sm">
                                 {disposition.instruction}
                             </div>

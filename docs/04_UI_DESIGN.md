@@ -1,7 +1,7 @@
-# UI/UX Design Guidelines - Sistem Integrasi Dewan Komisaris PT BSP
+# UI/UX Design Guidelines - Sistem Integrasi Komisaris PT BSP
 
 ## 1. Karakter Visual, Identitas & Palet Warna (Terkunci)
-- **Identitas Visual:** Seluruh judul aplikasi, sapaan dashboard (*"Selamat Datang, Super Administrator Komisaris"*), footer sidebar, dan kop dokumen PDF menggunakan identitas **Sekretariat / Dewan Komisaris PT Bumi Siak Pusako**.
+- **Identitas Visual:** Seluruh judul aplikasi, sapaan dashboard (*"Selamat Datang, Super Administrator Komisaris"*), footer sidebar, dan kop dokumen PDF menggunakan identitas **Sekretariat / Komisaris PT Bumi Siak Pusako**.
 - **Tipe Layout:** Aplikasi Web Admin Dashboard (Desktop-First dengan dukungan responsif di layar tablet/HP). Tidak menggunakan Landing Page publik; pengguna yang belum login langsung diarahkan ke halaman Login.
 - **Warna Utama Sidebar:** Hijau Tua Korporat **`#194f2b`** dengan teks menu berwarna putih/abu-abu terang (`text-white` / `text-emerald-100`). Menu yang sedang aktif diberikan latar belakang hijau sedikit lebih terang atau aksen putih.
 - **Struktur Navigasi Rapat & Notulen di Sidebar:** Dipisahkan menjadi 2 menu yang jelas dan mudah dijangkau:
@@ -48,7 +48,7 @@ Gunakan komponen Badge dengan warna konsisten di seluruh tabel:
 - **Data Table & Filter Bar:** Semua halaman daftar (termasuk **E-Notulen & Risalah**) wajib memiliki **Search Bar**, **Filter Dropdown**, **Pagination**, serta **Tombol Reset Filter** berukuran ringkas untuk mengembalikan seluruh kondisi filter ke tampilan awal secara instan dalam sekali klik (muncul/aktif saat ada minimal satu filter yang terisi).
 - **Standarisasi Reusable Components:** Seluruh elemen berulang (`FilterBar`, `ActionButtons`, `DataTable`) wajib menggunakan komponen terpusat di `resources/js/Components/Common/`.
 - **Panel Hybrid E-Notulen:** Pada halaman detail E-Notulen (`Pages/Meetings/Show.jsx`), tampilkan secara jelas panel **Dokumen File Notulen (PDF/Word)** berdampingan atau di atas formulir **Input Manual 6 Poin E-Notulen**, beserta tombol unduh masing-masing sesuai ketersediaan data.
-- **Grid Indikator RKA/KPI Dinamis:** Daftar kartu indikator RKA/KPI menggunakan *responsive CSS Grid* tanpa batasan jumlah kartu (mampu menampung 10+ indikator dengan rapi).
+- **Grid Indikator KPI Dinamis:** Daftar kartu indikator KPI menggunakan *responsive CSS Grid* tanpa batasan jumlah kartu (mampu menampung 10+ indikator dengan rapi).
 - **Indikator Loading:** Saat form disubmit (`processing === true`), tombol wajib `disabled` dan menampilkan teks `"Memproses..."`.
 - **Notifikasi Flash:** Pesan sukses atau error dari Laravel (`flash.success` / `flash.error`) wajib muncul sebagai Toast/Banner di pojok kanan atas layar.
 - **Empty State:** Jika tabel belum memiliki data, tampilkan ikon dokumen dengan teks `"Belum ada data tercatat"` beserta tombol tambah data.

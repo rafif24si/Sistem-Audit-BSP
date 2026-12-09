@@ -83,7 +83,7 @@
         <!-- JUDUL NOTULEN -->
         <div style="text-align: center; margin-bottom: 18px;">
             <span style="font-size: 12pt; font-weight: bold; text-transform: uppercase;">NOTULEN RAPAT</span><br>
-            <span style="font-size: 12pt; font-weight: bold; text-decoration: underline;">Dewan Komisaris dan Direksi</span>
+            <span style="font-size: 12pt; font-weight: bold; text-decoration: underline;">Komisaris dan Direksi</span>
         </div>
 
         <!-- 3. TABEL METADATA (3 KOLOM, TITIK DUA SEJAJAR SEMPURNA) -->
@@ -151,7 +151,7 @@
                 </tr>
             </table>
             <div style="padding-left: 30px; text-align: justify; line-height: 1.5;">
-                {!! nl2br(e($meeting->minutes_attendees ?: 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.')) !!}
+                {!! nl2br(e($meeting->minutes_attendees ?: 'Rapat dihadiri oleh Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.')) !!}
             </div>
         </div>
 
@@ -243,7 +243,7 @@
                 Demikian risalah rapat ini dibuat untuk dipergunakan sebagai lampiran pada Notulen Rapat Agenda Rapat Kordinasi Direktur dan Komisaris Bulan {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('MMMM Y') }}.
             </p>
             <div style="padding-left: 30px; margin-top: 0; margin-bottom: 8px; text-align: justify;">
-                Rapat ditutup dengan penegasan bahwa seluruh rencana strategis harus ditindaklanjuti secara terukur, taat tata kelola, dan dapat dipertanggungjawabkan. Risalah ini menjadi dasar pemantauan oleh Dewan Komisaris dan pelaksanaan oleh Direktur sesuai kewenangan masing masing.
+                Rapat ditutup dengan penegasan bahwa seluruh rencana strategis harus ditindaklanjuti secara terukur, taat tata kelola, dan dapat dipertanggungjawabkan. Risalah ini menjadi dasar pemantauan oleh Komisaris dan pelaksanaan oleh Direktur sesuai kewenangan masing masing.
             </div>
             <p style="margin-top: 0; margin-bottom: 20px; text-align: justify;">
                 Demikian risalah rapat ini dibuat untuk dipergunakan sebagaimana mestinya.

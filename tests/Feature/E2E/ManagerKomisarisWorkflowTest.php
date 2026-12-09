@@ -59,7 +59,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'outgoing',
             'letter_type_code' => 'KF',
             'subject' => 'Konfirmasi Kepatuhan Perizinan Wilayah Kerja',
-            'sender' => 'Dewan Komisaris PT BSP',
+            'sender' => 'Komisaris PT BSP',
             'recipient' => 'Kepala Departemen Legal & Relations',
             'recipient_department_id' => $dept->id,
             'letter_date' => '2026-07-15',
@@ -93,7 +93,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'outgoing',
             'letter_type_code' => 'KF',
             'subject' => 'Konfirmasi Kepatuhan Perizinan Wilayah Kerja (Final)',
-            'sender' => 'Dewan Komisaris PT BSP',
+            'sender' => 'Komisaris PT BSP',
             'recipient' => 'Kepala Departemen Legal & Relations',
             'recipient_department_id' => $dept->id,
             'letter_date' => '2026-07-15',
@@ -119,7 +119,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'outgoing',
             'letter_type_code' => 'KF',
             'subject' => 'Coba Ubah Pasca Approved',
-            'sender' => 'Dewan Komisaris PT BSP',
+            'sender' => 'Komisaris PT BSP',
             'recipient' => 'Kepala Departemen Legal & Relations',
             'letter_date' => '2026-07-15',
             'confidentiality' => 'Rahasia',
@@ -158,7 +158,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'incoming',
             'subject' => 'Rekomendasi Optimalisasi Lifting 2026',
             'sender' => 'SKK Migas',
-            'recipient' => 'Dewan Komisaris PT BSP',
+            'recipient' => 'Komisaris PT BSP',
             'letter_date' => '2026-08-05',
             'confidentiality' => 'Rahasia',
             'approval_status' => 'approved',
@@ -247,7 +247,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
         ]);
 
         $mType = MeetingType::create(['name' => 'Rapat Evaluasi Operasi']);
-        $mRoom = MeetingRoom::create(['name' => 'Ruang Rapat Dewan Komisaris Lt. 6', 'capacity' => 25]);
+        $mRoom = MeetingRoom::create(['name' => 'Ruang Rapat Komisaris Lt. 6', 'capacity' => 25]);
         $mPlatform = MeetingPlatform::create(['name' => 'Zoom Enterprise BSP', 'is_active' => true]);
 
         // 1. Jadwalkan Rapat Offline (dari Master Ruangan) + upload PDF undangan fisik + pegawai & 1 email tamu eksternal
@@ -348,19 +348,19 @@ class ManagerKomisarisWorkflowTest extends TestCase
         $this->assertSame('Selesai', $offlineMeeting->fresh()->status);
     }
 
-    public function test_kpi_rka_five_indicators_positive_and_negative_polarity_progress_evidence_and_pdf(): void
+    public function test_kpi_five_indicators_positive_and_negative_polarity_progress_evidence_and_pdf(): void
     {
         Storage::fake('local');
 
         $manager = User::factory()->create(['role' => 'manager_spi', 'name' => 'Ketua Komite Audit']);
-        $category = KpiCategory::create(['name' => 'Rencana Kerja & Anggaran Komisaris']);
+        $category = KpiCategory::create(['name' => 'Pengawasan Kinerja KPI Komisaris']);
         $period = KpiPeriod::create(['year' => '2026', 'is_active' => true]);
 
         $this->actingAs($manager);
 
         // 1. Tambahkan 5 Indikator KPI (mencakup polaritas positive & negative)
         $indicators = [
-            ['title' => 'Pelaksanaan Rapat Rutin Dewan Komisaris', 'target' => 12, 'realization' => 9, 'unit' => 'Kali', 'polarity' => 'positive', 'status' => 'Dalam Proses'],
+            ['title' => 'Pelaksanaan Rapat Rutin Komisaris', 'target' => 12, 'realization' => 9, 'unit' => 'Kali', 'polarity' => 'positive', 'status' => 'Dalam Proses'],
             ['title' => 'Penyelesaian Telaah Laporan Triwulan Direksi', 'target' => 4, 'realization' => 4, 'unit' => 'Laporan', 'polarity' => 'positive', 'status' => 'Tercapai'],
             ['title' => 'Kunjungan Pengawasan Lapangan WK CPP', 'target' => 6, 'realization' => 5, 'unit' => 'Kunjungan', 'polarity' => 'positive', 'status' => 'Dalam Proses'],
             ['title' => 'Waktu Tunggu Pengesahan Surat Keluar (Maksimal)', 'target' => 2, 'realization' => 1.5, 'unit' => 'Hari', 'polarity' => 'negative', 'status' => 'Tercapai'],
@@ -384,7 +384,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
         $this->assertEquals(5, Kpi::where('kpi_period_id', $period->id)->count());
 
         // Verifikasi kalkulasi polaritas positive vs negative
-        $posKpi = Kpi::where('title', 'Pelaksanaan Rapat Rutin Dewan Komisaris')->firstOrFail();
+        $posKpi = Kpi::where('title', 'Pelaksanaan Rapat Rutin Komisaris')->firstOrFail();
         $negGoodKpi = Kpi::where('title', 'Waktu Tunggu Pengesahan Surat Keluar (Maksimal)')->firstOrFail();
         $negWarnKpi = Kpi::where('title', 'Jumlah Temuan Kepatuhan Berulang (Maksimal)')->firstOrFail();
 
@@ -393,7 +393,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
         $this->assertEquals(50.0, $negWarnKpi->achievement_percentage); // ((2 - 6/4) * 100) = 50%
 
         // 2. Update Progres + upload file bukti (evidence)
-        $evidenceFile = UploadedFile::fake()->create('daftar_hadir_rapat_rka_2026.pdf', 260, 'application/pdf');
+        $evidenceFile = UploadedFile::fake()->create('daftar_hadir_rapat_kpi_2026.pdf', 260, 'application/pdf');
         $this->post(route('kpis.update-progress', $posKpi->id), [
             'realization_value' => 12,
             'status' => 'Tercapai',
@@ -428,7 +428,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'incoming',
             'subject' => 'Laporan Keuangan Juni 2025',
             'sender' => 'Finance',
-            'recipient' => 'Dewan Komisaris',
+            'recipient' => 'Komisaris',
             'recipient_department_id' => $deptA->id,
             'letter_date' => '2025-06-15',
             'confidentiality' => 'Biasa',
@@ -441,7 +441,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
             'direction' => 'cc',
             'subject' => 'Tembusan Juli 2025',
             'sender' => 'Operations',
-            'recipient' => 'Dewan Komisaris',
+            'recipient' => 'Komisaris',
             'recipient_department_id' => $deptB->id,
             'letter_date' => '2025-07-10',
             'confidentiality' => 'Biasa',

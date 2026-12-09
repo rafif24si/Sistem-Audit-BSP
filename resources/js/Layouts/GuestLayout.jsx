@@ -23,7 +23,7 @@ export default function GuestLayout({ children, title, subtitle, logo = '/images
                         </div>
                     )}
                     <h1 className="mt-4 text-2xl font-bold tracking-tight text-gray-900">
-                        {title || 'Sistem Integrasi Dewan Komisaris'}
+                        {title || 'Sistem Integrasi Komisaris'}
                     </h1>
                     <p className="mt-1 text-sm font-semibold tracking-wide text-emerald-800">
                         PT BUMI SIAK PUSAKO
@@ -42,7 +42,7 @@ export default function GuestLayout({ children, title, subtitle, logo = '/images
 
                 {/* Footer copyright */}
                 <p className="mt-8 text-center text-xs text-gray-400">
-                    &copy; {new Date().getFullYear()} Dewan Komisaris - PT Bumi Siak Pusako. All rights reserved.
+                    &copy; {new Date().getFullYear()} Komisaris - PT Bumi Siak Pusako. All rights reserved.
                 </p>
             </div>
         </div>

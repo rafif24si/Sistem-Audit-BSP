@@ -23,7 +23,7 @@ class DocumentNumberService
     }
 
     /**
-     * Generate Outgoing Letter Number according to Dewan Komisaris PT BSP rules:
+     * Generate Outgoing Letter Number according to Komisaris PT BSP rules:
      * - Standard Outgoing: [No.Urut]/DK-BSP/[Kode Jenis]/[Bulan Romawi]/[Tahun] (e.g., 001/DK-BSP/ST/X/2026)
      * - Audit / Evaluation Report (LHA): [No.Urut]/LHA-DK/[Bulan Romawi]/[Tahun]
      */

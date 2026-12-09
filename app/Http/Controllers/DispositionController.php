@@ -337,7 +337,7 @@ class DispositionController extends Controller
     }
 
     /**
-     * Export official Disposition Sheet as PDF (Dewan Komisaris PT Bumi Siak Pusako).
+     * Export official Disposition Sheet as PDF (Komisaris PT Bumi Siak Pusako).
      */
     public function exportPdf(Disposition $disposition): HttpResponse
     {

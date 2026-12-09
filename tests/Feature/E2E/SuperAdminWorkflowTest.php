@@ -39,7 +39,7 @@ class SuperAdminWorkflowTest extends TestCase
         $this->fakeTurnstileSuccess();
 
         $admin = User::factory()->create([
-            'name' => 'Super Admin Dewan Komisaris',
+            'name' => 'Super Admin Komisaris',
             'email' => 'superadmin@bsp.co.id',
             'role' => 'super_admin',
         ]);
@@ -135,8 +135,8 @@ class SuperAdminWorkflowTest extends TestCase
         // 3. Master Tipe Dokumen
         $this->post(route('document-types.store'), ['code' => 'PED', 'name' => 'Pedoman Tata Kelola', 'is_active' => true])->assertRedirect();
         $docType = DocumentType::where('code', 'PED')->firstOrFail();
-        $this->put(route('document-types.update', $docType->id), ['code' => 'PED', 'name' => 'Pedoman Kerja Dewan Komisaris', 'is_active' => true])->assertRedirect();
-        $this->assertDatabaseHas('document_types', ['id' => $docType->id, 'name' => 'Pedoman Kerja Dewan Komisaris']);
+        $this->put(route('document-types.update', $docType->id), ['code' => 'PED', 'name' => 'Pedoman Kerja Komisaris', 'is_active' => true])->assertRedirect();
+        $this->assertDatabaseHas('document_types', ['id' => $docType->id, 'name' => 'Pedoman Kerja Komisaris']);
         $this->delete(route('document-types.destroy', $docType->id))->assertRedirect();
         $this->assertSoftDeleted('document_types', ['id' => $docType->id]);
 
@@ -205,7 +205,7 @@ class SuperAdminWorkflowTest extends TestCase
         $this->post(route('master-roles.store'), [
             'code' => 'komite_pemantau_risiko',
             'name' => 'Komite Pemantau Risiko',
-            'description' => 'Unit pendukung Dewan Komisaris',
+            'description' => 'Unit pendukung Komisaris',
             'order_index' => 10,
             'is_active' => true,
         ])->assertRedirect();
@@ -299,7 +299,7 @@ class SuperAdminWorkflowTest extends TestCase
         Storage::fake('local');
 
         $admin = User::factory()->create(['role' => 'super_admin']);
-        $dept = Department::create(['code' => 'DK', 'name' => 'Sekretariat Dewan Komisaris']);
+        $dept = Department::create(['code' => 'DK', 'name' => 'Sekretariat Komisaris']);
         $docType = DocumentType::firstOrCreate(['code' => 'SOP'], ['name' => 'Prosedur Baku', 'is_active' => true]);
 
         $this->actingAs($admin);
@@ -308,7 +308,7 @@ class SuperAdminWorkflowTest extends TestCase
         $fileV1 = UploadedFile::fake()->create('sop_pengawasan_v1.pdf', 256, 'application/pdf');
         $this->post(route('documents.store'), [
             'document_number' => 'DK-BSP/SOP/001',
-            'title' => 'SOP Tata Kerja Sekretariat Dewan Komisaris',
+            'title' => 'SOP Tata Kerja Sekretariat Komisaris',
             'department_id' => $dept->id,
             'document_type_id' => $docType->id,
             'effective_date' => '2026-01-10',
@@ -326,7 +326,7 @@ class SuperAdminWorkflowTest extends TestCase
         $fileV2 = UploadedFile::fake()->create('sop_pengawasan_v2.pdf', 312, 'application/pdf');
         $this->post(route('documents.store'), [
             'document_number' => 'DK-BSP/SOP/001',
-            'title' => 'SOP Tata Kerja Sekretariat Dewan Komisaris (Revisi)',
+            'title' => 'SOP Tata Kerja Sekretariat Komisaris (Revisi)',
             'department_id' => $dept->id,
             'document_type_id' => $docType->id,
             'effective_date' => '2026-06-01',
@@ -348,7 +348,7 @@ class SuperAdminWorkflowTest extends TestCase
         // 3. Update metadata dokumen (memicu log perubahan dengan old_values & new_values)
         $this->put(route('documents.update', $docV2->id), [
             'document_number' => 'DK-BSP/SOP/001',
-            'title' => 'SOP Tata Kerja Sekretariat Dewan Komisaris (Final)',
+            'title' => 'SOP Tata Kerja Sekretariat Komisaris (Final)',
             'department_id' => $dept->id,
             'document_type_id' => $docType->id,
             'version' => '02',

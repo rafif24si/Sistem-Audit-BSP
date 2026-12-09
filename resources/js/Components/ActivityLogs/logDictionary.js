@@ -37,7 +37,7 @@ export const FIELD_LABELS = {
     minutes_basis: 'Poin 2: Dasar Pelaksanaan Rapat',
     minutes_opening: 'Poin 3: Pembukaan Rapat',
     minutes_directions: 'Poin 4: Arahan Direktur/GM & Paparan Manajer',
-    minutes_responses: 'Poin 5: Tanggapan & Arahan Dewan Komisaris',
+    minutes_responses: 'Poin 5: Tanggapan & Arahan Komisaris',
     minutes_decisions: 'Poin 6: Keputusan Rapat',
     minutes_of_meeting: 'Ringkasan Notulen Rapat',
 

@@ -73,7 +73,7 @@ export default function Index({ logs, actionTypes = [], filters = {} }) {
                             Log Jejak Audit (Activity Trail)
                         </h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Rekam seluruh aktivitas mutasi data dan sesi otentikasi sistem Dewan Komisaris
+                            Rekam seluruh aktivitas mutasi data dan sesi otentikasi sistem Komisaris
                         </p>
                     </div>
                     <div className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 border border-emerald-200">
@@ -83,7 +83,7 @@ export default function Index({ logs, actionTypes = [], filters = {} }) {
                 </div>
             }
         >
-            <Head title="Log Jejak Audit - Dewan Komisaris PT BSP" />
+            <Head title="Log Jejak Audit - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

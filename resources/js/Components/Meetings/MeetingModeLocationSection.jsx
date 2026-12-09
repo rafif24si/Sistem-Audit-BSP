@@ -97,7 +97,7 @@ export default function MeetingModeLocationSection({
                                 ))
                             ) : (
                                 <>
-                                    <option value="Ruang Rapat Dewan Komisaris Lt. 6">Ruang Rapat Dewan Komisaris Lt. 6 (Kapasitas: 25 org)</option>
+                                    <option value="Ruang Rapat Komisaris Lt. 6">Ruang Rapat Komisaris Lt. 6 (Kapasitas: 25 org)</option>
                                     <option value="Ruang Rapat Komite Audit Lt. 6">Ruang Rapat Komite Audit Lt. 6 (Kapasitas: 25 org)</option>
                                     <option value="Ruang Rapat Utama Gedung Surya Dumai">Ruang Rapat Utama Gedung Surya Dumai (Kapasitas: 50 org)</option>
                                     <option value="Ruang Rapat Camp Zamrud (Lapangan)">Ruang Rapat Camp Zamrud (Lapangan) (Kapasitas: 20 org)</option>

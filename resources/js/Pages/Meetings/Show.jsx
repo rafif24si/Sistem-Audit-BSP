@@ -105,7 +105,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                         </Link>
                         <div>
                             <h2 className="text-xl font-bold text-gray-900 leading-tight">Risalah E-Notulen Rapat</h2>
-                            <p className="text-xs text-gray-500 mt-0.5">{meeting.meeting_type} &bull; Dewan Komisaris PT Bumi Siak Pusako</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{meeting.meeting_type} &bull; Komisaris PT Bumi Siak Pusako</p>
                         </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -135,7 +135,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                 </div>
             }
         >
-            <Head title={`E-Notulen: ${meeting.title} - Dewan Komisaris PT BSP`} />
+            <Head title={`E-Notulen: ${meeting.title} - Komisaris PT BSP`} />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <MeetingInfoSidebar meeting={meeting} inviteesList={inviteesList} />

@@ -18,7 +18,7 @@ class Meeting extends Model
         'basis' => 'Dasar Pelaksanaan Rapat',
         'opening' => 'Pembukaan',
         'directions' => 'Arahan Direktur, General Manager dan Paparan Manajer Finance & ICT serta Manajer SPRM',
-        'responses' => 'Tanggapan dan Arahan Dewan Komisaris',
+        'responses' => 'Tanggapan dan Arahan Komisaris',
         'decisions' => 'Keputusan Rapat',
     ];
 
@@ -115,7 +115,7 @@ class Meeting extends Model
     }
 
     /**
-     * Check whether the user holds internal Dewan Komisaris / Sekretariat access
+     * Check whether the user holds internal Komisaris / Sekretariat access
      * (Super Admin, Komisaris/Komite Audit, Auditor/Staf Sekretariat, or active PJS).
      */
     public static function userHasInternalMinutesAccess(?User $user): bool

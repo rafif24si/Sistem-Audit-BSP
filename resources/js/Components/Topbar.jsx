@@ -56,7 +56,7 @@ export default function Topbar({ onMenuClick }) {
 
                 <div className="hidden sm:flex items-center text-xs font-medium text-gray-600 bg-slate-100 px-3 py-1.5 rounded-full border border-gray-200">
                     <Building2 className="w-3.5 h-3.5 me-1.5 text-gray-500" />
-                    <span>Sistem Terintegrasi Komisaris</span>
+                    <span>Sistem Integrasi Komisaris</span>
                 </div>
             </div>
 

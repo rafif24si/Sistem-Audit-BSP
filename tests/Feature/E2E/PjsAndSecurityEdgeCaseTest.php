@@ -42,7 +42,7 @@ class PjsAndSecurityEdgeCaseTest extends TestCase
             'direction' => 'outgoing',
             'letter_type_code' => 'UM',
             'subject' => 'Surat Pengesahan Masa PJS Aktif',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'Direksi',
             'letter_date' => '2026-10-01',
             'confidentiality' => 'Biasa',
@@ -56,7 +56,7 @@ class PjsAndSecurityEdgeCaseTest extends TestCase
             'direction' => 'outgoing',
             'letter_type_code' => 'UM',
             'subject' => 'Surat Saat PJS Sudah Kedaluwarsa',
-            'sender' => 'Dewan Komisaris',
+            'sender' => 'Komisaris',
             'recipient' => 'Direksi',
             'letter_date' => '2026-10-02',
             'confidentiality' => 'Biasa',
@@ -91,7 +91,7 @@ class PjsAndSecurityEdgeCaseTest extends TestCase
         ])->assertRedirect(route('dispositions.index'));
 
         $this->actingAs($pjsAuditor)->post(route('kpis.store'), [
-            'title' => 'Indikator RKA oleh PJS Aktif',
+            'title' => 'Indikator KPI oleh PJS Aktif',
             'category' => 'Pengawasan',
             'target_value' => 100,
             'realization_value' => 80,
@@ -245,7 +245,7 @@ class PjsAndSecurityEdgeCaseTest extends TestCase
             'role' => 'auditor',
             'is_pjs' => false,
         ]);
-        $dept = Department::create(['code' => 'DK', 'name' => 'Dewan Komisaris']);
+        $dept = Department::create(['code' => 'DK', 'name' => 'Komisaris']);
         $docType = DocumentType::firstOrCreate(['code' => 'SOP'], ['name' => 'SOP', 'is_active' => true]);
 
         // 1. Mass Assignment Protection pada Update Profil: menyisipkan role='super_admin' & is_pjs=true harus diabaikan

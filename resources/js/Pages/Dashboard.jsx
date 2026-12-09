@@ -59,7 +59,7 @@ export default function Dashboard({
                 </div>
             }
         >
-            <Head title="Dashboard - Sistem Integrasi Dewan Komisaris PT BSP" />
+            <Head title="Dashboard - Sistem Integrasi Komisaris PT BSP" />
 
             <div className="space-y-6">
                 {/* Hero Greeting Card */}
@@ -76,7 +76,7 @@ export default function Dashboard({
                             Selamat Datang, {greetingName}!
                         </h1>
                         <p className="mt-2 text-sm text-emerald-100/90 leading-relaxed">
-                            Monitoring statistik persuratan, distribusi departemen, kepatuhan dokumen, agenda rapat, dan koordinasi pengawasan Dewan Komisaris PT Bumi Siak Pusako.
+                            Monitoring statistik persuratan, distribusi departemen, kepatuhan dokumen, agenda rapat, dan koordinasi pengawasan Komisaris PT Bumi Siak Pusako.
                         </p>
                     </div>
                 </div>
@@ -151,7 +151,7 @@ export default function Dashboard({
                             </div>
 
                             <div className="mt-3 pt-3 border-t border-gray-100 text-right">
-                                <span className="text-[11px] text-gray-400">Pembaruan realtime sistem Dewan Komisaris</span>
+                                <span className="text-[11px] text-gray-400">Pembaruan realtime sistem Komisaris</span>
                             </div>
                         </div>
                     )}

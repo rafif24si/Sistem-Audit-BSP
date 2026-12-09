@@ -95,7 +95,7 @@ export default function Index({ documents, departments = [], documentTypes = [],
                 </div>
             }
         >
-            <Head title="Dokumen Master SOP - Dewan Komisaris PT BSP" />
+            <Head title="Dokumen Master SOP - Komisaris PT BSP" />
 
             <div className="border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">
                 <nav className="flex space-x-6 overflow-x-auto">

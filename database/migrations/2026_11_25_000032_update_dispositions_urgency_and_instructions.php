@@ -19,7 +19,7 @@ return new class extends Migration
         // 3. Kunci ENUM final ke 3 sifat resmi: Biasa, Segera, Rahasia
         DB::statement("ALTER TABLE dispositions MODIFY COLUMN urgency ENUM('Biasa', 'Segera', 'Rahasia') NOT NULL DEFAULT 'Biasa'");
 
-        // 4. Pastikan 6 instruksi baku resmi Dewan Komisaris aktif di tabel disposition_instructions
+        // 4. Pastikan 6 instruksi baku resmi Komisaris aktif di tabel disposition_instructions
         $renameMap = [
             'Ditindaklanjuti' => 'Untuk Ditindaklanjuti',
             'Dibalas' => 'Untuk Dibalas',
@@ -42,7 +42,7 @@ return new class extends Migration
             ['name' => 'Untuk Dibalas', 'description' => 'Siapkan konsep surat balasan resmi.', 'order_index' => 3],
             ['name' => 'Untuk Dikoordinasikan', 'description' => 'Koordinasikan dengan divisi/komite/pihak terkait.', 'order_index' => 4],
             ['name' => 'Dipelajari', 'description' => 'Kaji substansi dokumen dan siapkan telaah/masukan.', 'order_index' => 5],
-            ['name' => 'Diarsipkan', 'description' => 'Simpan sebagai arsip resmi Sekretariat Dewan Komisaris.', 'order_index' => 6],
+            ['name' => 'Diarsipkan', 'description' => 'Simpan sebagai arsip resmi Sekretariat Komisaris.', 'order_index' => 6],
         ];
 
         foreach ($standardInstructions as $inst) {

@@ -2,7 +2,7 @@
     {
         "id": "dashboard",
         "title": "Dashboard Utama",
-        "subtitle": "Pusat pantauan statistik persuratan, dokumen, rapat, dan grafik kinerja Dewan Komisaris",
+        "subtitle": "Pusat pantauan statistik persuratan, dokumen, rapat, dan grafik kinerja Komisaris",
         "iconName": "LayoutDashboard",
         "routeName": "dashboard",
         "requiredPermission": null,
@@ -10,7 +10,7 @@
         "roles": [
             "Semua Peran"
         ],
-        "purpose": "Menyajikan ringkasan eksekutif kondisi administrasi Dewan Komisaris PT Bumi Siak Pusako secara langsung dalam satu layar, lengkap dengan grafik tren bulanan dan sebaran surat per unit kerja.",
+        "purpose": "Menyajikan ringkasan eksekutif kondisi administrasi Komisaris PT Bumi Siak Pusako secara langsung dalam satu layar, lengkap dengan grafik tren bulanan dan sebaran surat per unit kerja.",
         "workflow": [
             "Buka menu Dashboard setelah login untuk melihat 8 kartu statistik ringkasan sistem secara real-time.",
             "Gunakan Filter Statistik Grafik (Tahun, Bulan, dan Unit Kerja/Departemen) di atas area grafik untuk memfokuskan analisis periode tertentu.",
@@ -41,8 +41,8 @@
     },
     {
         "id": "kpis",
-        "title": "Target & Capaian Kinerja (RKA & KPI)",
-        "subtitle": "Pengelolaan indikator kinerja fleksibel RKA Dewan Komisaris & Komite Audit beserta bukti realisasi",
+        "title": "Target & Capaian Kinerja (KPI)",
+        "subtitle": "Pengelolaan indikator kinerja fleksibel KPI Komisaris & Komite Audit beserta bukti realisasi",
         "iconName": "Target",
         "routeName": "kpis.index",
         "requiredPermission": "read_kpi",
@@ -53,20 +53,20 @@
             "PIC Departemen",
             "Super Admin"
         ],
-        "purpose": "Mencatat dan memantau target serta capaian Rencana Kerja dan Anggaran (RKA) / Key Performance Indicator (KPI) secara dinamis tanpa batasan jumlah kartu indikator.",
+        "purpose": "Mencatat dan memantau target serta capaian Key Performance Indicator (KPI) secara dinamis tanpa batasan jumlah kartu indikator.",
         "workflow": [
             "Pilih Periode Tahun KPI pada bilah filter untuk melihat indikator tahunan yang sedang dipantau.",
-            "Pengelola RKA menambahkan indikator lewat tombol Tambah KPI dengan menentukan Kategori, Periode, Satuan Ukur, Nilai Target, dan Polaritas Target.",
+            "Pengelola KPI menambahkan indikator lewat tombol Tambah KPI dengan menentukan Kategori, Periode, Satuan Ukur, Nilai Target, dan Polaritas Target.",
             "Secara berkala klik Update Progres pada kartu KPI untuk memperbarui angka Realisasi, Catatan, dan mengunggah file bukti (Evidence), lalu cetak Report Summary PDF bila diperlukan."
         ],
         "glossary": [
             {
-                "term": "Indikator RKA/KPI Dinamis",
+                "term": "Indikator KPI Dinamis",
                 "definition": "Daftar kartu KPI tersusun otomatis mengikuti jumlah indikator yang diinput (dapat menampung 10 atau lebih indikator tanpa dibatasi 4 kotak tetap)."
             },
             {
                 "term": "Kategori KPI & Periode Tahun",
-                "definition": "Pengelompokan indikator (mis. Pengawasan, Tata Kelola) dan tahun RKA yang ditarik langsung dari Data Master agar konsisten."
+                "definition": "Pengelompokan indikator (mis. Pengawasan, Tata Kelola) dan tahun KPI yang ditarik langsung dari Data Master agar konsisten."
             },
             {
                 "term": "Satuan Ukur, Nilai Target & Realisasi",
@@ -83,7 +83,7 @@
         ],
         "outputs": [
             "Kartu progres KPI lengkap dengan persentase ketercapaian dan status evaluasi otomatis.",
-            "File unduhan Evidence (bukti pendukung) dan laporan PDF resmi Report Summary RKA/KPI ber-Kop Dewan Komisaris."
+            "File unduhan Evidence (bukti pendukung) dan laporan PDF resmi Report Summary KPI ber-Kop Komisaris."
         ]
     },
     {
@@ -123,7 +123,7 @@
             },
             {
                 "term": "Kerahasiaan: Terbatas (Badge Kuning)",
-                "definition": "Dokumen operasional internal perusahaan yang ditujukan untuk keperluan tata kelola unit kerja/Dewan Komisaris dan tidak untuk disebarluaskan keluar."
+                "definition": "Dokumen operasional internal perusahaan yang ditujukan untuk keperluan tata kelola unit kerja/Komisaris dan tidak untuk disebarluaskan keluar."
             },
             {
                 "term": "Kerahasiaan: Rahasia (Badge Oranye)",
@@ -141,7 +141,7 @@
     },
     {
         "id": "letters-internal",
-        "title": "Surat Internal Dewan Komisaris",
+        "title": "Surat Internal Komisaris",
         "subtitle": "Korespondensi masuk, keluar, dan tembusan antar-unit kerja di lingkungan internal PT BSP",
         "iconName": "Mail",
         "routeName": "letters.internal",
@@ -153,16 +153,16 @@
             "Staf Sekretariat",
             "PIC Dept (Sesuai Tujuan)"
         ],
-        "purpose": "Mencatat seluruh lalu lintas surat internal antara Dewan Komisaris, Komite Audit, Direksi, maupun unit kerja internal PT BSP lengkap dengan alur persetujuan dan penomoran resmi.",
+        "purpose": "Mencatat seluruh lalu lintas surat internal antara Komisaris, Komite Audit, Direksi, maupun unit kerja internal PT BSP lengkap dengan alur persetujuan dan penomoran resmi.",
         "workflow": [
             "Klik Catat Surat Internal lalu pilih Arah Surat (Masuk, Keluar, atau Tembusan), lengkapi Perihal, Asal/Tujuan, Tanggal Surat Aktual, dan wajib unggah lampiran file.",
             "Untuk Surat Keluar, konsep awal berstatus Menunggu Approval dan belum bernomor resmi sampai Komisaris/Pimpinan menekan tombol Setujui.",
-            "Setelah disetujui, sistem menerbitkan Nomor Surat Keluar otomatis sesuai format baku Dewan Komisaris; gunakan Filter Tahun Dinamis untuk menelusuri arsip lintas tahun."
+            "Setelah disetujui, sistem menerbitkan Nomor Surat Keluar otomatis sesuai format baku Komisaris; gunakan Filter Tahun Dinamis untuk menelusuri arsip lintas tahun."
         ],
         "glossary": [
             {
                 "term": "3 Arah Surat (Masuk, Keluar, Tembusan)",
-                "definition": "Masuk: surat ditujukan langsung ke Komisaris. Keluar: surat diterbitkan Dewan Komisaris. Tembusan (CC): salinan surat unit lain yang ditembuskan ke Dewan Komisaris untuk diketahui."
+                "definition": "Masuk: surat ditujukan langsung ke Komisaris. Keluar: surat diterbitkan Komisaris. Tembusan (CC): salinan surat unit lain yang ditembuskan ke Komisaris untuk diketahui."
             },
             {
                 "term": "Kode Jenis Surat (ST, PA, LHA, dll.)",
@@ -182,7 +182,7 @@
             },
             {
                 "term": "Tingkat Kerahasiaan Surat (Biasa, Terbatas, Rahasia, Sangat Rahasia)",
-                "definition": "Biasa (biru): terbuka sesuai izin baca surat. Terbatas (kuning): khusus lingkup Dewan Komisaris & unit terkait. Rahasia (oranye) & Sangat Rahasia (merah tebal): dilindungi Private Storage sehingga unduhan lampiran dibatasi khusus pejabat/admin berwenang atau PIC unit penerima sah."
+                "definition": "Biasa (biru): terbuka sesuai izin baca surat. Terbatas (kuning): khusus lingkup Komisaris & unit terkait. Rahasia (oranye) & Sangat Rahasia (merah tebal): dilindungi Private Storage sehingga unduhan lampiran dibatasi khusus pejabat/admin berwenang atau PIC unit penerima sah."
             }
         ],
         "outputs": [
@@ -213,7 +213,7 @@
         "glossary": [
             {
                 "term": "Lingkup Eksternal & Tembusan",
-                "definition": "Mencakup surat dari/ke instansi luar PT BSP maupun salinan surat eksternal antar-instansi yang ditembuskan ke Dewan Komisaris."
+                "definition": "Mencakup surat dari/ke instansi luar PT BSP maupun salinan surat eksternal antar-instansi yang ditembuskan ke Komisaris."
             },
             {
                 "term": "Status Tindak Lanjut (Follow-Up)",
@@ -229,7 +229,7 @@
             },
             {
                 "term": "Kerahasiaan: Biasa, Terbatas, Rahasia & Sangat Rahasia",
-                "definition": "Mengatur sensitivitas berkas eksternal (mis. surat BPK/SKK Migas): Biasa untuk umum internal, Terbatas untuk unit terkait, serta Rahasia dan Sangat Rahasia di Private Storage yang membatasi pengunduhan lampiran hanya bagi otoritas Dewan Komisaris & PIC departemen tujuan."
+                "definition": "Mengatur sensitivitas berkas eksternal (mis. surat BPK/SKK Migas): Biasa untuk umum internal, Terbatas untuk unit terkait, serta Rahasia dan Sangat Rahasia di Private Storage yang membatasi pengunduhan lampiran hanya bagi otoritas Komisaris & PIC departemen tujuan."
             }
         ],
         "outputs": [
@@ -250,7 +250,7 @@
             "Super Admin",
             "Staf & PIC Dept (Tindak Lanjut)"
         ],
-        "purpose": "Menyalurkan arahan resmi Dewan Komisaris atau Komite Audit atas suatu surat masuk/tembusan kepada penerima tugas secara cepat, terukur, dan terdokumentasi.",
+        "purpose": "Menyalurkan arahan resmi Komisaris atau Komite Audit atas suatu surat masuk/tembusan kepada penerima tugas secara cepat, terukur, dan terdokumentasi.",
         "workflow": [
             "Pimpinan menekan Terbitkan Disposisi, memilih Surat terkait, lalu membuka dropdown Diteruskan Kepada untuk mencentang satu atau banyak penerima (multi-penerima).",
             "Pilih Sifat Surat, Instruksi Pimpinan, Tenggat Waktu Penyelesaian, dan Catatan Arahan Khusus, lalu klik Terbitkan Disposisi.",
@@ -276,7 +276,7 @@
         ],
         "outputs": [
             "Notifikasi lonceng real-time ke seluruh akun penerima disposisi yang dipilih.",
-            "File Unduh PDF Lembar Disposisi Resmi ber-Kop Dewan Komisaris lengkap dengan status per penerima."
+            "File Unduh PDF Lembar Disposisi Resmi ber-Kop Komisaris lengkap dengan status per penerima."
         ]
     },
     {
@@ -293,7 +293,7 @@
             "Staf Sekretariat",
             "Peserta Undangan"
         ],
-        "purpose": "Mengatur jadwal rapat Dewan Komisaris dan Komite Audit (terjadwal maupun multi-hari), mendistribusikan email undangan beserta lampiran undangan fisik, dan memantau kehadiran RSVP.",
+        "purpose": "Mengatur jadwal rapat Komisaris dan Komite Audit (terjadwal maupun multi-hari), mendistribusikan email undangan beserta lampiran undangan fisik, dan memantau kehadiran RSVP.",
         "workflow": [
             "Klik Jadwalkan Rapat, isi Judul Agenda, Nomor Surat (opsional), Tanggal Mulai/Selesai & Jam, Mode Offline (Master Ruangan) atau Online (Platform & Tautan), serta pilih Peserta.",
             "Saat disimpan, status otomatis Terjadwal dan sistem mengirim Email Undangan (beserta file undangan fisik jika diunggah) lengkap dengan tombol RSVP ke seluruh peserta.",
@@ -318,7 +318,7 @@
             },
             {
                 "term": "Kerahasiaan Rapat (Biasa, Terbatas, Rahasia)",
-                "definition": "Biasa: terlihat oleh seluruh unit kerja termasuk PIC Departemen. Terbatas: khusus Dewan Komisaris/Komite, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Dewan Komisaris/Komite Audit/Sekretariat/PJS (disembunyikan dari PIC Departemen lain)."
+                "definition": "Biasa: terlihat oleh seluruh unit kerja termasuk PIC Departemen. Terbatas: khusus Komisaris/Komite, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Komisaris/Komite Audit/Sekretariat/PJS (disembunyikan dari PIC Departemen lain)."
             }
         ],
         "outputs": [
@@ -449,7 +449,7 @@
             },
             {
                 "term": "Keamanan Captcha Login",
-                "definition": "Verifikasi keamanan pada halaman Login untuk memastikan akses aplikasi dilakukan oleh pengguna sah Dewan Komisaris PT BSP."
+                "definition": "Verifikasi keamanan pada halaman Login untuk memastikan akses aplikasi dilakukan oleh pengguna sah Komisaris PT BSP."
             }
         ],
         "outputs": [
@@ -479,11 +479,11 @@
             },
             {
                 "question": "Apa perbedaan tingkat kerahasiaan Biasa, Terbatas, Rahasia, dan Sangat Rahasia?",
-                "answer": "Biasa (Biru): informasi umum perusahaan yang terbuka bagi seluruh pengguna berizin. Terbatas (Kuning): konsumsi internal unit kerja/peserta undangan terkait saja. Rahasia (Oranye): sensitif dan eksklusif bagi Dewan Komisaris, Komite Audit, Sekretariat, PJS aktif, atau unit pemilik/tujuan sah (PDF rapat ber-watermark RAHASIA). Sangat Rahasia (Merah Tebal): level tertinggi pada Dokumen Master SOP & Persuratan untuk dokumen strategis/investigasi dengan pembatasan ketat di Private Storage."
+                "answer": "Biasa (Biru): informasi umum perusahaan yang terbuka bagi seluruh pengguna berizin. Terbatas (Kuning): konsumsi internal unit kerja/peserta undangan terkait saja. Rahasia (Oranye): sensitif dan eksklusif bagi Komisaris, Komite Audit, Sekretariat, PJS aktif, atau unit pemilik/tujuan sah (PDF rapat ber-watermark RAHASIA). Sangat Rahasia (Merah Tebal): level tertinggi pada Dokumen Master SOP & Persuratan untuk dokumen strategis/investigasi dengan pembatasan ketat di Private Storage."
             },
             {
                 "question": "Apakah saya bisa mengunduh E-Book Panduan Sistem ini sebagai file PDF?",
-                "answer": "Ya. Klik tombol \"Unduh PDF\" di pojok kanan atas halaman panduan ini untuk langsung menyimpan salinan dokumen E-Book Panduan Sistem ber-Kop Dewan Komisaris PT BSP dalam format PDF ke perangkat Anda."
+                "answer": "Ya. Klik tombol \"Unduh PDF\" di pojok kanan atas halaman panduan ini untuk langsung menyimpan salinan dokumen E-Book Panduan Sistem ber-Kop Komisaris PT BSP dalam format PDF ke perangkat Anda."
             }
         ]
     }

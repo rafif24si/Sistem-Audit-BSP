@@ -61,7 +61,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                 meeting_date_end: '',
                 start_time: '09:00',
                 end_time: '11:00',
-                location: meetingRooms[0]?.name || 'Ruang Rapat Dewan Komisaris Lt. 6',
+                location: meetingRooms[0]?.name || 'Ruang Rapat Komisaris Lt. 6',
                 invitees: [],
                 confidentiality: 'Terbatas',
                 status: 'Terjadwal',
@@ -73,7 +73,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
 
     if (!isOpen) return null;
 
-    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat Dewan Komisaris Lt. 6';
+    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat Komisaris Lt. 6';
     const handleModeChange = (newMode) => {
         if (newMode === 'Offline') {
             setData((prev) => ({
@@ -133,7 +133,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                         <TextInput
                             id="title"
                             value={data.title}
-                            placeholder="Contoh: Rapat Evaluasi Kinerja Triwulan Dewan Komisaris"
+                            placeholder="Contoh: Rapat Evaluasi Kinerja Triwulan Komisaris"
                             className="mt-1 block w-full"
                             onChange={(e) => setData('title', e.target.value)}
                             required
@@ -157,7 +157,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                                 <>
                                     <option value="Entry Meeting">Entry Meeting</option>
                                     <option value="Exit Meeting">Exit Meeting</option>
-                                    <option value="Rapat Internal Dewan Komisaris">Rapat Internal Dewan Komisaris</option>
+                                    <option value="Rapat Internal Komisaris">Rapat Internal Komisaris</option>
                                     <option value="Rapat Pimpinan">Rapat Pimpinan</option>
                                 </>
                             )}

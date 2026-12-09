@@ -1,11 +1,11 @@
-# Database Schema - Sistem Integrasi Dewan Komisaris PT BSP (MySQL Laragon)
+# Database Schema - Sistem Integrasi Komisaris PT BSP (MySQL Laragon)
 
 *Catatan Penting: Seluruh tabel utama di bawah ini wajib menyertakan `$table->timestamps();` dan `$table->softDeletes();` (kecuali `activity_logs` dan tabel pivot/log kehadiran).*
 
 ## 1. Tabel `departments` (Master Unit Kerja / Departemen PT BSP)
 - `id`: bigint unsigned, PK
 - `code`: varchar(20), unique (Contoh: `KOMISARIS`, `KOMITE_AUDIT`, `SPI`, `QHSE`, `FIN&ICT`, `HCM`, `SCM`, `OPS`, `CORSEC`)
-- `name`: varchar(255) (Contoh: `Sekretariat Dewan Komisaris`, `Komite Audit`, `Internal Audit (SPI)`)
+- `name`: varchar(255) (Contoh: `Sekretariat Komisaris`, `Komite Audit`, `Internal Audit (SPI)`)
 - `timestamps` & `softDeletes`
 
 ## 2. Tabel `users` (Akun Kredensial Pengguna Sistem)
@@ -41,7 +41,7 @@
 - `agenda_number`: varchar(100), nullable (Nomor agenda khusus surat masuk/tembusan)
 - `letter_number`: varchar(100), unique (Nomor surat resmi / auto-generated untuk surat keluar. Untuk masuk/tembusan diisi manual)
 - `scope`: enum('internal', 'external') (Internal: lingkup dalam perusahaan; Eksternal: pihak luar seperti BPK, Inspektorat, SKK Migas)
-- `direction`: enum('incoming', 'outgoing', 'cc') *(Revisi Fase 19: Menambahkan `cc` / Surat Tembusan kepada Dewan Komisaris)*
+- `direction`: enum('incoming', 'outgoing', 'cc') *(Revisi Fase 19: Menambahkan `cc` / Surat Tembusan kepada Komisaris)*
 - `letter_type_code`: enum('ST', 'PA', 'DT', 'KF', 'TL', 'KS', 'KP', 'UM', 'LHA', 'LAP'), nullable
 - `subject`: varchar(255) (Perihal surat)
 - `sender`: varchar(255) (Asal surat)
@@ -93,7 +93,7 @@
 - `minutes_basis`: longText, nullable (Poin II E-Notulen: Dasar Pelaksanaan Rapat)
 - `minutes_opening`: longText, nullable (Poin III E-Notulen: Pembukaan)
 - `minutes_directions`: longText, nullable (Poin IV E-Notulen: Arahan Direktur, GM & Paparan Manajer)
-- `minutes_responses`: longText, nullable (Poin V E-Notulen: Tanggapan dan Arahan Dewan Komisaris)
+- `minutes_responses`: longText, nullable (Poin V E-Notulen: Tanggapan dan Arahan Komisaris)
 - `minutes_decisions`: longText, nullable (Poin VI E-Notulen: Keputusan Rapat)
 - `minutes_point_titles`: json, nullable (Judul kustom opsional untuk Poin I–VI E-Notulen; fallback ke judul baku default jika kosong)
 - `additional_minutes_points`: json, nullable (Daftar poin pembahasan tambahan dinamis mulai Poin VII dst. berisi `[{title, content}]`)
@@ -115,7 +115,7 @@
 - `ip_address`: varchar(45), nullable
 - `created_at`: timestamp
 
-## 8. Tabel `kpis` (Pencatatan Target & Capaian RKA / KPI Dewan Komisaris)
+## 8. Tabel `kpis` (Pencatatan Target & Capaian KPI Komisaris)
 - `id`: bigint unsigned, PK
 - `title`: varchar(255)
 - `category`: varchar(255) (Dinamis dari `kpi_categories`)
@@ -158,7 +158,7 @@
 - `position`: varchar(255), nullable
 - `timestamps` & `softDeletes`
 
-## 13. Tabel `kpi_periods` (Data Master Periode/Tahun RKA & KPI)
+## 13. Tabel `kpi_periods` (Data Master Periode/Tahun KPI)
 - `id`: bigint unsigned, PK
 - `year`: varchar(10), unique
 - `is_active`: boolean, default: true

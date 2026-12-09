@@ -70,7 +70,7 @@ export default function MinutesIndex({
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">E-Notulen</h2>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Repositori terpadu seluruh risalah rapat selesai &amp; pencatatan arsip notulen rapat lampau Dewan Komisaris
+                            Repositori terpadu seluruh risalah rapat selesai &amp; pencatatan arsip notulen rapat lampau Komisaris
                         </p>
                     </div>
                     {canCreateArchive && (
@@ -86,7 +86,7 @@ export default function MinutesIndex({
                 </div>
             }
         >
-            <Head title="E-Notulen - Dewan Komisaris PT BSP" />
+            <Head title="E-Notulen - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

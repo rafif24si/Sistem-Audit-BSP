@@ -39,7 +39,7 @@ return new class extends Migration
             ]);
         };
 
-        $komisarisId = $ensureDept('KOMISARIS', 'Sekretariat Dewan Komisaris');
+        $komisarisId = $ensureDept('KOMISARIS', 'Sekretariat Komisaris');
         $ensureDept('KOMITE_AUDIT', 'Komite Audit');
 
         $internalRoles = ['super_admin', 'manager_spi', 'auditor', 'komite_audit'];

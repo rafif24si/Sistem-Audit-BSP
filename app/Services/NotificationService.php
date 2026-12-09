@@ -164,7 +164,7 @@ class NotificationService
         $disposition->loadMissing(['letter', 'sender']);
         $letterNum = $disposition->letter?->letter_number ?? '-';
         $subject = $disposition->letter?->subject ?? '';
-        $senderName = $disposition->sender?->name ?? 'Dewan Komisaris';
+        $senderName = $disposition->sender?->name ?? 'Komisaris';
         $dueText = $disposition->due_date ? Carbon::parse($disposition->due_date)->format('d/m/Y') : '-';
 
         $recipients = User::whereIn('id', array_unique($recipientUserIds))->get();

@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>E-Book Panduan Penggunaan Sistem - Dewan Komisaris PT BSP</title>
+    <title>E-Book Panduan Penggunaan Sistem - Komisaris PT BSP</title>
     <style>
         @page {
             margin: 145px 42px 50px 42px;
@@ -204,7 +204,7 @@
                     @endif
                 </td>
                 <td width="68%" align="center" valign="middle" style="width: 68%; text-align: center; vertical-align: middle;">
-                    <span style="font-size: 13pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">DEWAN KOMISARIS</span>
+                    <span style="font-size: 13pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">KOMISARIS</span>
                     <div style="font-size: 10.5pt; font-weight: bold; color: #000000; margin-top: 1px;">PT BUMI SIAK PUSAKO</div>
                     <div style="font-size: 8.5pt; font-weight: normal; line-height: 1.35; margin-top: 2px; color: #000000;">
                         Gedung Surya Dumai Lt. 6 Jalan Jendral Sudirman No. 395, Pekanbaru 28116<br>
@@ -226,7 +226,7 @@
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none;">
             <tr>
                 <td width="62%" align="left">
-                    Sistem Integrasi Dewan Komisaris PT BSP | E-Book Panduan Penggunaan Sistem
+                    Sistem Integrasi Komisaris PT BSP | E-Book Panduan Penggunaan Sistem
                 </td>
                 <td width="38%" align="right">
                     Diunduh pada: {{ $downloadedAt }}
@@ -238,7 +238,7 @@
     <!-- JUDUL DOKUMEN -->
     <div class="title-block">
         <div class="doc-title">E-Book Panduan Penggunaan Sistem</div>
-        <div class="doc-subtitle">Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako</div>
+        <div class="doc-subtitle">Sistem Integrasi Komisaris PT Bumi Siak Pusako</div>
         <div class="doc-meta">
             Total Bab Tersedia: {{ $totalChapters }} Bab &nbsp;|&nbsp; Diunduh oleh: {{ $downloadedBy }}
         </div>

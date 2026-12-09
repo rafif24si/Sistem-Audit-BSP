@@ -1,4 +1,4 @@
-# Implementation Roadmap (TODO List) - Sistem Integrasi Dewan Komisaris PT BSP
+# Implementation Roadmap (TODO List) - Sistem Integrasi Komisaris PT BSP
 
 Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execute -> Verify -> Commit):
 
@@ -93,9 +93,9 @@ Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execut
 - [x] Buat `Common/FilterBar.jsx` (dengan tombol **Reset Filter**), `Common/ActionButtons.jsx`, dan `Common/DataTable.jsx`.
 - [x] Refactor seluruh halaman modul utama menggunakan komponen reusable tersebut dan verifikasi `npm run build`.
 
-## Fase 19: Transformasi Identitas Dewan Komisaris, Surat Tembusan, Disposisi Multi-Tujuan, RSVP Rapat & Penyesuaian RKA (Hasil Demo Komite Audit & Mentor)
-- [x] **Rebranding Identitas Sistem (SPI -> Dewan Komisaris):**
-  - Ubah seluruh teks identitas aplikasi dari "Sistem Integrasi SPI" / "Super Admin SPI" menjadi **"Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako"** / **"Super Administrator Komisaris"** (termasuk sapaan di `Dashboard.jsx`, `Sidebar.jsx`, `Topbar.jsx`, `Login.jsx`, `<Head title>`, dan kop PDF/email). Pertahankan SPI sebagai salah satu unit di Master Departemen.
+## Fase 19: Transformasi Identitas Komisaris, Surat Tembusan, Disposisi Multi-Tujuan, RSVP Rapat & Penyesuaian KPI (Hasil Demo Komite Audit & Mentor)
+- [x] **Rebranding Identitas Sistem (SPI -> Komisaris):**
+  - Ubah seluruh teks identitas aplikasi dari "Sistem Integrasi SPI" / "Super Admin SPI" menjadi **"Sistem Integrasi Komisaris PT Bumi Siak Pusako"** / **"Super Administrator Komisaris"** (termasuk sapaan di `Dashboard.jsx`, `Sidebar.jsx`, `Topbar.jsx`, `Login.jsx`, `<Head title>`, dan kop PDF/email). Pertahankan SPI sebagai salah satu unit di Master Departemen.
 - [x] **Modul Persuratan - Penambahan Opsi Surat Tembusan (`cc`):**
   - Buat migration untuk memperbarui kolom `direction` pada tabel `letters` agar mendukung 3 opsi: `incoming` (Masuk), `outgoing` (Keluar), dan `cc` (Tembusan).
   - Perbarui `LetterRequest`, `LetterController`, `LetterMainFields.jsx`, `Letters/Internal.jsx`, `Letters/External.jsx`, dan `StatusBadge.jsx` agar surat tembusan ke Komisaris dapat dicatat dan difilter.
@@ -103,13 +103,13 @@ Kerjakan daftar di bawah ini secara berurutan (1 kotak per siklus Plan -> Execut
   - Buat migration tabel pivot `disposition_recipients` (`disposition_id`, `user_id`, `status`, `completion_notes`, `completed_at`) agar input `Diteruskan Kepada` mendukung pemilihan banyak penerima sekaligus (5–7 tujuan).
   - Buat migration untuk mengubah opsi `urgency` pada tabel `dispositions` dari `Kilat` menjadi **`Biasa`**, **`Segera`**, dan **`Rahasia`**, lalu perbarui form, filter, dan badge warna.
   - Perbaiki pengiriman notifikasi lonceng (`NotificationService`) agar seluruh penerima disposisi menerima notifikasi secara akurat tanpa bug.
-  - Buat route `GET /dispositions/{disposition}/pdf`, method `exportPdf`, dan template `resources/views/pdf/disposition.blade.php` ber-kop Dewan Komisaris siap cetak, serta tombol **Unduh PDF** di UI Disposisi.
+  - Buat route `GET /dispositions/{disposition}/pdf`, method `exportPdf`, dan template `resources/views/pdf/disposition.blade.php` ber-kop Komisaris siap cetak, serta tombol **Unduh PDF** di UI Disposisi.
 - [x] **Modul Manajemen Rapat (Konfirmasi Kehadiran RSVP & Lampiran Undangan Fisik):**
   - Buat migration tabel `meeting_attendances` (`meeting_id`, `email`, `name`, `status` enum `pending`/`attending`/`declined`, `token`, `responded_at`).
   - Perbarui `MeetingInvitationMail` dan `MeetingUpdatedMail` agar **melampirkan file fisik undangan (`attachment_path`)** ke email serta menampilkan tombol interaktif **Hadir** dan **Tidak Hadir** berbasis token (`GET /meetings/rsvp/{token}/{status}`).
   - Tampilkan daftar status kehadiran RSVP peserta (`Hadir`, `Tidak Hadir`, `Menunggu Konfirmasi`) pada `Pages/Meetings/Show.jsx` dan `MeetingDetailModal.jsx`, serta kirim notifikasi ke pembuat rapat jika peserta memilih *Tidak Hadir*.
-- [x] **Modul Target & Capaian Kinerja (RKA Dewan Komisaris):**
-  - Sesuaikan label halaman `Pages/Kpis/Index.jsx` ke konteks **Target & Capaian Kinerja (RKA Dewan Komisaris & Komite Audit)** dan pastikan tampilan grid kartu indikator 100% dinamis (mampu menampilkan 10+ indikator tanpa batasan 4 kotak).
+- [x] **Modul Target & Capaian Kinerja (KPI Komisaris):**
+  - Sesuaikan label halaman `Pages/Kpis/Index.jsx` ke konteks **Target & Capaian Kinerja (KPI Komisaris & Komite Audit)** dan pastikan tampilan grid kartu indikator 100% dinamis (mampu menampilkan 10+ indikator tanpa batasan 4 kotak).
 - [x] **Verifikasi Akhir:** Jalankan `php artisan migrate`, pastikan seluruh notifikasi dan cetak PDF berfungsi normal, lalu jalankan `npm run build` tanpa error.
 
 ## Fase 20: Pemisahan Menu Sidebar E-Notulen & Risalah + Arsip Rapat Lampau Hybrid (Upload File & Ketik Manual 6 Poin)

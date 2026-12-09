@@ -93,7 +93,7 @@ export default function PjsAssignmentCard({ user }) {
                             onChange={(e) => setData('pjs_role', e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-xs font-semibold"
                         >
-                            <option value="manager_spi">Pimpinan / Komite Audit (Dewan Komisaris)</option>
+                            <option value="manager_spi">Pimpinan / Komite Audit (Komisaris)</option>
                         </select>
                         <InputError message={errors.pjs_role} className="mt-1" />
                     </div>

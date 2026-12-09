@@ -56,7 +56,7 @@ class GuideEbookTest extends TestCase
             $this->assertStringContainsString('application/pdf', (string) $response->headers->get('content-type'));
             $this->assertStringContainsString('attachment', (string) $response->headers->get('content-disposition'));
             $this->assertStringContainsString(
-                'E-Book_Panduan_Sistem_Dewan_Komisaris_PT_BSP.pdf',
+                'E-Book_Panduan_Sistem_Komisaris_PT_BSP.pdf',
                 (string) $response->headers->get('content-disposition')
             );
 

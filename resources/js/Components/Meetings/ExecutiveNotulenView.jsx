@@ -20,7 +20,7 @@ export default function ExecutiveNotulenView({ meeting }) {
         {
             num: 1,
             key: 'attendees',
-            value: meeting.minutes_attendees || 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
+            value: meeting.minutes_attendees || 'Rapat dihadiri oleh Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
         },
         { num: 2, key: 'basis', value: meeting.minutes_basis || '-' },
         { num: 3, key: 'opening', value: meeting.minutes_opening || '-' },

@@ -69,7 +69,7 @@ export default function Internal({ letters, departments = [], employees = [], se
             header={
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Internal Dewan Komisaris</h2>
+                        <h2 className="text-xl font-bold text-gray-900 leading-tight">Surat Internal Komisaris</h2>
                         <p className="text-xs text-gray-500 mt-0.5">Pencatatan korespondensi surat masuk, keluar &amp; tembusan antar departemen internal PT BSP</p>
                     </div>
                     {canCreate && (
@@ -84,7 +84,7 @@ export default function Internal({ letters, departments = [], employees = [], se
                 </div>
             }
         >
-            <Head title="Surat Internal - Dewan Komisaris PT BSP" />
+            <Head title="Surat Internal - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

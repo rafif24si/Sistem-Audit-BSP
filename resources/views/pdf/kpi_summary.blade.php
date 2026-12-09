@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Ringkasan Capaian Kinerja (RKA) Dewan Komisaris - Tahun {{ $year }}</title>
+    <title>Laporan Ringkasan Capaian Kinerja (KPI) Komisaris - Tahun {{ $year }}</title>
     <style>
         @page {
             margin: 150px 45px 50px 45px;
@@ -135,7 +135,7 @@
                     @endif
                 </td>
                 <td width="68%" align="center" valign="middle" style="width: 68%; text-align: center; vertical-align: middle;">
-                    <span style="font-size: 13.5pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">DEWAN KOMISARIS</span>
+                    <span style="font-size: 13.5pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">KOMISARIS</span>
                     <div style="font-size: 11pt; font-weight: bold; color: #000000; margin-top: 1px;">PT BUMI SIAK PUSAKO</div>
                     <div style="font-size: 9pt; font-weight: normal; line-height: 1.35; margin-top: 2px; color: #000000;">
                         Gedung Surya Dumai Lt. 6 Jalan Jendral Sudirman No. 395, Pekanbaru 28116<br>
@@ -157,7 +157,7 @@
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none;">
             <tr>
                 <td width="60%" align="left">
-                    Sistem Integrasi Dewan Komisaris PT BSP | Dokumen Resmi Eksekutif
+                    Sistem Integrasi Komisaris PT BSP | Dokumen Resmi Eksekutif
                 </td>
                 <td width="40%" align="right">
                     Dicetak pada: {{ $printedAt }}
@@ -168,8 +168,8 @@
 
     <!-- TITLE & METADATA -->
     <div class="title-block">
-        <div class="doc-title">Laporan Ringkasan Capaian Kinerja (RKA)</div>
-        <div class="doc-subtitle">Dewan Komisaris &amp; Komite Audit PT Bumi Siak Pusako</div>
+        <div class="doc-title">Laporan Ringkasan Capaian Kinerja (KPI)</div>
+        <div class="doc-subtitle">Komisaris &amp; Komite Audit PT Bumi Siak Pusako</div>
         <div class="doc-period">Periode Evaluasi: Tahun Kalender {{ $year }}</div>
     </div>
 
@@ -235,7 +235,7 @@
     </table>
 
     <!-- SECTION II: RINCIAN CAPAIAN SELURUH INDIKATOR -->
-    <div class="section-header">II. Rincian Capaian Seluruh Indikator Kinerja (RKA)</div>
+    <div class="section-header">II. Rincian Capaian Seluruh Indikator Kinerja (KPI)</div>
     <table class="formal-table" cellpadding="0" cellspacing="0">
         <thead>
             <tr>
@@ -291,10 +291,10 @@
                 </td>
                 <td class="signature-cell" style="width: 50%;">
                     <div>Pekanbaru, {{ now()->locale('id')->isoFormat('D MMMM Y') }}</div>
-                    <div style="font-weight: bold; margin-top: 3px; color: #000000;">Dewan Komisaris / Komite Audit</div>
+                    <div style="font-weight: bold; margin-top: 3px; color: #000000;">Komisaris / Komite Audit</div>
                     <div style="font-weight: bold; color: #000000;">PT Bumi Siak Pusako</div>
                     <div style="height: 60px;"></div>
-                    <div style="font-weight: bold; text-decoration: underline; color: #000000;">Pimpinan Dewan Komisaris</div>
+                    <div style="font-weight: bold; text-decoration: underline; color: #000000;">Komisaris PT Bumi Siak Pusako</div>
                     <div style="font-size: 8.5pt; color: #222222;">NIP / Jabatan Resmi</div>
                 </td>
             </tr>

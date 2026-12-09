@@ -66,14 +66,14 @@ export default function MeetingDateTimeSection({ data, setData, errors, isEdit =
                         onChange={(e) => setData('confidentiality', e.target.value)}
                         className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                     >
-                        <option value="Terbatas">Terbatas (Bawaan Dewan Komisaris)</option>
+                        <option value="Terbatas">Terbatas (Bawaan Komisaris)</option>
                         <option value="Biasa">Biasa</option>
                         <option value="Rahasia">Rahasia</option>
                     </select>
                     <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
                         {data.confidentiality === 'Biasa' && 'Terbuka. Dapat diakses oleh seluruh unit kerja / departemen termasuk PIC Departemen.'}
-                        {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Dewan Komisaris, Komite Audit, dan Staf Sekretariat / Auditor (dicetak dengan watermark RAHASIA; PIC Departemen tidak dapat mengakses).'}
-                        {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Hanya dapat diakses oleh internal Dewan Komisaris, Komite Audit, Staf Sekretariat, dan peserta yang terdaftar pada undangan ini.'}
+                        {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Komisaris, Komite Audit, dan Staf Sekretariat / Auditor (dicetak dengan watermark RAHASIA; PIC Departemen tidak dapat mengakses).'}
+                        {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Hanya dapat diakses oleh internal Komisaris, Komite Audit, Staf Sekretariat, dan peserta yang terdaftar pada undangan ini.'}
                     </p>
                 </div>
                 {isEdit && (

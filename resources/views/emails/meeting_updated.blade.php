@@ -28,7 +28,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $isCancelled ? 'Pemberitahuan Pembatalan Rapat' : 'Ralat Undangan Rapat' }} - Dewan Komisaris PT Bumi Siak Pusako</title>
+    <title>{{ $isCancelled ? 'Pemberitahuan Pembatalan Rapat' : 'Ralat Undangan Rapat' }} - Komisaris PT Bumi Siak Pusako</title>
     <style>
         body {
             font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -206,7 +206,7 @@
                 <img src="{{ $message->embed(public_path('images/logo.png')) }}" alt="Logo PT Bumi Siak Pusako" />
             @endif
             <h1>PT BUMI SIAK PUSAKO</h1>
-            <p>Dewan Komisaris &bull; Sistem Integrasi Dewan Komisaris</p>
+            <p>Komisaris &bull; Sistem Integrasi Komisaris</p>
         </div>
 
         <!-- Main Content -->
@@ -237,9 +237,9 @@
 
             <p style="font-size: 13px; line-height: 1.6; color: #334155;">
                 @if($isCancelled)
-                    Dengan hormat, Sekretariat Dewan Komisaris PT Bumi Siak Pusako menyampaikan informasi pembatalan untuk agenda rapat berikut:
+                    Dengan hormat, Sekretariat Komisaris PT Bumi Siak Pusako menyampaikan informasi pembatalan untuk agenda rapat berikut:
                 @else
-                    Dengan hormat, Sekretariat Dewan Komisaris PT Bumi Siak Pusako menyampaikan ralat informasi untuk agenda rapat berikut:
+                    Dengan hormat, Sekretariat Komisaris PT Bumi Siak Pusako menyampaikan ralat informasi untuk agenda rapat berikut:
                 @endif
             </p>
 
@@ -381,7 +381,7 @@
 
             <div style="margin-top: 28px; font-size: 13px; color: #334155;">
                 Hormat kami,<br>
-                <strong>Sekretariat Dewan Komisaris</strong><br>
+                <strong>Sekretariat Komisaris</strong><br>
                 <span>PT Bumi Siak Pusako</span>
             </div>
         </div>
@@ -393,7 +393,7 @@
             Gedung Surya Dumai Lt. 4, 6 & 8, Jl. Jend. Sudirman No. 395, Pekanbaru, Riau 28116<br>
             Telp: (62-761) 855-764 &bull; Email: helpdesk@bsp.co.id &bull; Website: ptbsp.id<br>
             <span style="font-size: 10px; color: #94a3b8; display: block; margin-top: 8px;">
-                Email ini dibuat dan dikirim secara otomatis oleh Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako. Mohon tidak membalas langsung ke alamat ini.
+                Email ini dibuat dan dikirim secara otomatis oleh Sistem Integrasi Komisaris PT Bumi Siak Pusako. Mohon tidak membalas langsung ke alamat ini.
             </span>
         </div>
     </div>

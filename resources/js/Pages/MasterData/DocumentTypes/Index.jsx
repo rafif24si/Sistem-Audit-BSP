@@ -44,7 +44,7 @@ export default function Index({ documentTypes, filters }) {
                 </div>
             }
         >
-            <Head title="Master Tipe Dokumen - Dewan Komisaris PT BSP" />
+            <Head title="Master Tipe Dokumen - Komisaris PT BSP" />
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <div className="relative max-w-md">

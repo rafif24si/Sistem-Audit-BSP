@@ -11,9 +11,9 @@ const FIXED_POINTS = [
         key: 'attendees',
         field: 'minutes_attendees',
         rows: 3,
-        description: 'Keterangan kehadiran pejabat, dewan komisaris, direksi, maupun tim terkait.',
-        placeholder: 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
-        templateText: 'Rapat dihadiri oleh Dewan Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
+        description: 'Keterangan kehadiran pejabat, komisaris, direksi, maupun tim terkait.',
+        placeholder: 'Rapat dihadiri oleh Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
+        templateText: 'Rapat dihadiri oleh Komisaris, Direktur dan Pejabat atau Fungsi terkait sebagaimana daftar dan undangan terlampir.',
     },
     {
         num: 2,
@@ -44,8 +44,8 @@ const FIXED_POINTS = [
         key: 'responses',
         field: 'minutes_responses',
         rows: 5,
-        description: 'Evaluasi, tanggapan pengawasan, dan arahan strategis dari Dewan Komisaris.',
-        placeholder: 'Tuliskan evaluasi, tanggapan, dan arahan Dewan Komisaris di sini...',
+        description: 'Evaluasi, tanggapan pengawasan, dan arahan strategis dari Komisaris.',
+        placeholder: 'Tuliskan evaluasi, tanggapan, dan arahan Komisaris di sini...',
     },
     {
         num: 6,
@@ -123,7 +123,7 @@ export default function ExecutiveNotulenForm({ data, setData, errors, processing
                     type="text"
                     value={data.sub_agenda || ''}
                     onChange={(e) => setData('sub_agenda', e.target.value)}
-                    placeholder="Contoh: Pembahasan Rencana Kerja & Anggaran Triwulan IV"
+                    placeholder="Contoh: Pembahasan Evaluasi KPI Triwulan IV"
                     className="w-full text-sm"
                 />
                 <InputError message={errors.sub_agenda} className="mt-1" />

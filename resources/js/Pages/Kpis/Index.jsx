@@ -62,12 +62,12 @@ export default function Index({
                         Target &amp; Capaian Kinerja
                     </h2>
                     <p className="text-xs text-gray-500 mt-0.5">
-                        Pengelolaan indikator kinerja RKA Dewan Komisaris &amp; Komite Audit serta monitoring realisasi capaian tahunan
+                        Pengelolaan indikator kinerja KPI Komisaris &amp; Komite Audit serta monitoring realisasi capaian tahunan
                     </p>
                 </div>
             }
         >
-            <Head title="Target & Capaian Kinerja (RKA) - Dewan Komisaris PT BSP" />
+            <Head title="Target & Capaian Kinerja (KPI) - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

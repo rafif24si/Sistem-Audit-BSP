@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Konfirmasi Kehadiran Rapat — Dewan Komisaris PT Bumi Siak Pusako</title>
+    <title>Konfirmasi Kehadiran Rapat — Komisaris PT Bumi Siak Pusako</title>
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}?v=2">
     <style>
         body {
@@ -187,21 +187,21 @@
             @if(file_exists(public_path('images/logo.png')))
                 <img src="{{ asset('images/logo.png') }}" alt="Logo PT Bumi Siak Pusako" class="header-logo">
             @endif
-            <h1>DEWAN KOMISARIS PT BUMI SIAK PUSAKO</h1>
-            <p>Sistem Integrasi Dewan Komisaris &bull; Konfirmasi Kehadiran (RSVP)</p>
+            <h1>KOMISARIS PT BUMI SIAK PUSAKO</h1>
+            <p>Sistem Integrasi Komisaris &bull; Konfirmasi Kehadiran (RSVP)</p>
         </div>
         <div class="body">
             @if($attendance->status === 'attending')
                 <div class="status-badge badge-attending">&#10003; Konfirmasi: HADIR</div>
                 <h2 style="margin: 0 0 8px; font-size: 18px; color: #0f172a;">Terima Kasih Atas Konfirmasi Anda</h2>
                 <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6;">
-                    Status kehadiran Anda sebagai <strong>Hadir</strong> telah tercatat secara otomatis di Sekretariat Dewan Komisaris.
+                    Status kehadiran Anda sebagai <strong>Hadir</strong> telah tercatat secara otomatis di Sekretariat Komisaris.
                 </p>
             @else
                 <div class="status-badge badge-declined">&#10007; Konfirmasi: TIDAK HADIR</div>
                 <h2 style="margin: 0 0 8px; font-size: 18px; color: #0f172a;">Konfirmasi Ketidakhadiran Tercatat</h2>
                 <p style="margin: 0; font-size: 13px; color: #475569; line-height: 1.6;">
-                    Pemberitahuan bahwa Anda <strong>Berhalangan Hadir</strong> telah dicatat dan diteruskan ke Sekretariat Dewan Komisaris.
+                    Pemberitahuan bahwa Anda <strong>Berhalangan Hadir</strong> telah dicatat dan diteruskan ke Sekretariat Komisaris.
                 </p>
             @endif
 
@@ -272,7 +272,7 @@
             </div>
         </div>
         <div class="footer">
-            &copy; {{ date('Y') }} Sekretariat Dewan Komisaris PT Bumi Siak Pusako. Anda dapat menutup halaman ini.
+            &copy; {{ date('Y') }} Sekretariat Komisaris PT Bumi Siak Pusako. Anda dapat menutup halaman ini.
         </div>
     </div>
 </body>

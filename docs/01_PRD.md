@@ -1,14 +1,14 @@
-# Product Requirements Document (PRD) - Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako
+# Product Requirements Document (PRD) - Sistem Integrasi Komisaris PT Bumi Siak Pusako
 
 ## 1. Ringkasan Proyek
-- **Nama Aplikasi:** Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako.
-- **Bentuk Aplikasi:** Aplikasi Web Internal berbentuk Dashboard Admin (Bukan Landing Page publik) khusus untuk tata kelola administrasi Sekretariat / Dewan Komisaris dan Komite Audit.
-- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar/tembusan, pemantauan disposisi pimpinan, pendataan jadwal dan notulen rapat Dewan Komisaris/Direksi (termasuk arsip notulen lampau), serta pemantauan capaian RKA masih terpisah-pisah dan belum terstandarisasi secara digital.
-- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal & RSVP Kehadiran), Repositori E-Notulen & Risalah (Hybrid Upload File & Ketik Manual), serta Pemantauan Target Kinerja (RKA/KPI) dalam satu ekosistem yang aman dan terlacak.
+- **Nama Aplikasi:** Sistem Integrasi Komisaris PT Bumi Siak Pusako.
+- **Bentuk Aplikasi:** Aplikasi Web Internal berbentuk Dashboard Admin (Bukan Landing Page publik) khusus untuk tata kelola administrasi Sekretariat / Komisaris dan Komite Audit.
+- **Masalah Utama:** Pengelolaan dokumen pedoman (SOP), pencatatan surat masuk/keluar/tembusan, pemantauan disposisi pimpinan, pendataan jadwal dan notulen rapat Komisaris/Direksi (termasuk arsip notulen lampau), serta pemantauan capaian KPI masih terpisah-pisah dan belum terstandarisasi secara digital.
+- **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal & RSVP Kehadiran), Repositori E-Notulen & Risalah (Hybrid Upload File & Ketik Manual), serta Pemantauan Target Kinerja (KPI) dalam satu ekosistem yang aman dan terlacak.
 
 ## 2. Peran Pengguna (User Roles & Hak Akses)
 1. **Super Admin (Super Administrator Komisaris / Sekretariat & IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua data master (Peran, Departemen, Pegawai, Jenis Rapat, Ruangan Rapat, Platform Rapat, Periode KPI, Tipe Dokumen, Instruksi Disposisi), dan memantau Log Aktivitas.
-2. **Pimpinan / Dewan Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, mencatat/mengunggah arsip E-Notulen, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
+2. **Pimpinan / Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, mencatat/mengunggah arsip E-Notulen, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
 3. **Staf Sekretariat Komisaris / Pelaksana:** Menginput konsep surat keluar, mencatat surat masuk & tembusan, mencatat/mengunggah E-Notulen hasil rapat (termasuk arsip rapat lampau), menindaklanjuti instruksi disposisi, dan mengakses dokumen terkendali.
 4. **Unit Kerja / Departemen Terkait (PIC Departemen, termasuk SPI, Finance, OPS, dll.):** Hanya dapat melihat surat/undangan yang ditujukan ke departemennya, melihat notulen rapat terkait secara *read-only* jika diundang, dan mengunggah dokumen tindak lanjut (*follow-up*).
 
@@ -21,8 +21,8 @@
 - **Dokumen Master SOP (`/documents`):** Hanya `super_admin` yang boleh Tambah, Ubah, dan Hapus (CRUD). Peran lainnya HANYA boleh melihat daftar dan mengunduh dokumen (*Read & Download Only*; tombol CRUD wajib disembunyikan dan diblokir di backend).
 - **Surat Internal & Eksternal (`/letters`):**
   - **Definisi Lingkup Surat:**
-    - **Surat Internal:** Seluruh surat masuk, keluar, maupun **surat tembusan** di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Dewan Komisaris.
-    - **Surat Eksternal:** Surat yang berhubungan dengan pihak luar perusahaan (seperti BPK, Inspektorat, SKK Migas, Bupati/Pemda), termasuk surat eksternal yang ditembuskan ke Dewan Komisaris.
+    - **Surat Internal:** Seluruh surat masuk, keluar, maupun **surat tembusan** di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Komisaris.
+    - **Surat Eksternal:** Surat yang berhubungan dengan pihak luar perusahaan (seperti BPK, Inspektorat, SKK Migas, Bupati/Pemda), termasuk surat eksternal yang ditembuskan ke Komisaris.
   - `super_admin` & Staf Sekretariat: Dapat mencatat/membuat konsep surat dan mengelola persuratan. **Wajib melampirkan file dokumen/pdf**.
   - Level Manajerial (Komisaris / Komite Audit): Melihat seluruh surat dan memiliki tombol khusus untuk **Menyetujui (`approved`) / Menolak (`rejected`)** konsep surat keluar.
   - Unit Kerja / PIC Departemen: DILARANG membuat, mengubah, atau menghapus surat (sembunyikan tombol Catat Surat, Ubah, Hapus, dan blokir di backend). Query daftar surat wajib difilter agar **hanya menampilkan surat yang ditujukan ke departemennya**. Hanya diizinkan mengisi form **Follow-Up** pada surat eksternal yang ditujukan ke departemennya.
@@ -35,7 +35,7 @@
 ## 3. Spesifikasi Modul & Fitur Utama (MVP)
 
 ### Modul 1: Autentikasi, Kelola Pengguna, Dashboard, & Navigasi (UI/UX)
-- **Identitas Sistem & Sapaan Dashboard:** Seluruh judul, sidebar, topbar, dan sapaan dashboard menggunakan identitas **Dewan Komisaris PT Bumi Siak Pusako** (contoh sapaan: *"Selamat Datang, Super Administrator Komisaris"*).
+- **Identitas Sistem & Sapaan Dashboard:** Seluruh judul, sidebar, topbar, dan sapaan dashboard menggunakan identitas **Komisaris PT Bumi Siak Pusako** (contoh sapaan: *"Selamat Datang, Super Administrator Komisaris"*).
 - **Login & Validasi Akun:**
   - Form Login diamankan dengan Captcha.
   - **Validasi Akun Nonaktif:** Sistem akan memblokir proses login jika akun pengguna berstatus dinonaktifkan (*soft deleted*), dan mengembalikan pesan error yang sesuai.
@@ -52,12 +52,12 @@
   - **Master Pegawai** (Nama, Email, Departemen, Jabatan)
   - **Master Departemen** (termasuk SPI sebagai salah satu unit kerja tujuan)
   - **Master Ruang Rapat** & **Master Platform Rapat**
-  - **Master Jenis Rapat** & **Master Kategori KPI/RKA**
-  - **Master Periode KPI/RKA**
+  - **Master Jenis Rapat** & **Master Kategori KPI**
+  - **Master Periode KPI**
   - **Master Tipe Dokumen**
   - **Master Instruksi Disposisi**
 - **Dashboard Utama (Visualisasi Statistik & Grafik):**
-  - Halaman dashboard utama difokuskan sepenuhnya untuk menampilkan ringkasan statistik serta grafik dan visualisasi data (*chart*) yang representatif (*pie chart*, *donut chart*, diagram batang), sedangkan pengelolaan Target KPI/RKA dipisahkan menjadi menu mandiri di Sidebar.
+  - Halaman dashboard utama difokuskan sepenuhnya untuk menampilkan ringkasan statistik serta grafik dan visualisasi data (*chart*) yang representatif (*pie chart*, *donut chart*, diagram batang), sedangkan pengelolaan Target KPI dipisahkan menjadi menu mandiri di Sidebar.
   - Menampilkan statistik pergerakan surat masuk, keluar, dan tembusan berdasarkan tanggal atau bulan.
   - Menampilkan distribusi surat per departemen/divisi lengkap dengan *tooltip* jumlah dan persentase.
   - Dilengkapi filter interaktif berdasarkan bulan, tahun, atau departemen.
@@ -68,7 +68,7 @@
    - Surat Keluar di-*generate* baku HANYA setelah disetujui (*Approved*).
    - Nomor Surat Masuk dan Surat Tembusan di-input secara MANUAL dari dokumen aslinya.
 2. **Manajemen Surat, Pencatatan Tembusan & Filter Tahun:**
-   - **Arah Surat Lengkap:** Mendukung 3 arah surat: `Surat Masuk` (`incoming`), `Surat Keluar` (`outgoing`), dan **`Surat Tembusan` (`cc`)** untuk mencatat surat antar-manajer/direksi/pihak luar yang menembuskan salinannya ke Dewan Komisaris.
+   - **Arah Surat Lengkap:** Mendukung 3 arah surat: `Surat Masuk` (`incoming`), `Surat Keluar` (`outgoing`), dan **`Surat Tembusan` (`cc`)** untuk mencatat surat antar-manajer/direksi/pihak luar yang menembuskan salinannya ke Komisaris.
    - **Filter Histori Dinamis Tanpa Batas Rentang:** Tahun ditarik secara dinamis menggunakan `DISTINCT YEAR(letter_date)` dari seluruh data di database (bukan `created_at` dan tanpa limit tahun statis).
    - **Kewajiban Lampiran:** Pengguna **wajib** mengunggah file lampiran untuk menyimpan data Surat baru.
    - **Tingkat Kerahasiaan:** Opsi `Biasa`, `Terbatas`, `Rahasia`, dan `Sangat Rahasia`.
@@ -77,7 +77,7 @@
    - **Multi-Recipient (`Diteruskan Kepada`):** Pimpinan dapat memilih lebih dari satu tujuan sekaligus (misal 5–7 penerima: Komite Audit, SPI, Finance, dll.) dalam satu lembar disposisi.
    - **Sifat Surat Resmi:** Opsi sifat surat terdiri dari **`Biasa`**, **`Segera`**, dan **`Rahasia`** (opsi `Kilat` ditiadakan).
    - **Instruksi Pimpinan:** Mencakup *Untuk Ditindaklanjuti*, *Untuk Diketahui*, *Untuk Dibalas*, *Untuk Dikoordinasikan*, *Dipelajari*, dan *Diarsipkan*.
-   - **Notifikasi Akurat & Cetak PDF Resmi:** Notifikasi terkirim ke akun/dashboard seluruh penerima disposisi yang dipilih. Tersedia fitur **Unduh PDF Lembar Disposisi Resmi** ber-kop Dewan Komisaris yang rapi dan siap cetak.
+   - **Notifikasi Akurat & Cetak PDF Resmi:** Notifikasi terkirim ke akun/dashboard seluruh penerima disposisi yang dipilih. Tersedia fitur **Unduh PDF Lembar Disposisi Resmi** ber-kop Komisaris yang rapi dan siap cetak.
    - **Filter Tahun Dinamis:** Mengacu pada tanggal aktual (`due_date` atau `letter_date`).
 4. **Manajemen Dokumen Master (SOP & Kebijakan):**
    - Perpustakaan digital pedoman perusahaan dengan penomoran versi otomatis (`01`, `02`, dst.) dan pengarsipan otomatis versi lama menjadi `KADALUARSA`.
@@ -105,17 +105,17 @@ Secara antarmuka (UI), modul ini dipisahkan menjadi **2 menu di Sidebar** agar a
    - **Halaman E-Notulen Hybrid (`Pages/Meetings/Show.jsx`):**
      - Mendukung dua metode pencatatan secara terpisah maupun berdampingan setelah status rapat `Selesai`:
        - **Panel File Notulen Fisik:** Unggah, ganti, atau unduh file scan notulen (`GET /meetings/{meeting}/minutes-attachment`) dari *private storage* terproteksi.
-       - **Panel Ketik Manual 6 Poin Terstruktur:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Dewan Komisaris, (6) Keputusan Rapat.
+       - **Panel Ketik Manual 6 Poin Terstruktur:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Komisaris, (6) Keputusan Rapat.
      - **Unduh PDF Resmi Ber-Kop Surat Komisaris:** Tersedia untuk notulen yang diketik manual (Kop "KOMISARIS PT. BUMI SIAK PUSAKO", Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda Komisaris & Direktur).
 
-### Modul 4: Target & Capaian Kinerja (RKA / KPI Dewan Komisaris)
-- **Menu Mandiri:** Ditempatkan sebagai menu tersendiri di *Sidebar* agar pengelolaan Rencana Kerja dan Anggaran (RKA) / KPI Dewan Komisaris dan Komite Audit lebih terfokus.
-- **Fleksibilitas Jumlah Indikator:** Tampilan kartu indikator bersifat **100% dinamis** (tidak dibatasi hanya 4 kotak), mampu menampung 10 atau lebih indikator beserta sub-indikator/catatan sesuai dokumen RKA Komisaris.
+### Modul 4: Target & Capaian Kinerja (KPI Komisaris)
+- **Menu Mandiri:** Ditempatkan sebagai menu tersendiri di *Sidebar* agar pengelolaan Key Performance Indicator (KPI) Komisaris dan Komite Audit lebih terfokus.
+- **Fleksibilitas Jumlah Indikator:** Tampilan kartu indikator bersifat **100% dinamis** (tidak dibatasi hanya 4 kotak), mampu menampung 10 atau lebih indikator beserta sub-indikator/catatan sesuai dokumen KPI Komisaris.
 - **Struktur Data Master & Update Progres:** Kategori dan Periode/Tahun ditarik dari Data Master, mendukung pembaruan realisasi berkala, polaritas (*Positive/Negative*), serta unggah bukti (*evidence*).
-- **Report Summary & Ekspor PDF Siap Cetak:** Rekapitulasi capaian RKA/KPI dapat diekspor menjadi file PDF resmi ber-Kop Dewan Komisaris untuk diserahkan kepada pihak/audiens rapat.
+- **Report Summary & Ekspor PDF Siap Cetak:** Rekapitulasi capaian KPI dapat diekspor menjadi file PDF resmi ber-Kop Komisaris untuk diserahkan kepada pihak/audiens rapat.
 
 ## 4. Alur Kerja Sistem (End-to-End Workflow)
 1. **Input & Approval:** Staf Sekretariat menginput konsep surat, surat masuk/tembusan, atau menjadwalkan rapat (dengan lampiran undangan fisik) -> Pimpinan menyetujui surat keluar -> Sistem mengunci nomor otomatis dan mengatur hak akses.
 2. **Proses & Disposisi Multi-Tujuan:** Surat masuk/tembusan didisposisikan oleh Pimpinan ke satu atau banyak penerima sekaligus -> Notifikasi langsung masuk ke akun masing-masing penerima -> Lembar disposisi dapat dicetak sebagai PDF resmi.
 3. **Konfirmasi Rapat, E-Notulen Hybrid & Tindak Lanjut:** Peserta rapat mengonfirmasi kehadiran (Hadir/Tidak Hadir) langsung dari email undangan -> Setelah rapat selesai, notulen diketik 6 poin atau diunggah sebagai file PDF/Word di menu **E-Notulen & Risalah** (termasuk pengarsipan notulen rapat lampau tanpa mengirim email) -> Penerima disposisi dan PIC Departemen melaporkan tindak lanjut (*follow-up*).
-4. **Pengarsipan & Cetak:** Dokumen, Lembar Disposisi, E-Notulen (file fisik maupun PDF generator), dan Report Summary RKA/KPI tersimpan permanen di arsip elektronik dan dapat diunduh sebagai PDF resmi ber-kop Dewan Komisaris.
+4. **Pengarsipan & Cetak:** Dokumen, Lembar Disposisi, E-Notulen (file fisik maupun PDF generator), dan Report Summary KPI tersimpan permanen di arsip elektronik dan dapat diunduh sebagai PDF resmi ber-kop Komisaris.

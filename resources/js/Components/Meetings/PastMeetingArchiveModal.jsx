@@ -89,7 +89,7 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
                             id="archive_sub_agenda"
                             value={data.sub_agenda}
                             onChange={(e) => setData('sub_agenda', e.target.value)}
-                            placeholder="Contoh: Pembahasan Rencana Kerja & Anggaran Triwulan IV"
+                            placeholder="Contoh: Pembahasan Evaluasi KPI Triwulan IV"
                             className="mt-1 block w-full text-sm"
                         />
                         <InputError message={errors.sub_agenda} className="mt-1" />
@@ -168,8 +168,8 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
                             </select>
                             <p className="mt-1 text-[11px] text-gray-500 leading-snug">
                                 {data.confidentiality === 'Biasa' && 'Terbuka untuk seluruh unit kerja termasuk PIC Departemen.'}
-                                {data.confidentiality === 'Rahasia' && 'Eksklusif Dewan Komisaris, Komite Audit & Staf Sekretariat (watermark RAHASIA).'}
-                                {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Khusus internal Dewan Komisaris, Sekretariat & peserta terdaftar.'}
+                                {data.confidentiality === 'Rahasia' && 'Eksklusif Komisaris, Komite Audit & Staf Sekretariat (watermark RAHASIA).'}
+                                {(data.confidentiality === 'Terbatas' || !['Biasa', 'Rahasia'].includes(data.confidentiality)) && 'Khusus internal Komisaris, Sekretariat & peserta terdaftar.'}
                             </p>
                             <InputError message={errors.confidentiality} className="mt-1" />
                         </div>

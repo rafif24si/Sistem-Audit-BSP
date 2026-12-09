@@ -52,7 +52,7 @@ export default function KpiSection({ kpis = [], canManage = false, canCreate, ca
                             </span>
                         </div>
                         <p className="text-xs text-gray-500 mt-0.5">
-                            Pencatatan target &amp; realisasi capaian kinerja tahunan Dewan Komisaris secara fleksibel tanpa batas jumlah indikator
+                            Pencatatan target &amp; realisasi capaian kinerja tahunan Komisaris secara fleksibel tanpa batas jumlah indikator
                         </p>
                     </div>
                 </div>

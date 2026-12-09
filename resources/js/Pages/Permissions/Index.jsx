@@ -54,7 +54,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                 </div>
             }
         >
-            <Head title="Kelola Hak Akses & PJS - Dewan Komisaris PT BSP" />
+            <Head title="Kelola Hak Akses & PJS - Komisaris PT BSP" />
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 {/* Left Column: User Selection Directory */}

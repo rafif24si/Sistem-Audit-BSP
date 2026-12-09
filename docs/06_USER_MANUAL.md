@@ -1,9 +1,9 @@
 # Panduan Pengguna (User Manual)
-## Sistem Integrasi Dewan Komisaris — PT Bumi Siak Pusako
+## Sistem Integrasi Komisaris — PT Bumi Siak Pusako
 
 **Versi Dokumen:** 3.1 (Sinkron Hingga Fase 20 — Siap Demo & Operasional)  
-**Unit Pemilik:** Sekretariat Dewan Komisaris & Komite Audit PT Bumi Siak Pusako  
-**Lingkup:** Panduan Operasional Lengkap untuk Super Administrator Komisaris, Pimpinan (Dewan Komisaris / Komite Audit), Staf Sekretariat, dan Unit Kerja / PIC Departemen
+**Unit Pemilik:** Sekretariat Komisaris & Komite Audit PT Bumi Siak Pusako  
+**Lingkup:** Panduan Operasional Lengkap untuk Super Administrator Komisaris, Pimpinan (Komisaris / Komite Audit), Staf Sekretariat, dan Unit Kerja / PIC Departemen
 
 ---
 
@@ -12,7 +12,7 @@
 1. [Pendahuluan & Gambaran Umum Sistem](#1-pendahuluan--gambaran-umum-sistem)
 2. [Panduan Akses & Navigasi Dasar](#2-panduan-akses--navigasi-dasar)
 3. [Modul Dashboard Analitik (`/dashboard`)](#3-modul-dashboard-analitik-dashboard)
-4. [Modul Target & Capaian Kinerja RKA / KPI (`/kpis`)](#4-modul-target--capaian-kinerja-rka--kpi-kpis)
+4. [Modul Target & Capaian Kinerja KPI (`/kpis`)](#4-modul-target--capaian-kinerja-kpi-kpis)
 5. [Modul Dokumen Master SOP (`/documents`)](#5-modul-dokumen-master-sop-documents)
 6. [Modul Persuratan Internal, Eksternal & Tembusan (`/letters/internal` & `/letters/external`)](#6-modul-persuratan-internal-eksternal--tembusan-lettersinternal--lettersexternal)
 7. [Modul Lembar Disposisi Digital Multi-Tujuan (`/dispositions`)](#7-modul-lembar-disposisi-digital-multi-tujuan-dispositions)
@@ -25,17 +25,17 @@
 ## 1. Pendahuluan & Gambaran Umum Sistem
 
 ### 1.1 Tujuan & Manfaat Utama
-**Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako** adalah aplikasi web internal berbasis dashboard yang dirancang khusus untuk mendigitalisasi, menstandarisasi, dan mengintegrasikan seluruh aktivitas tata kelola administrasi **Sekretariat Dewan Komisaris dan Komite Audit** dalam satu platform terpusat.
+**Sistem Integrasi Komisaris PT Bumi Siak Pusako** adalah aplikasi web internal berbasis dashboard yang dirancang khusus untuk mendigitalisasi, menstandarisasi, dan mengintegrasikan seluruh aktivitas tata kelola administrasi **Sekretariat Komisaris dan Komite Audit** dalam satu platform terpusat.
 
-Manfaat utama sistem bagi jajaran Dewan Komisaris, Komite Audit, dan manajemen PT Bumi Siak Pusako:
+Manfaat utama sistem bagi jajaran Komisaris, Komite Audit, dan manajemen PT Bumi Siak Pusako:
 - **Kontrol Dokumen Terpusat:** Menghindari penggunaan pedoman/SOP kadaluarsa melalui mekanisme penomoran versi otomatis dan penyimpanan dokumen rahasia di *private storage*.
 - **Tertib Administrasi Persuratan, Tembusan & Disposisi Multi-Tujuan:** Penomoran surat keluar otomatis (*Auto-Numbering*), pencatatan **surat tembusan** ke Komisaris, persetujuan berjenjang (*Approval*), pelacakan tindak lanjut (*Follow-Up*) surat eksternal, dan disposisi digital ke banyak penerima sekaligus lengkap dengan cetak PDF resmi.
 - **Manajemen Rapat Cerdas & Repositori E-Notulen Hybrid:** Penjadwalan rapat dengan pengiriman email undangan + lampiran dokumen fisik + konfirmasi kehadiran **RSVP (Hadir/Tidak Hadir)** satu klik dari email, serta menu **E-Notulen & Risalah** tersendiri untuk mengelola risalah 6 poin ber-Kop Komisaris maupun mengunggah/mencatat arsip notulen rapat lampau secara fleksibel.
-- **Monitoring RKA / KPI Dinamis & Audit Trail Penuh:** Pemantauan capaian indikator kinerja Dewan Komisaris tanpa batasan jumlah kartu indikator, dilengkapi ekspor PDF siap cetak, *Soft Deletes*, dan rekaman jejak audit komparasi nilai lama vs baru.
+- **Monitoring KPI Dinamis & Audit Trail Penuh:** Pemantauan capaian indikator kinerja Komisaris tanpa batasan jumlah kartu indikator, dilengkapi ekspor PDF siap cetak, *Soft Deletes*, dan rekaman jejak audit komparasi nilai lama vs baru.
 
 ### 1.2 Ruang Lingkup Modul
 1. **Dashboard Analitik** (`/dashboard`)
-2. **Target & Capaian KPI / RKA** (`/kpis`)
+2. **Target & Capaian KPI** (`/kpis`)
 3. **Dokumen Master SOP** (`/documents`)
 4. **Surat Internal** (`/letters/internal`) & **Surat Eksternal** (`/letters/external`)
 5. **Lembar Disposisi Digital** (`/dispositions`)
@@ -48,7 +48,7 @@ Manfaat utama sistem bagi jajaran Dewan Komisaris, Komite Audit, dan manajemen P
 | Modul / Fitur Utama | Super Administrator Komisaris | Pimpinan *(Komisaris / Komite Audit)* | Staf Sekretariat | PIC Departemen *(SPI, OPS, dll.)* |
 | :--- | :---: | :---: | :---: | :---: |
 | **Dashboard Analitik** | Penuh | Penuh | Penuh | Terbatas Departemen |
-| **Target & Capaian RKA / KPI** | CRUD & Update Progres | CRUD & Update Progres | Baca & Unduh PDF | Baca & Unduh PDF |
+| **Target & Capaian KPI** | CRUD & Update Progres | CRUD & Update Progres | Baca & Unduh PDF | Baca & Unduh PDF |
 | **Dokumen Master SOP** | **CRUD Penuh** | Baca & Unduh Saja | Baca & Unduh Saja | Baca & Unduh Saja |
 | **Surat Internal, Eksternal & Tembusan** | CRUD & Approval | Lihat Semua, Approval, Follow-Up | Catat/Edit Konsep & Follow-Up | **Hanya Baca Surat Dept Sendiri** (Approved) & Isi Follow-Up Eksternal |
 | **Lembar Disposisi Multi-Tujuan** | Terbitkan, Ubah, Hapus, Cetak PDF | Terbitkan, Ubah, Hapus, Cetak PDF | Lihat, Cetak PDF & Tindak Lanjut | Lihat & Laporkan Tindak Lanjut Jika Dituju |
@@ -87,7 +87,7 @@ Manfaat utama sistem bagi jajaran Dewan Komisaris, Komite Audit, dan manajemen P
 
 ## 3. Modul Dashboard Analitik (`/dashboard`)
 
-Halaman utama **Dashboard Dewan Komisaris** menampilkan sapaan **"Selamat Datang, Super Administrator Komisaris"** (sesuai peran akun) dan difokuskan penuh pada ringkasan eksekutif dan visualisasi data interaktif:
+Halaman utama **Dashboard Komisaris** menampilkan sapaan **"Selamat Datang, Super Administrator Komisaris"** (sesuai peran akun) dan difokuskan penuh pada ringkasan eksekutif dan visualisasi data interaktif:
 1. **Kartu Ringkasan Statistik (*Summary Cards*):** Menampilkan angka agregat secara *real-time* untuk Total Persuratan, Surat Masuk, Surat Keluar, Surat Tembusan, Disposisi Aktif, Dokumen Master, dan Jadwal Rapat.
 2. **Grafik Pergerakan Surat (*Bar Chart*):** Tren bulanan volume surat masuk, keluar, dan tembusan sepanjang tahun yang dipilih.
 3. **Grafik Distribusi Surat per Departemen (*Donut / Pie Chart*):** Sebaran persuratan antar unit kerja PT BSP lengkap dengan *hover tooltip* jumlah dan persentase.
@@ -95,13 +95,13 @@ Halaman utama **Dashboard Dewan Komisaris** menampilkan sapaan **"Selamat Datang
 
 ---
 
-## 4. Modul Target & Capaian Kinerja RKA / KPI (`/kpis`)
+## 4. Modul Target & Capaian Kinerja KPI (`/kpis`)
 
-Modul ini terpisah sebagai menu mandiri di Sidebar untuk memantau pencapaian **Rencana Kerja dan Anggaran (RKA) / KPI Dewan Komisaris dan Komite Audit**.
+Modul ini terpisah sebagai menu mandiri di Sidebar untuk memantau pencapaian **Key Performance Indicator (KPI) Komisaris dan Komite Audit**.
 1. **Fleksibilitas Indikator Dinamis:** Tampilan grid kartu indikator bersifat dinamis tanpa batas jumlah (dapat menampung 10 atau lebih indikator beserta catatan/sub-indikator).
 2. **Menambah Target KPI Baru *(Super Admin, Pimpinan, atau PJS)*:** Klik **Tambah Target KPI**, pilih Kategori & Periode Tahun dari Data Master, isi Target, Realisasi, Satuan Ukur, serta **Polaritas Target** (*Positif: Makin Tinggi Baik* atau *Negatif: Makin Rendah Baik*), lalu klik **Simpan KPI**.
 3. **Update Progres & Bukti Kinerja (*Evidence*):** Klik **Update Progres** pada kartu KPI untuk memperbarui angka realisasi, catatan progres, dan mengunggah berkas bukti pendukung (maks. 10MB).
-4. **Filter, Report Summary & Cetak PDF:** Gunakan **FilterBar** untuk menyaring periode/kategori/status. Klik **Report Summary** lalu klik **Unduh PDF** untuk mengunduh laporan resmi ber-Kop Dewan Komisaris.
+4. **Filter, Report Summary & Cetak PDF:** Gunakan **FilterBar** untuk menyaring periode/kategori/status. Klik **Report Summary** lalu klik **Unduh PDF** untuk mengunduh laporan resmi ber-Kop Komisaris.
 
 ---
 
@@ -114,15 +114,15 @@ Modul ini terpisah sebagai menu mandiri di Sidebar untuk memantau pencapaian **R
 
 ## 6. Modul Persuratan Internal, Eksternal & Tembusan (`/letters/internal` & `/letters/external`)
 
-- **Surat Internal:** Korespondensi di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Dewan Komisaris.
-- **Surat Eksternal:** Korespondensi dengan pihak luar perusahaan (BPK, Inspektorat, SKK Migas, Bupati/Pemda), termasuk surat eksternal yang ditembuskan ke Dewan Komisaris.
+- **Surat Internal:** Korespondensi di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Komisaris.
+- **Surat Eksternal:** Korespondensi dengan pihak luar perusahaan (BPK, Inspektorat, SKK Migas, Bupati/Pemda), termasuk surat eksternal yang ditembuskan ke Komisaris.
 
 ### 6.1 Mencatat Surat Masuk, Keluar & Tembusan *(Super Admin & Staf Sekretariat)*
 1. Klik **Catat Surat Internal** atau **Catat Surat Eksternal**.
 2. Pilih **Arah Surat**:
    - **Surat Masuk (`incoming`)** — nomor surat diisi manual.
    - **Surat Keluar (`outgoing`)** — nomor surat resmi terbit otomatis (*Auto-Numbering*).
-   - **Surat Tembusan (`cc`)** — untuk mencatat surat antar-manajer/direksi/pihak luar yang salinannya ditembuskan ke Dewan Komisaris (nomor surat diisi manual).
+   - **Surat Tembusan (`cc`)** — untuk mencatat surat antar-manajer/direksi/pihak luar yang salinannya ditembuskan ke Komisaris (nomor surat diisi manual).
 3. Isi perihal, pengirim, departemen tujuan, penerima (pilihan cepat dari Master Pegawai), **Tanggal Aktual Surat (`letter_date`)**, kerahasiaan, dan **wajib unggah file lampiran**, lalu klik **Simpan Surat**.
 
 ### 6.2 Alur Approval, Revisi & Follow-Up
@@ -144,7 +144,7 @@ Modul ini terpisah sebagai menu mandiri di Sidebar untuk memantau pencapaian **R
 6. Sistem otomatis mengirimkan **notifikasi lonceng** secara akurat ke akun masing-masing penerima yang dipilih.
 
 ### 7.2 Cetak PDF Resmi & Laporan Tindak Lanjut
-1. Klik tombol **Unduh PDF** pada tabel atau detail disposisi untuk mencetak **Lembar Disposisi Resmi** ber-Kop Dewan Komisaris PT Bumi Siak Pusako.
+1. Klik tombol **Unduh PDF** pada tabel atau detail disposisi untuk mencetak **Lembar Disposisi Resmi** ber-Kop Komisaris PT Bumi Siak Pusako.
 2. Penerima disposisi mengklik **Tindak Lanjut** untuk memperbarui progres (`Belum Diproses` $\rightarrow$ `Dalam Proses` $\rightarrow$ `Selesai`) beserta catatan penyelesaiannya.
 
 ---
@@ -183,7 +183,7 @@ Pada halaman detail E-Notulen rapat berstatus `Selesai`, pengguna bebas mengguna
    - **II. Dasar Pelaksanaan Rapat**
    - **III. Pembukaan**
    - **IV. Arahan Direktur, General Manager dan Paparan Manajer**
-   - **V. Tanggapan dan Arahan Dewan Komisaris**
+   - **V. Tanggapan dan Arahan Komisaris**
    - **VI. Keputusan Rapat**
 3. Klik **Simpan E-Notulen**, lalu klik **Unduh PDF E-Notulen** untuk mencetak risalah resmi ber-Kop **KOMISARIS PT. BUMI SIAK PUSAKO** (Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan Komisaris & Direktur).
 
@@ -210,7 +210,7 @@ Seluruh menu di dalam grup **Pengaturan Sistem** pada Sidebar **terkunci eksklus
 ### Q3: Mengapa formulir E-Notulen pada rapat baru yang baru saja dijadwalkan masih terkunci?
 **Jawab:** Untuk rapat baru dari menu **Manajemen Rapat**, pengisian notulen dikunci selama status rapat masih `Terjadwal`. Setelah rapat selesai dilaksanakan, klik tombol **Tandai Rapat Selesai & Buka E-Notulen** agar formulir terbuka dan rapat muncul di menu **E-Notulen & Risalah**.
 
-### Q4: Bagaimana cara mencatat surat dari pihak luar/Direksi yang hanya ditembuskan ke Dewan Komisaris?
+### Q4: Bagaimana cara mencatat surat dari pihak luar/Direksi yang hanya ditembuskan ke Komisaris?
 **Jawab:** Pada form Catat Surat (Internal atau Eksternal), pilih arah surat **`Surat Tembusan` (`cc`)**. Surat tersebut akan tersimpan rapi di arsip Sekretariat Komisaris, terhitung pada grafik Dashboard, dan tetap dapat didisposisikan.
 
 ### Q5: Bisakah satu lembar disposisi diteruskan ke Komite Audit dan SPI sekaligus?

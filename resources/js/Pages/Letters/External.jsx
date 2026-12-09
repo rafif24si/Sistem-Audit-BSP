@@ -85,7 +85,7 @@ export default function External({ letters, departments = [], employees = [], se
                 </div>
             }
         >
-            <Head title="Surat Eksternal & Follow-Up - Dewan Komisaris PT BSP" />
+            <Head title="Surat Eksternal & Follow-Up - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

@@ -65,7 +65,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900 leading-tight">Jadwal Rapat &amp; E-Notulen</h2>
-                        <p className="text-xs text-gray-500 mt-0.5">Pengelolaan agenda rapat Dewan Komisaris &amp; Komite Audit, RSVP kehadiran, dan notulen digital</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Pengelolaan agenda rapat Komisaris &amp; Komite Audit, RSVP kehadiran, dan notulen digital</p>
                     </div>
                     {allowCreate && (
                         <button
@@ -79,7 +79,7 @@ export default function Index({ meetings, allUsers = [], employees = [], meeting
                 </div>
             }
         >
-            <Head title="Jadwal Rapat & E-Notulen - Dewan Komisaris PT BSP" />
+            <Head title="Jadwal Rapat & E-Notulen - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

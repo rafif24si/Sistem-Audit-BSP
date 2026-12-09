@@ -79,7 +79,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                 </div>
             }
         >
-            <Head title="Kelola Pengguna - Dewan Komisaris PT BSP" />
+            <Head title="Kelola Pengguna - Komisaris PT BSP" />
 
             <FilterBar
                 search={search}

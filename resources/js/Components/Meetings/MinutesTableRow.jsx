@@ -9,7 +9,7 @@ export const DEFAULT_MINUTES_POINT_TITLES = {
     basis: 'Dasar Pelaksanaan Rapat',
     opening: 'Pembukaan',
     directions: 'Arahan Direktur, General Manager dan Paparan Manajer Finance & ICT serta Manajer SPRM',
-    responses: 'Tanggapan dan Arahan Dewan Komisaris',
+    responses: 'Tanggapan dan Arahan Komisaris',
     decisions: 'Keputusan Rapat',
 };
 

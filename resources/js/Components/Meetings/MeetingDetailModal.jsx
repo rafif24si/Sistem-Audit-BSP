@@ -21,7 +21,7 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                         <div>
                             <h3 className="text-base font-bold">Detail Jadwal Rapat & E-Notulen</h3>
                             <p className="text-xs text-emerald-200">
-                                {meeting.meeting_type} • Dewan Komisaris PT Bumi Siak Pusako
+                                {meeting.meeting_type} • Komisaris PT Bumi Siak Pusako
                             </p>
                         </div>
                     </div>
@@ -151,7 +151,7 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                                 </span>
                             </p>
                             <p className="text-[11px] text-gray-500 mt-1">
-                                Penyelenggara: {meeting.creator?.name || 'Dewan Komisaris PT BSP'}
+                                Penyelenggara: {meeting.creator?.name || 'Komisaris PT BSP'}
                             </p>
                         </div>
                     </div>

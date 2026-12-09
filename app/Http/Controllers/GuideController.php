@@ -57,6 +57,6 @@ class GuideController extends Controller
             'downloadedAt' => now()->locale('id')->isoFormat('D MMMM Y, HH:mm') . ' WIB',
         ])->setPaper('a4', 'portrait');
 
-        return $pdf->download('E-Book_Panduan_Sistem_Dewan_Komisaris_PT_BSP.pdf');
+        return $pdf->download('E-Book_Panduan_Sistem_Komisaris_PT_BSP.pdf');
     }
 }

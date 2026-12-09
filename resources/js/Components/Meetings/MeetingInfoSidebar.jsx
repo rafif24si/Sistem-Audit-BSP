@@ -63,7 +63,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                     </div>
                     <div className="flex items-center">
                         <Shield className="h-4 w-4 me-2 text-gray-400 shrink-0" />
-                        <span>Penyelenggara: {meeting.creator?.name || 'Dewan Komisaris PT BSP'}</span>
+                        <span>Penyelenggara: {meeting.creator?.name || 'Komisaris PT BSP'}</span>
                     </div>
                 </div>
 

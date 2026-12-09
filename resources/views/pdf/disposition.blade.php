@@ -104,7 +104,7 @@
                     @endif
                 </td>
                 <td width="68%" align="center" valign="middle" style="text-align: center;">
-                    <span style="font-size: 13.5pt; font-weight: bold; color: #000000;">DEWAN KOMISARIS PT. BUMI SIAK PUSAKO</span>
+                    <span style="font-size: 13.5pt; font-weight: bold; color: #000000;">KOMISARIS PT. BUMI SIAK PUSAKO</span>
                     <div style="font-size: 9pt; line-height: 1.35; margin-top: 3px; color: #000000;">
                         Gedung Surya Dumai Lt. 6 Jalan Jendral Sudirman No. 395<br>
                         Pekanbaru 28116 – INDONESIA<br>
@@ -124,7 +124,7 @@
     <footer>
         <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none;">
             <tr>
-                <td width="60%" align="left">Sistem Integrasi Dewan Komisaris PT Bumi Siak Pusako</td>
+                <td width="60%" align="left">Sistem Integrasi Komisaris PT Bumi Siak Pusako</td>
                 <td width="40%" align="right">Dicetak: {{ $printedAt }}</td>
             </tr>
         </table>
@@ -258,7 +258,7 @@
         <!-- 3. CATATAN PIMPINAN & LAPORAN TINDAK LANJUT -->
         <table class="box-table">
             <tr>
-                <th width="100%">CATATAN / ARAHAN PIMPINAN DEWAN KOMISARIS:</th>
+                <th width="100%">CATATAN / ARAHAN PIMPINAN KOMISARIS:</th>
             </tr>
             <tr>
                 <td style="min-height: 75px; padding: 10px;">
@@ -288,11 +288,11 @@
                 <td width="52%" style="border: none;"></td>
                 <td width="48%" align="center" style="border: none; text-align: center;">
                     <div>Pekanbaru, {{ \Carbon\Carbon::parse($disposition->created_at)->locale('id')->isoFormat('D MMMM Y') }}</div>
-                    <div style="font-weight: bold; margin-top: 3px;">Dewan Komisaris / Pemberi Disposisi</div>
+                    <div style="font-weight: bold; margin-top: 3px;">Komisaris / Pemberi Disposisi</div>
                     <div style="font-weight: bold;">PT Bumi Siak Pusako</div>
                     <div style="height: 55px;"></div>
-                    <div style="font-weight: bold; text-decoration: underline;">{{ $disposition->sender?->name ?? 'Dewan Komisaris' }}</div>
-                    <div style="font-size: 8.5pt; color: #333333;">{{ $disposition->sender?->position ?? 'Pimpinan / Dewan Komisaris' }}</div>
+                    <div style="font-weight: bold; text-decoration: underline;">{{ $disposition->sender?->name ?? 'Komisaris' }}</div>
+                    <div style="font-size: 8.5pt; color: #333333;">{{ $disposition->sender?->position ?? 'Pimpinan / Komisaris' }}</div>
                 </td>
             </tr>
         </table>

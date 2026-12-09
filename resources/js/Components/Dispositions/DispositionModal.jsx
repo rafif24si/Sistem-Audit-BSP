@@ -193,7 +193,7 @@ export default function DispositionModal({
                             id="notes"
                             rows={3}
                             value={data.notes}
-                            placeholder="Tuliskan arahan spesifik Dewan Komisaris / Pimpinan untuk penerima disposisi..."
+                            placeholder="Tuliskan arahan spesifik Komisaris / Pimpinan untuk penerima disposisi..."
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             onChange={(e) => setData('notes', e.target.value)}
                         />
