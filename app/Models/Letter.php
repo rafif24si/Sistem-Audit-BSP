@@ -38,9 +38,9 @@ class Letter extends Model
     protected function casts(): array
     {
         return [
-            'letter_date' => 'date',
-            'received_date' => 'date',
-            'followup_due_date' => 'date',
+            'letter_date' => 'date:Y-m-d',
+            'received_date' => 'date:Y-m-d',
+            'followup_due_date' => 'date:Y-m-d',
         ];
     }
 

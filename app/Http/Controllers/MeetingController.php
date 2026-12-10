@@ -303,10 +303,15 @@ class MeetingController extends Controller
 
         $meeting->load(['creator', 'attendances']);
 
+        $komisarisName = \App\Models\User::where('role', 'komisaris')->orderBy('id')->value('name') ?: 'Komisaris';
+        $directorName = \App\Models\User::where('role', 'direktur')->orderBy('id')->value('name') ?: 'Direktur';
+
         return Inertia::render('Meetings/Show', [
             'meeting' => $meeting,
             'canEditNotulen' => $user->hasPermission('update_minutes') && $meeting->status === 'Selesai',
             'canChangeStatus' => $user->hasPermission('update_meeting'),
+            'komisarisName' => $komisarisName,
+            'directorName' => $directorName,
         ]);
     }
 
@@ -467,9 +472,13 @@ class MeetingController extends Controller
         $oldValues = $meeting->only($trackedFields);
         $data = $request->validated();
         $requestedStatus = $data['status'] ?? null;
-        $data['status'] = in_array($requestedStatus, ['Selesai', 'Dibatalkan'], true)
-            ? $requestedStatus
-            : 'Selesai';
+        if ($meeting->is_past_archive) {
+            $data['status'] = 'Selesai';
+        } else {
+            $data['status'] = in_array($requestedStatus, ['Selesai', 'Dibatalkan'], true)
+                ? $requestedStatus
+                : 'Selesai';
+        }
 
         if (! $meeting->is_past_archive) {
             unset($data['start_time'], $data['end_time']);

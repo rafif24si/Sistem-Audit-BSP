@@ -102,7 +102,7 @@ export default function ApprovalModal({ isOpen, onClose, letter = null }) {
                     </div>
 
                     <div>
-                        <InputLabel htmlFor="approval_notes" value="Catatan / Arahan Manager" />
+                        <InputLabel htmlFor="approval_notes" value="Catatan / Arahan Pimpinan" />
                         <textarea
                             id="approval_notes"
                             rows="3"

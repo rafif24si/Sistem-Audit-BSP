@@ -41,3 +41,20 @@ export const formatTime = (timeStr) => {
     return String(timeStr).substring(0, 5);
 };
 
+/**
+ * Get current local calendar date as YYYY-MM-DD (avoids UTC drift from toISOString()).
+ *
+ * @param {number} offsetDays Optional day offset (e.g. 7 for +7 days)
+ * @returns {string}
+ */
+export const getTodayLocalDate = (offsetDays = 0) => {
+    const d = new Date();
+    if (offsetDays) {
+        d.setDate(d.getDate() + offsetDays);
+    }
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
+

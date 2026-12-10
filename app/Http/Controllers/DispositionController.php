@@ -111,12 +111,27 @@ class DispositionController extends Controller
 
         $dispositions = $query->orderByDesc('due_date')->orderByDesc('id')->paginate(10)->withQueryString();
 
-        $incomingLetters = Letter::orderByDesc('letter_date')
-            ->orderByDesc('id')
-            ->limit(50)
-            ->get(['id', 'letter_number', 'subject', 'sender', 'scope', 'direction', 'letter_date']);
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active && ! $canCreateDisposition) {
+            $incomingLetters = collect();
+        } else {
+            $incomingLettersQuery = Letter::orderByDesc('letter_date')->orderByDesc('id');
+            if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+                if ($user->department_id) {
+                    $incomingLettersQuery->where('recipient_department_id', $user->department_id)
+                        ->where(function ($q) {
+                            $q->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
+                } else {
+                    $incomingLettersQuery->whereRaw('1 = 0');
+                }
+            }
+            $incomingLetters = $incomingLettersQuery
+                ->limit(50)
+                ->get(['id', 'letter_number', 'subject', 'sender', 'scope', 'direction', 'letter_date']);
+        }
 
-        $masterRolesMap = MasterRole::pluck('name', 'code')->all();
+        $masterRolesMap = MasterRole::withTrashed()->pluck('name', 'code')->all();
 
         $staffUsers = User::with(['department', 'employee.department', 'permissions'])
             ->orderBy('name')
@@ -342,6 +357,17 @@ class DispositionController extends Controller
                 'completion_notes' => $data['completion_notes'] ?? $disposition->completion_notes,
                 'completed_at' => $completedAt,
             ]);
+
+            foreach ($allRecipients as $row) {
+                $rowUpdate = [
+                    'status' => $data['status'],
+                    'completed_at' => $completedAt,
+                ];
+                if (empty($row->completion_notes) && ! empty($data['completion_notes'])) {
+                    $rowUpdate['completion_notes'] = $data['completion_notes'];
+                }
+                $row->update($rowUpdate);
+            }
         }
 
         ActivityLogger::log(

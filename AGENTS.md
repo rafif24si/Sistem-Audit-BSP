@@ -14,7 +14,7 @@ Kamu adalah Senior Full-Stack Developer spesialis Laravel, Inertia.js, dan React
 - **Data Integrity (Soft Deletes):** Semua model utama (`Document`, `IncomingLetter`, `OutgoingLetter`, `Disposition`, `Meeting`) WAJIB menggunakan trait `SoftDeletes`. Dilarang keras menggunakan perintah `forceDelete()` agar jejak arsip tetap aman.
 - **Audit Trail (Activity Log):** Setiap aksi penambahan data (`store`), pembaruan (`update`), penghapusan (`destroy`), atau perubahan status dokumen wajib mencatat log aktivitas ke tabel `activity_logs` (mencatat `user_id`, `action`, `description`, dan `ip_address`).
 - **Keamanan File (Private Storage):** Dokumen berklasifikasi "Rahasia" dan "Sangat Rahasia" wajib disimpan menggunakan `Storage::disk('local')` (private storage), bukan di folder `public` biasa, dan hanya bisa diunduh melalui rute khusus yang memvalidasi Role pengguna. Validasi tipe MIME wajib berupa: `pdf,doc,docx,xls,xlsx,jpg,png` dengan ukuran maksimal 10MB.
-- **Auto-Numbering:** Penomoran surat keluar dan dokumen harus di-generate secara otomatis oleh sistem di sisi Backend sesuai rumus baku SPI PT Bumi Siak Pusako.
+- **Auto-Numbering:** Penomoran surat keluar dan dokumen harus di-generate secara otomatis oleh sistem di sisi Backend sesuai rumus baku Komisaris PT Bumi Siak Pusako.
 
 ## 4. Standar Frontend (React + Tailwind CSS)
 - Semua halaman utama diletakkan di `resources/js/Pages/` dan komponen pecahan di `resources/js/Components/`.

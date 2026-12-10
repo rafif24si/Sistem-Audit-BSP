@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import RecipientMultiSelect from '@/Components/Dispositions/RecipientMultiSelect';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { X, Send } from 'lucide-react';
 
 export default function DispositionModal({
@@ -22,7 +23,7 @@ export default function DispositionModal({
         recipient_ids: [],
         urgency: 'Biasa',
         instruction: defaultInstruction,
-        due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        due_date: getTodayLocalDate(7),
         notes: '',
     });
 
@@ -52,7 +53,7 @@ export default function DispositionModal({
                 recipient_ids: [],
                 urgency: 'Biasa',
                 instruction: initialInstruction,
-                due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                due_date: getTodayLocalDate(7),
                 notes: '',
             });
         }
@@ -154,6 +155,9 @@ export default function DispositionModal({
                                 onChange={(e) => setData('instruction', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             >
+                                {disposition?.instruction && dispositionInstructions.length > 0 && !dispositionInstructions.some((i) => i.name === disposition.instruction) && (
+                                    <option value={disposition.instruction}>{disposition.instruction} (Nonaktif)</option>
+                                )}
                                 {dispositionInstructions.length > 0 ? (
                                     dispositionInstructions.map((inst) => (
                                         <option key={inst.id} value={inst.name}>

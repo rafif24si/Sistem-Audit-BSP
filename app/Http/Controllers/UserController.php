@@ -90,11 +90,6 @@ class UserController extends Controller
 
         if ($request->exists('department_id')) {
             $data['department_id'] = ! empty($data['department_id']) ? (int) $data['department_id'] : null;
-            if ($data['employee_id']) {
-                Employee::where('id', $data['employee_id'])->update([
-                    'department_id' => $data['department_id'],
-                ]);
-            }
         } elseif ($data['employee_id']) {
             $emp = Employee::find($data['employee_id']);
             $data['department_id'] = $emp?->department_id;
@@ -102,8 +97,26 @@ class UserController extends Controller
             $data['department_id'] = null;
         }
 
-        $user = User::create($data);
-        $user->syncDefaultRolePermissions();
+        $user = DB::transaction(function () use ($data, $request) {
+            $createdUser = User::create($data);
+
+            if ($createdUser->employee_id) {
+                $employeeSync = [
+                    'name' => $createdUser->name,
+                    'email' => $createdUser->email,
+                ];
+                if ($request->exists('department_id')) {
+                    $employeeSync['department_id'] = $data['department_id'];
+                }
+                Employee::withTrashed()
+                    ->where('id', $createdUser->employee_id)
+                    ->update($employeeSync);
+            }
+
+            $createdUser->syncDefaultRolePermissions();
+
+            return $createdUser;
+        });
 
         ActivityLogger::log(
             'CREATE_USER',
@@ -131,6 +144,12 @@ class UserController extends Controller
         ];
 
         $data = $request->validated();
+
+        if ((int) $user->id === (int) Auth::id() && $data['role'] !== 'super_admin') {
+            return redirect()->back()
+                ->withErrors(['role' => 'Anda tidak dapat menurunkan peran Super Admin pada akun Anda sendiri.']);
+        }
+
         $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
 
         if ($request->exists('department_id')) {
@@ -249,6 +268,24 @@ class UserController extends Controller
                 if ($trashedEmployee) {
                     $trashedEmployee->restore();
                     $restoredEmployee = true;
+                }
+
+                $activeEmployee = Employee::find($user->employee_id);
+                if ($activeEmployee) {
+                    $syncPayload = [
+                        'name' => $activeEmployee->name,
+                        'department_id' => $activeEmployee->department_id,
+                    ];
+
+                    $emailTakenByOther = User::withTrashed()
+                        ->where('id', '!=', $user->id)
+                        ->where('email', $activeEmployee->email)
+                        ->exists();
+                    if (! $emailTakenByOther) {
+                        $syncPayload['email'] = $activeEmployee->email;
+                    }
+
+                    $user->update($syncPayload);
                 }
             }
         });

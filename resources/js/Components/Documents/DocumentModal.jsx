@@ -3,6 +3,7 @@ import { useForm } from '@inertiajs/react';
 import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { X, Sparkles } from 'lucide-react';
 
 export default function DocumentModal({ isOpen, onClose, document = null, departments = [], documentTypes = [] }) {
@@ -14,7 +15,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
         title: '',
         department_id: departments[0]?.id || '',
         document_type_id: documentTypes[0]?.id || '',
-        effective_date: new Date().toISOString().split('T')[0],
+        effective_date: getTodayLocalDate(),
         expired_date: '',
         control_status: 'TERKENDALI',
         confidentiality: 'Terbatas',
@@ -42,7 +43,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                 _method: 'POST', document_number: '', title: '',
                 department_id: departments[0]?.id || '',
                 document_type_id: documentTypes[0]?.id || '',
-                effective_date: new Date().toISOString().split('T')[0],
+                effective_date: getTodayLocalDate(),
                 expired_date: '', control_status: 'TERKENDALI',
                 confidentiality: 'Terbatas', file: null,
             });
@@ -110,6 +111,11 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                                 required
                             >
+                                {document?.document_type_id && !documentTypes.some((t) => Number(t.id) === Number(document.document_type_id)) && (
+                                    <option value={document.document_type_id}>
+                                        {document.document_type?.code ? `${document.document_type.code} - ${document.document_type.name}` : `Tipe #${document.document_type_id}`} (Nonaktif)
+                                    </option>
+                                )}
                                 {documentTypes.map((t) => (
                                     <option key={t.id} value={t.id}>{t.code} - {t.name}</option>
                                 ))}
@@ -226,18 +232,10 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
                     </div>
 
                     <div className="flex items-center justify-end space-x-3 pt-4 border-t border-gray-100">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                        >
+                        <button type="button" onClick={onClose} className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
                             Batal
                         </button>
-                        <button
-                            type="submit"
-                            disabled={processing}
-                            className="rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20] disabled:opacity-75"
-                        >
+                        <button type="submit" disabled={processing} className="rounded-lg bg-[#194f2b] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#123b20] disabled:opacity-75">
                             {processing ? 'Memproses...' : (isEdit ? 'Simpan Perubahan' : 'Tambah Dokumen')}
                         </button>
                     </div>

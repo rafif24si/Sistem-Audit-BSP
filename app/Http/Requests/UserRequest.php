@@ -36,7 +36,7 @@ class UserRequest extends FormRequest
         $linkedEmployeeId = ! empty($this->input('employee_id'))
             ? (int) $this->input('employee_id')
             : ($targetUser?->employee_id ? (int) $targetUser->employee_id : null);
-        if (! $isCreate && $linkedEmployeeId) {
+        if ($linkedEmployeeId) {
             $emailRules[] = Rule::unique('employees', 'email')->ignore($linkedEmployeeId);
         }
 
@@ -47,7 +47,11 @@ class UserRequest extends FormRequest
                 ? ['nullable', 'string']
                 : ['nullable', 'string', Password::defaults()],
             'role' => $roleRules,
-            'employee_id' => ['nullable', 'exists:employees,id'],
+            'employee_id' => [
+                'nullable',
+                'exists:employees,id',
+                Rule::unique('users', 'employee_id')->ignore($userId),
+            ],
             'department_id' => ['nullable', 'exists:departments,id'],
         ];
     }
@@ -63,6 +67,8 @@ class UserRequest extends FormRequest
             'role.required' => 'Peran (Role) pengguna wajib dipilih.',
             'role.exists' => 'Peran yang dipilih tidak valid atau sudah dinonaktifkan.',
             'role.in' => 'Peran yang dipilih tidak valid.',
+            'employee_id.exists' => 'Pegawai yang dipilih tidak terdaftar.',
+            'employee_id.unique' => 'Pegawai ini sudah tertaut dengan akun pengguna lain.',
             'department_id.exists' => 'Departemen yang dipilih tidak terdaftar.',
         ];
     }

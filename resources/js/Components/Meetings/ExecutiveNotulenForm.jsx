@@ -214,7 +214,7 @@ export default function ExecutiveNotulenForm({ data, setData, errors, processing
                         className="rounded-lg border-gray-300 text-xs shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
                     >
                         <option value="Selesai">Selesai (Finalkan Notulen Eksekutif)</option>
-                        <option value="Dibatalkan">Dibatalkan</option>
+                        {!isPastArchive && <option value="Dibatalkan">Dibatalkan</option>}
                     </select>
                 </div>
                 <button

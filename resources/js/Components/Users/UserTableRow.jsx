@@ -1,4 +1,5 @@
 import ActionButtons from '@/Components/Common/ActionButtons';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 
 export default function UserTableRow({ user, currentUser, roles = [], allRolesMap = {}, onEdit, onDelete, onRestore }) {
     const isTrashed = !!user.deleted_at;
@@ -72,7 +73,7 @@ export default function UserTableRow({ user, currentUser, roles = [], allRolesMa
                         </span>
                     ) : (user.is_pjs && user.pjs_role) ? (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
-                            {user.pjs_start_date && new Date().toISOString().split('T')[0] < user.pjs_start_date.substring(0, 10)
+                            {user.pjs_start_date && getTodayLocalDate() < user.pjs_start_date.substring(0, 10)
                                 ? `PJS Terjadwal (${pjsRoleLabel})`
                                 : `PJS Kedaluwarsa (${pjsRoleLabel})`}
                         </span>

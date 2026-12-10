@@ -190,6 +190,18 @@ class MasterRoleController extends Controller
                         'pjs_end_date' => null,
                     ]);
             }
+
+            // Auto-revoke penugasan PJS yang menunjuk peran ini apabila peran dinonaktifkan atau diubah menjadi department_only
+            if ($masterRole->access_scope === MasterRole::SCOPE_DEPARTMENT_ONLY || ! $masterRole->is_active) {
+                User::withTrashed()
+                    ->where('pjs_role', $masterRole->code)
+                    ->update([
+                        'is_pjs' => false,
+                        'pjs_role' => null,
+                        'pjs_start_date' => null,
+                        'pjs_end_date' => null,
+                    ]);
+            }
         });
 
         $newValues = $masterRole->fresh()->only($fieldsToTrack);
@@ -223,6 +235,15 @@ class MasterRoleController extends Controller
         if ($activeUsersCount > 0) {
             return redirect()->back()
                 ->with('error', "Peran '{$masterRole->name}' tidak dapat dihapus karena masih digunakan oleh {$activeUsersCount} akun pengguna aktif.");
+        }
+
+        $activePjsCount = User::where('pjs_role', $masterRole->code)
+            ->where('is_pjs', true)
+            ->whereNull('deleted_at')
+            ->count();
+        if ($activePjsCount > 0) {
+            return redirect()->back()
+                ->with('error', "Peran '{$masterRole->name}' tidak dapat dihapus karena sedang digunakan sebagai jabatan PJS oleh {$activePjsCount} akun pengguna aktif.");
         }
 
         $name = $masterRole->name;

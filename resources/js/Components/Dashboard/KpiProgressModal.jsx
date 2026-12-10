@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
 import { X, TrendingUp, UploadCloud, FileCheck, Download } from 'lucide-react';
 
 export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
+    const authUser = usePage().props.auth?.user;
+    const canDownloadEvidence = !authUser?.is_department_scoped || Boolean(authUser?.is_pjs_active);
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         realization_value: kpi?.realization_value ?? 0,
         status: kpi?.status || 'Dalam Proses',
@@ -133,12 +135,14 @@ export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
                                     <FileCheck className="h-4 w-4 me-1.5 text-emerald-600" />
                                     Bukti capaian sebelumnya tersimpan
                                 </span>
-                                <a
-                                    href={route('kpis.evidence', kpi.id)}
-                                    className="inline-flex items-center text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline"
-                                >
-                                    <Download className="h-3.5 w-3.5 me-1" /> Unduh
-                                </a>
+                                {canDownloadEvidence && (
+                                    <a
+                                        href={route('kpis.evidence', kpi.id)}
+                                        className="inline-flex items-center text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline"
+                                    >
+                                        <Download className="h-3.5 w-3.5 me-1" /> Unduh
+                                    </a>
+                                )}
                             </div>
                         )}
                     </div>

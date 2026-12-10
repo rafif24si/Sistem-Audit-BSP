@@ -13,7 +13,13 @@ import {
 } from '@/Components/Meetings/MinutesTableRow';
 import { ArrowLeft, FileDown, CheckCircle2, Lock } from 'lucide-react';
 
-export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
+export default function Show({
+    meeting,
+    canEditNotulen,
+    canChangeStatus,
+    komisarisName = 'Komisaris',
+    directorName = 'Direktur',
+}) {
     const { url, props } = usePage();
     const authUser = props.auth?.user;
     const authPermissions = props.auth?.permissions || [];
@@ -212,8 +218,16 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                                         onSubmit={submitMinutes}
                                         isPastArchive={isPastArchive}
                                     />
+                                ) : canReadMinutes ? (
+                                    <ExecutiveNotulenView
+                                        meeting={meeting}
+                                        komisarisName={komisarisName}
+                                        directorName={directorName}
+                                    />
                                 ) : (
-                                    <ExecutiveNotulenView meeting={meeting} />
+                                    <div className="p-6 text-center text-sm text-gray-500 bg-slate-50 border border-slate-200 rounded-xl">
+                                        Anda tidak memiliki izin membaca isi risalah E-Notulen untuk rapat ini.
+                                    </div>
                                 )}
                             </>
                         )}

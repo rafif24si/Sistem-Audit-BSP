@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, usePage } from '@inertiajs/react';
 import { Users, CheckCircle2, XCircle, Clock, Check, X, MessageSquare } from 'lucide-react';
 import StatusBadge from '@/Components/StatusBadge';
@@ -15,7 +15,12 @@ export default function MeetingAttendanceList({
     const [submittingStatus, setSubmittingStatus] = useState(null);
     const [showDeclineForm, setShowDeclineForm] = useState(false);
     const [declineReason, setDeclineReason] = useState('');
-    const { processing, errors, transform, patch } = useForm({ status: '', decline_reason: '' });
+    const { processing, errors, transform, patch, clearErrors } = useForm({ status: '', decline_reason: '' });
+
+    useEffect(() => {
+        clearErrors();
+        setShowDeclineForm(false);
+    }, [meetingId]);
 
     const userEmails = [currentUser?.email, currentUser?.employee?.email]
         .filter(Boolean)
@@ -128,7 +133,7 @@ export default function MeetingAttendanceList({
                             <div className="flex items-center justify-end gap-1.5">
                                 <button
                                     type="button"
-                                    onClick={() => setShowDeclineForm(false)}
+                                    onClick={() => { clearErrors(); setShowDeclineForm(false); }}
                                     className="px-2.5 py-1 text-[11px] font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
                                 >
                                     Batal

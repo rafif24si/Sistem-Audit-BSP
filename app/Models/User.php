@@ -64,8 +64,8 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_pjs' => 'boolean',
             'has_custom_permissions' => 'boolean',
-            'pjs_start_date' => 'date',
-            'pjs_end_date' => 'date',
+            'pjs_start_date' => 'date:Y-m-d',
+            'pjs_end_date' => 'date:Y-m-d',
         ];
     }
 

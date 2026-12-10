@@ -67,9 +67,28 @@ class EmployeeController extends Controller
         $data = $request->validated();
         $trashed = Employee::onlyTrashed()->where('email', $data['email'])->first();
         if ($trashed) {
-            $trashed->restore();
-            $trashed->update($data);
-            $employee = $trashed;
+            $employee = DB::transaction(function () use ($trashed, $data) {
+                $trashed->restore();
+                $trashed->update($data);
+
+                $trashedUsers = User::onlyTrashed()->where('employee_id', $trashed->id)->get();
+                foreach ($trashedUsers as $trashedUser) {
+                    $userSync = [
+                        'name' => $trashed->name,
+                        'department_id' => $trashed->department_id,
+                    ];
+                    $emailTaken = User::withTrashed()
+                        ->where('id', '!=', $trashedUser->id)
+                        ->where('email', $trashed->email)
+                        ->exists();
+                    if (! $emailTaken) {
+                        $userSync['email'] = $trashed->email;
+                    }
+                    $trashedUser->update($userSync);
+                }
+
+                return $trashed;
+            });
         } else {
             $employee = Employee::create($data);
         }

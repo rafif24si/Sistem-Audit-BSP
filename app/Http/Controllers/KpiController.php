@@ -305,6 +305,16 @@ class KpiController extends Controller
             ],
             'notes' => ['nullable', 'string', 'max:1000'],
             'evidence' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,jpg,png', 'max:10240'],
+        ], [
+            'realization_value.required' => 'Nilai realisasi capaian wajib diisi.',
+            'realization_value.numeric' => 'Nilai realisasi harus berupa angka yang valid.',
+            'realization_value.min' => 'Nilai realisasi tidak boleh negatif.',
+            'status.required' => 'Status ketercapaian wajib dipilih.',
+            'status.in' => 'Status ketercapaian tidak valid.',
+            'notes.max' => 'Catatan evaluasi maksimal 1.000 karakter.',
+            'evidence.file' => 'Lampiran bukti verifikasi harus berupa berkas yang valid.',
+            'evidence.mimes' => 'Format berkas bukti harus berupa: pdf, doc, docx, xls, xlsx, jpg, atau png.',
+            'evidence.max' => 'Ukuran berkas bukti maksimal 10MB.',
         ]);
 
         $oldValues = [
@@ -317,7 +327,7 @@ class KpiController extends Controller
         $updateData = [
             'realization_value' => $validated['realization_value'],
             'status' => $validated['status'],
-            'notes' => $validated['notes'] ?? $kpi->notes,
+            'notes' => array_key_exists('notes', $validated) ? $validated['notes'] : $kpi->notes,
             'updated_by' => Auth::id(),
         ];
 

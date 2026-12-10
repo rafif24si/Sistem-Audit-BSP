@@ -42,7 +42,7 @@ export default function GuestLayout({ children, title, subtitle, logo = '/images
 
                 {/* Footer copyright */}
                 <p className="mt-8 text-center text-xs text-gray-400">
-                    &copy; {new Date().getFullYear()} Komisaris - PT Bumi Siak Pusako. All rights reserved.
+                    &copy; {new Date().getFullYear()} Komisaris - PT Bumi Siak Pusako. Hak cipta dilindungi.
                 </p>
             </div>
         </div>

@@ -1,6 +1,14 @@
 import { hasManualMinutesContent, resolvePointTitle } from '@/Components/Meetings/MinutesTableRow';
 
-export default function ExecutiveNotulenView({ meeting }) {
+export default function ExecutiveNotulenView({ meeting, komisarisName = 'Komisaris', directorName = 'Direktur' }) {
+    const resolvedKomisarisName =
+        komisarisName && komisarisName.trim().toLowerCase() !== 'komisaris'
+            ? komisarisName
+            : '..........................................';
+    const resolvedDirectorName =
+        directorName && directorName.trim().toLowerCase() !== 'direktur'
+            ? directorName
+            : '..........................................';
     const hasAnyContent = hasManualMinutesContent(meeting);
     const additionalPoints = Array.isArray(meeting.additional_minutes_points)
         ? meeting.additional_minutes_points
@@ -77,12 +85,12 @@ export default function ExecutiveNotulenView({ meeting }) {
                 <div className="grid grid-cols-2 gap-4 text-center text-xs">
                     <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
                         <div className="h-10"></div>
-                        <div className="font-bold text-gray-900 underline">Heriyanto</div>
+                        <div className="font-bold text-gray-900 underline">{resolvedKomisarisName}</div>
                         <div className="text-gray-500 font-medium">Komisaris</div>
                     </div>
                     <div className="p-3 rounded-lg border border-slate-200 bg-slate-50/50">
                         <div className="h-10"></div>
-                        <div className="font-bold text-gray-900 underline">Robi Junipa</div>
+                        <div className="font-bold text-gray-900 underline">{resolvedDirectorName}</div>
                         <div className="text-gray-500 font-medium">Direktur</div>
                     </div>
                 </div>

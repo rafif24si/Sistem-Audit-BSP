@@ -6,6 +6,7 @@ import TextInput from '@/Components/TextInput';
 import MeetingInviteesSection from '@/Components/Meetings/MeetingInviteesSection';
 import MeetingModeLocationSection from '@/Components/Meetings/MeetingModeLocationSection';
 import MeetingDateTimeSection from '@/Components/Meetings/MeetingDateTimeSection';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { X, Calendar } from 'lucide-react';
 
 export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [] }) {
@@ -22,7 +23,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
         meeting_type: defaultMeetingType,
         meeting_mode: 'Offline',
         platform: 'Tatap Muka',
-        meeting_date_start: new Date().toISOString().split('T')[0],
+        meeting_date_start: getTodayLocalDate(),
         meeting_date_end: '',
         start_time: '09:00',
         end_time: '11:00',
@@ -66,7 +67,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                 meeting_type: defaultMeetingType,
                 meeting_mode: 'Offline',
                 platform: 'Tatap Muka',
-                meeting_date_start: new Date().toISOString().split('T')[0],
+                meeting_date_start: getTodayLocalDate(),
                 meeting_date_end: '',
                 start_time: '09:00',
                 end_time: '11:00',
@@ -107,10 +108,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
         if (!name || data.invitees.includes(name)) return;
         setData('invitees', [...data.invitees, name]);
     };
-
-    const removeInvitee = (index) => {
-        setData('invitees', data.invitees.filter((_, i) => i !== index));
-    };
+    const removeInvitee = (index) => setData('invitees', data.invitees.filter((_, i) => i !== index));
 
     const submit = (e) => {
         e.preventDefault();

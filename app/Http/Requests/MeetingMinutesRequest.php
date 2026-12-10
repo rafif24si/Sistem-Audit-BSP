@@ -63,6 +63,13 @@ class MeetingMinutesRequest extends FormRequest
             $meeting = $this->route('meeting');
             $isPastArchive = (bool) ($meeting?->is_past_archive ?? false);
 
+            if ($isPastArchive && $this->input('status') === 'Dibatalkan') {
+                $validator->errors()->add(
+                    'status',
+                    'Status arsip rapat lampau tidak dapat diubah menjadi Dibatalkan karena merupakan catatan historis rapat yang telah terlaksana.'
+                );
+            }
+
             $hasNewFile = $this->hasFile('minutes_attachment');
             $hasExistingFile = ! empty($meeting?->minutes_attachment_path)
                 && ! $this->boolean('remove_minutes_attachment');

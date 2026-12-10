@@ -3,6 +3,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import PermissionCrudMatrix from '@/Components/Permissions/PermissionCrudMatrix';
 import PjsAssignmentCard from '@/Components/Permissions/PjsAssignmentCard';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { ShieldCheck, Search, Users, User, Building, ArrowRight } from 'lucide-react';
 
 export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, activePjsRoles = {}, departmentScopedRoleCodes = [], filters = {} }) {
@@ -112,7 +113,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                                                         </span>
                                                     ) : (u.is_pjs && u.pjs_role) ? (
                                                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
-                                                            {u.pjs_start_date && new Date().toISOString().split('T')[0] < u.pjs_start_date.substring(0, 10)
+                                                            {u.pjs_start_date && getTodayLocalDate() < u.pjs_start_date.substring(0, 10)
                                                                 ? 'PJS Terjadwal'
                                                                 : 'PJS Kedaluwarsa'}
                                                         </span>

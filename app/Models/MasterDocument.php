@@ -30,8 +30,8 @@ class MasterDocument extends Model
     protected function casts(): array
     {
         return [
-            'effective_date' => 'date',
-            'expired_date' => 'date',
+            'effective_date' => 'date:Y-m-d',
+            'expired_date' => 'date:Y-m-d',
         ];
     }
 

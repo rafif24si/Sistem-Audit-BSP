@@ -56,8 +56,8 @@ class Meeting extends Model
     protected function casts(): array
     {
         return [
-            'meeting_date_start' => 'date',
-            'meeting_date_end' => 'date',
+            'meeting_date_start' => 'date:Y-m-d',
+            'meeting_date_end' => 'date:Y-m-d',
             'invitees' => 'array',
             'minutes_point_titles' => 'array',
             'additional_minutes_points' => 'array',

@@ -110,7 +110,22 @@ class LetterController extends Controller
             ->values()
             ->toArray();
 
+        $applySuggestionScope = function ($q) use ($user) {
+            if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+                if ($user->department_id) {
+                    $q->where('recipient_department_id', $user->department_id)
+                        ->where(function ($sub) {
+                            $sub->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+        };
+
         $senderSuggestions = Letter::where('scope', 'internal')
+            ->tap($applySuggestionScope)
             ->whereNotNull('sender')
             ->where('sender', '!=', '')
             ->pluck('sender')
@@ -125,6 +140,7 @@ class LetterController extends Controller
             ->all();
 
         $recipientSuggestions = Letter::where('scope', 'internal')
+            ->tap($applySuggestionScope)
             ->whereNotNull('recipient')
             ->where('recipient', '!=', '')
             ->pluck('recipient')
@@ -248,7 +264,22 @@ class LetterController extends Controller
             ->values()
             ->toArray();
 
+        $applyExternalSuggestionScope = function ($q) use ($user) {
+            if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+                if ($user->department_id) {
+                    $q->where('recipient_department_id', $user->department_id)
+                        ->where(function ($sub) {
+                            $sub->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
+                } else {
+                    $q->whereRaw('1 = 0');
+                }
+            }
+        };
+
         $senderSuggestions = Letter::where('scope', 'external')
+            ->tap($applyExternalSuggestionScope)
             ->whereNotNull('sender')
             ->where('sender', '!=', '')
             ->pluck('sender')
@@ -266,6 +297,7 @@ class LetterController extends Controller
             ->all();
 
         $recipientSuggestions = Letter::where('scope', 'external')
+            ->tap($applyExternalSuggestionScope)
             ->whereNotNull('recipient')
             ->where('recipient', '!=', '')
             ->pluck('recipient')
@@ -536,6 +568,16 @@ class LetterController extends Controller
 
         if (! $user?->hasPermission('approve_letter')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memberikan persetujuan surat keluar.');
+        }
+
+        if ($letter->direction !== 'outgoing') {
+            abort(403, 'Akses Ditolak: Persetujuan hanya berlaku untuk surat keluar.');
+        }
+
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+            if (! $letter->recipient_department_id || (int) $letter->recipient_department_id !== (int) $user->department_id) {
+                abort(403, 'Akses Ditolak: Anda hanya berhak menyetujui surat keluar milik departemen Anda.');
+            }
         }
 
         if ($letter->direction === 'outgoing' && $letter->approval_status === 'approved' && $user->role !== 'super_admin') {

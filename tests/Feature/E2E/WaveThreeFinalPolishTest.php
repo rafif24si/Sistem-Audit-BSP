@@ -257,8 +257,8 @@ class WaveThreeFinalPolishTest extends TestCase
         $this->assertSame('Online', $archived->meeting_mode);
         $this->assertSame('Zoom Meeting', $archived->platform);
 
-        // Membatalkan rapat lewat updateMinutes redirect ke meetings.index dengan pesan pembatalan
-        $this->actingAs($admin)->patch(route('meetings.update-minutes', $archived->id), [
+        // Membatalkan rapat reguler lewat updateMinutes redirect ke meetings.index dengan pesan pembatalan
+        $this->actingAs($admin)->patch(route('meetings.update-minutes', $completedMeeting->id), [
             'status' => 'Dibatalkan',
             'minutes_opening' => 'Rapat dibatalkan sesuai arahan pimpinan.',
         ])->assertRedirect(route('meetings.index'))

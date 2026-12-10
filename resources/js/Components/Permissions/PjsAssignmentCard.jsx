@@ -3,6 +3,7 @@ import { useForm, router } from '@inertiajs/react';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import InputError from '@/Components/InputError';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { UserCheck, Calendar, AlertTriangle, ShieldCheck, UserX } from 'lucide-react';
 
 const PJS_FALLBACK_LABELS = {
@@ -46,7 +47,7 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
         pjs_role: normalizedInitialRole,
-        pjs_start_date: user?.pjs_start_date ? user.pjs_start_date.substring(0, 10) : new Date().toISOString().split('T')[0],
+        pjs_start_date: user?.pjs_start_date ? user.pjs_start_date.substring(0, 10) : getTodayLocalDate(),
         pjs_end_date: user?.pjs_end_date ? user.pjs_end_date.substring(0, 10) : '',
     });
 
@@ -55,13 +56,13 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
         if (user) {
             setData({
                 pjs_role: user.pjs_role === 'manager_spi' ? 'manager' : (user.pjs_role || 'komisaris'),
-                pjs_start_date: user.pjs_start_date ? user.pjs_start_date.substring(0, 10) : new Date().toISOString().split('T')[0],
+                pjs_start_date: user.pjs_start_date ? user.pjs_start_date.substring(0, 10) : getTodayLocalDate(),
                 pjs_end_date: user.pjs_end_date ? user.pjs_end_date.substring(0, 10) : '',
             });
         }
     }, [user]);
 
-    const today = new Date().toISOString().split('T')[0];
+    const today = getTodayLocalDate();
     const hasPjsAssignment = Boolean(user?.is_pjs && user?.pjs_role);
     const isActive = Boolean(user?.is_pjs_active);
     const isExpired = hasPjsAssignment && !isActive && Boolean(user?.pjs_end_date && today > user.pjs_end_date.substring(0, 10));

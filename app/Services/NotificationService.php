@@ -104,7 +104,7 @@ class NotificationService
         }
 
         // 3. Pending Follow-Up for External Letters (Hanya surat yang sudah disetujui / sah atau masuk/tembusan)
-        if ($user->hasPermission('read_letters_external') || $user->hasPermission('update_letters_external')) {
+        if ($user->hasPermission('read_letters_external')) {
             $followupQuery = Letter::where('scope', 'external')
                 ->whereIn('followup_status', ['pending', 'in_progress'])
                 ->where(function ($q) {
@@ -245,6 +245,10 @@ class NotificationService
 
         $refId = "{$meeting->id}_{$attendance->id}";
         foreach ($targetUsers as $target) {
+            if (! ($target->hasPermission('read_meeting') || $target->hasPermission('read_minutes')) || ! $meeting->canBeAccessedBy($target)) {
+                continue;
+            }
+
             $target->notifications()
                 ->where('data', 'like', '%"reference_type":"meeting_rsvp"%')
                 ->where('data', 'like', '%"reference_id":"' . $refId . '"%')

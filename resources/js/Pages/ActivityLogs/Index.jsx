@@ -78,7 +78,7 @@ export default function Index({ logs, actionTypes = [], filters = {} }) {
                     </div>
                     <div className="inline-flex items-center space-x-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 border border-emerald-200">
                         <Shield className="w-4 h-4 text-emerald-600" />
-                        <span>Super Admin Restricted</span>
+                        <span>Akses Terbatas Audit Trail</span>
                     </div>
                 </div>
             }

@@ -4,6 +4,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import LetterFollowUpSection from '@/Components/Letters/LetterFollowUpSection';
 import LetterMainFields from '@/Components/Letters/LetterMainFields';
+import { getTodayLocalDate } from '@/Utils/dateHelper';
 import { X } from 'lucide-react';
 
 export default function LetterModal({
@@ -29,7 +30,7 @@ export default function LetterModal({
         sender: '',
         recipient: '',
         recipient_department_id: '',
-        letter_date: new Date().toISOString().split('T')[0],
+        letter_date: getTodayLocalDate(),
         received_date: '',
         confidentiality: 'Terbatas',
         followup_status: defaultScope === 'external' ? 'pending' : 'not_required',
@@ -73,7 +74,7 @@ export default function LetterModal({
                 sender: '',
                 recipient: '',
                 recipient_department_id: '',
-                letter_date: new Date().toISOString().split('T')[0],
+                letter_date: getTodayLocalDate(),
                 received_date: '',
                 confidentiality: 'Terbatas',
                 followup_status: defaultScope === 'external' ? 'pending' : 'not_required',

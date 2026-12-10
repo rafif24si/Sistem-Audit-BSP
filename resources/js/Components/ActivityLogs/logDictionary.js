@@ -55,7 +55,7 @@ export const FIELD_LABELS = {
     department_id: 'Departemen / Unit Kerja',
     position: 'Jabatan',
     phone: 'Nomor Telepon',
-    is_pjs: 'Status PJS Manager',
+    is_pjs: 'Status PJS Pimpinan',
     pjs_start_date: 'Tanggal Mulai PJS',
     pjs_end_date: 'Tanggal Berakhir PJS',
 

@@ -56,6 +56,9 @@ export default function MeetingModeLocationSection({
                             onChange={(e) => onPlatformChange(e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-600 focus:ring-blue-600 sm:text-sm"
                         >
+                            {platform && meetingPlatforms.length > 0 && !meetingPlatforms.some((p) => p.name === platform) && (
+                                <option value={platform}>{platform} (Nonaktif)</option>
+                            )}
                             {meetingPlatforms && meetingPlatforms.length > 0 ? (
                                 meetingPlatforms.map((p) => (
                                     <option key={p.id || p.name} value={p.name}>
@@ -89,6 +92,9 @@ export default function MeetingModeLocationSection({
                             required
                         >
                             <option value="">-- Pilih Ruang Rapat Fisik --</option>
+                            {location && meetingRooms.length > 0 && !meetingRooms.some((r) => r.name === location) && (
+                                <option value={location}>{location} (Nonaktif)</option>
+                            )}
                             {meetingRooms && meetingRooms.length > 0 ? (
                                 meetingRooms.map((room) => (
                                     <option key={room.id || room.name} value={room.name}>

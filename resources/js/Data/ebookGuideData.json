@@ -409,7 +409,7 @@
             },
             {
                 "term": "Matriks Hak Akses CRUD & Keamanan RBAC",
-                "definition": "Pengaturan izin spesifik per pengguna di 8 modul aplikasi. Akses Pengaturan Sistem & Data Master tidak dimunculkan di matriks karena mutlak milik Super Admin."
+                "definition": "Pengaturan izin spesifik per pengguna di 9 modul aplikasi. Akses Pengaturan Sistem & Data Master tidak dimunculkan di matriks karena mutlak milik Super Admin."
             },
             {
                 "term": "PJS (Penanggung Jawab Sementara)",
