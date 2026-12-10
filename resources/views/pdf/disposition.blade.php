@@ -224,6 +224,9 @@
                                                 <br><span style="font-size: 8.5pt; color: #333333;">Unit: {{ $dept->code }} - {{ $dept->name }}</span>
                                             @endif
                                             <span style="font-size: 8pt; color: #555555;"> [Status: {{ $recStatus }}]</span>
+                                            @if(!empty($rec->completion_notes))
+                                                <br><span style="font-size: 8pt; color: #222222; font-style: italic;">Catatan: {{ $rec->completion_notes }}</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach

@@ -13,20 +13,30 @@ export const formatDate = (dateStr) => {
     if (!dateStr) return '-';
     const cleanStr = String(dateStr).trim();
 
-    // Check if ISO date format starting with YYYY-MM-DD
-    if (/^\d{4}-\d{2}-\d{2}/.test(cleanStr)) {
+    // Pure YYYY-MM-DD or naive SQL datetime (without T/Z/offset) -> direct calendar split without UTC shift
+    if (/^\d{4}-\d{2}-\d{2}($|\s\d{2}:\d{2}(:\d{2})?$)/.test(cleanStr)) {
         const parts = cleanStr.substring(0, 10).split('-');
         return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
-    const d = new Date(dateStr);
+    const d = new Date(cleanStr);
     if (isNaN(d.getTime())) return dateStr;
 
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const year = d.getFullYear();
-
-    return `${day}-${month}-${year}`;
+    try {
+        return new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Jakarta',
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+        })
+            .format(d)
+            .replace(/\//g, '-');
+    } catch {
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
 };
 
 /**

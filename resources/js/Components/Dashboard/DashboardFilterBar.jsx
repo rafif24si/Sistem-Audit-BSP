@@ -1,7 +1,10 @@
-import { router } from '@inertiajs/react';
-import { Filter, Calendar, Building2, RotateCcw } from 'lucide-react';
+import { router, usePage } from '@inertiajs/react';
+import { Filter, Building2, RotateCcw } from 'lucide-react';
 
 export default function DashboardFilterBar({ filters = {}, availableYears = [], departments = [] }) {
+    const authUser = usePage().props.auth?.user;
+    const isDeptLocked = Boolean(authUser?.is_department_scoped && !authUser?.is_pjs_active);
+    const lockedDept = departments.find((d) => Number(d.id) === Number(filters.department_id || authUser?.department_id));
     const months = [
         { value: '1', label: 'Januari' },
         { value: '2', label: 'Februari' },
@@ -29,7 +32,7 @@ export default function DashboardFilterBar({ filters = {}, availableYears = [], 
         router.get(route('dashboard'), {}, { preserveState: true, replace: true });
     };
 
-    const hasActiveFilters = !!(filters.month || filters.department_id || filters.year);
+    const hasActiveFilters = Boolean(filters.month || filters.year || (!isDeptLocked && filters.department_id));
 
     return (
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-6">
@@ -76,19 +79,31 @@ export default function DashboardFilterBar({ filters = {}, availableYears = [], 
 
                     {/* Departemen Filter */}
                     <div className="relative">
-                        <select
-                            value={filters.department_id || ''}
-                            onChange={(e) => handleFilterChange('department_id', e.target.value)}
-                            className="w-full lg:w-56 rounded-lg border-gray-300 py-1.5 pl-3 pr-8 text-xs font-semibold text-gray-700 focus:border-emerald-600 focus:ring-emerald-600"
-                            title="Filter Berdasarkan Unit Kerja / Departemen"
-                        >
-                            <option value="">Semua Departemen</option>
-                            {departments.map((dept) => (
-                                <option key={dept.id} value={dept.id}>
-                                    {dept.code} - {dept.name}
-                                </option>
-                            ))}
-                        </select>
+                        {isDeptLocked ? (
+                            <div
+                                className="inline-flex w-full lg:w-56 items-center gap-1.5 rounded-lg border border-gray-200 bg-slate-50 py-1.5 px-3 text-xs font-semibold text-gray-600 cursor-not-allowed"
+                                title="Statistik terkunci pada unit kerja Anda"
+                            >
+                                <Building2 className="h-3.5 w-3.5 text-emerald-700 shrink-0" />
+                                <span className="truncate">
+                                    {lockedDept ? `${lockedDept.code} - ${lockedDept.name}` : 'Unit Kerja Anda'}
+                                </span>
+                            </div>
+                        ) : (
+                            <select
+                                value={filters.department_id || ''}
+                                onChange={(e) => handleFilterChange('department_id', e.target.value)}
+                                className="w-full lg:w-56 rounded-lg border-gray-300 py-1.5 pl-3 pr-8 text-xs font-semibold text-gray-700 focus:border-emerald-600 focus:ring-emerald-600"
+                                title="Filter Berdasarkan Unit Kerja / Departemen"
+                            >
+                                <option value="">Semua Departemen</option>
+                                {departments.map((dept) => (
+                                    <option key={dept.id} value={dept.id}>
+                                        {dept.code} - {dept.name}
+                                    </option>
+                                ))}
+                            </select>
+                        )}
                     </div>
 
                     {hasActiveFilters && (

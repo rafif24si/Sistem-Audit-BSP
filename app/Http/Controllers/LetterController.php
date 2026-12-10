@@ -501,7 +501,7 @@ class LetterController extends Controller
             $currentNum = trim((string) ($data['letter_number'] ?? ''));
             if ($currentNum === '' || ! preg_match('/^(DRAFT|KONSEP)/i', $currentNum)) {
                 $typeCode = strtoupper((string) ($data['letter_type_code'] ?? $letter->letter_type_code ?? 'UM'));
-                $data['letter_number'] = 'DRAFT-' . $typeCode . '-' . now()->format('YmdHis');
+                $data['letter_number'] = 'DRAFT-' . $typeCode . '-' . now()->format('YmdHis') . '-' . Str::upper(Str::random(4));
             }
             $needsNewApproval = true;
         }

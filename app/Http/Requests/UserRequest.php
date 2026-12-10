@@ -33,12 +33,23 @@ class UserRequest extends FormRequest
             Rule::unique('users', 'email')->ignore($userId),
         ];
 
-        $linkedEmployeeId = ! empty($this->input('employee_id'))
-            ? (int) $this->input('employee_id')
+        $linkedEmployeeId = $this->exists('employee_id')
+            ? (! empty($this->input('employee_id')) ? (int) $this->input('employee_id') : null)
             : ($targetUser?->employee_id ? (int) $targetUser->employee_id : null);
         if ($linkedEmployeeId) {
             $emailRules[] = Rule::unique('employees', 'email')->ignore($linkedEmployeeId);
         }
+
+        $isKeepingCurrentEmployee = ! $isCreate && $targetUser && $targetUser->employee_id !== null
+            && ! empty($this->input('employee_id'))
+            && (int) $this->input('employee_id') === (int) $targetUser->employee_id;
+        $employeeRules = [
+            'nullable',
+            $isKeepingCurrentEmployee
+                ? 'exists:employees,id'
+                : Rule::exists('employees', 'id')->whereNull('deleted_at'),
+            Rule::unique('users', 'employee_id')->ignore($userId),
+        ];
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -47,11 +58,7 @@ class UserRequest extends FormRequest
                 ? ['nullable', 'string']
                 : ['nullable', 'string', Password::defaults()],
             'role' => $roleRules,
-            'employee_id' => [
-                'nullable',
-                'exists:employees,id',
-                Rule::unique('users', 'employee_id')->ignore($userId),
-            ],
+            'employee_id' => $employeeRules,
             'department_id' => ['nullable', 'exists:departments,id'],
         ];
     }
@@ -67,8 +74,8 @@ class UserRequest extends FormRequest
             'role.required' => 'Peran (Role) pengguna wajib dipilih.',
             'role.exists' => 'Peran yang dipilih tidak valid atau sudah dinonaktifkan.',
             'role.in' => 'Peran yang dipilih tidak valid.',
-            'employee_id.exists' => 'Pegawai yang dipilih tidak terdaftar.',
-            'employee_id.unique' => 'Pegawai ini sudah tertaut dengan akun pengguna lain.',
+            'employee_id.exists' => 'Pegawai yang dipilih tidak terdaftar atau sudah dinonaktifkan.',
+            'employee_id.unique' => 'Pegawai ini sudah tertaut dengan akun pengguna lain (termasuk akun nonaktif — silakan aktifkan kembali/Restore akun tersebut di daftar pengguna).',
             'department_id.exists' => 'Departemen yang dipilih tidak terdaftar.',
         ];
     }

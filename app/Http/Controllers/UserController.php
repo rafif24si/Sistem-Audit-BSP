@@ -183,6 +183,8 @@ class UserController extends Controller
             }
         });
         $user->unsetRelation('masterRole');
+        $user->unsetRelation('employee');
+        $user->unsetRelation('department');
 
         // Auto-revoke PJS apabila peran pengguna berubah ke super_admin atau peran terisolasi departemen (department_only / auditee)
         if ($user->role === 'super_admin' || $user->isDepartmentScoped()) {

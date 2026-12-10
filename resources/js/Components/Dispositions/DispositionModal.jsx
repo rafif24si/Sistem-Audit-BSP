@@ -111,7 +111,12 @@ export default function DispositionModal({
                             onChange={(e) => setData('letter_id', e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm disabled:bg-gray-100"
                         >
-                            {incomingLetters.length === 0 ? (
+                            {disposition?.letter && !incomingLetters.some((l) => Number(l.id) === Number(disposition.letter.id)) && (
+                                <option value={disposition.letter.id}>
+                                    [{disposition.letter.scope === 'internal' ? 'Internal' : 'Eksternal'} - {getDirectionLabel(disposition.letter.direction)}] {disposition.letter.letter_number} — {disposition.letter.subject} ({disposition.letter.sender})
+                                </option>
+                            )}
+                            {incomingLetters.length === 0 && !disposition?.letter ? (
                                 <option value="">Tidak ada surat tercatat</option>
                             ) : (
                                 incomingLetters.map((l) => (

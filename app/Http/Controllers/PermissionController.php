@@ -69,12 +69,7 @@ class PermissionController extends Controller
                 'auditee' => User::defaultPermissionsForRole('auditee'),
             ],
             'masterRoles' => MasterRole::withTrashed()->pluck('name', 'code')->all(),
-            'activePjsRoles' => MasterRole::where('is_active', true)
-                ->where('access_scope', '!=', MasterRole::SCOPE_DEPARTMENT_ONLY)
-                ->whereNotIn('code', ['super_admin', 'auditee', 'auditor', 'manager_spi'])
-                ->orderBy('order_index')
-                ->pluck('name', 'code')
-                ->all(),
+            'activePjsRoles' => $this->resolveActivePjsRoleOptions(),
             'departmentScopedRoleCodes' => MasterRole::where('access_scope', MasterRole::SCOPE_DEPARTMENT_ONLY)
                 ->pluck('code')
                 ->push('auditee')
@@ -136,20 +131,14 @@ class PermissionController extends Controller
             ]);
         }
 
-        $activeMasterCodes = MasterRole::where('is_active', true)
-            ->where('access_scope', '!=', MasterRole::SCOPE_DEPARTMENT_ONLY)
-            ->whereNotIn('code', ['super_admin', 'auditee'])
-            ->pluck('code')
-            ->all();
-        $allowedPjsRoles = array_values(array_unique(array_merge(
-            ['komisaris', 'komite_audit', 'manager', 'manager_spi'],
-            $activeMasterCodes
-        )));
+        $allowedPjsRoles = $this->resolveAllowedPjsRoleCodes();
 
         $validated = $request->validate([
             'pjs_role' => ['required', 'string', Rule::in($allowedPjsRoles)],
             'pjs_start_date' => ['required', 'date'],
             'pjs_end_date' => ['required', 'date', 'after_or_equal:pjs_start_date'],
+        ], [
+            'pjs_role.in' => 'Jabatan PJS yang dipilih tidak valid, dinonaktifkan, atau bukan peran internal Komisaris.',
         ]);
 
         $pjsFallbackLabels = [
@@ -220,6 +209,76 @@ class PermissionController extends Controller
         );
 
         return redirect()->back()->with('success', "Penugasan PJS untuk {$user->name} berhasil dicabut.");
+    }
+
+    /**
+     * Build active PJS dropdown options [code => name] respecting is_active & access_scope.
+     */
+    private function resolveActivePjsRoleOptions(): array
+    {
+        $registered = MasterRole::withTrashed()
+            ->orderBy('order_index')
+            ->get(['code', 'name', 'is_active', 'access_scope', 'deleted_at'])
+            ->keyBy('code');
+
+        $options = [];
+        $builtinUiDefaults = [
+            'komisaris' => 'Komisaris',
+            'komite_audit' => 'Komite Audit',
+            'manager' => 'Manager',
+        ];
+
+        foreach ($builtinUiDefaults as $code => $fallbackLabel) {
+            if ($registered->has($code)) {
+                $role = $registered->get($code);
+                if (! $role->trashed() && $role->is_active && $role->access_scope !== MasterRole::SCOPE_DEPARTMENT_ONLY) {
+                    $options[$code] = $role->name;
+                }
+            } else {
+                $options[$code] = $fallbackLabel;
+            }
+        }
+
+        foreach ($registered as $role) {
+            if ($role->trashed() || ! $role->is_active || $role->access_scope === MasterRole::SCOPE_DEPARTMENT_ONLY) {
+                continue;
+            }
+            if (in_array($role->code, ['super_admin', 'auditee', 'auditor', 'manager_spi'], true)) {
+                continue;
+            }
+            if (! array_key_exists($role->code, $options)) {
+                $options[$role->code] = $role->name;
+            }
+        }
+
+        return $options;
+    }
+
+    /**
+     * Build allowed PJS role codes for validation (excludes inactive/deleted/department_only roles).
+     */
+    private function resolveAllowedPjsRoleCodes(): array
+    {
+        $registered = MasterRole::withTrashed()
+            ->get(['code', 'is_active', 'access_scope', 'deleted_at'])
+            ->keyBy('code');
+
+        $allowed = $registered
+            ->filter(fn (MasterRole $role) => ! $role->trashed()
+                && $role->is_active
+                && $role->access_scope !== MasterRole::SCOPE_DEPARTMENT_ONLY
+                && ! in_array($role->code, ['super_admin', 'auditee'], true)
+            )
+            ->keys()
+            ->all();
+
+        foreach (['komisaris', 'komite_audit', 'manager', 'manager_spi'] as $builtinCode) {
+            if (! $registered->has($builtinCode) && ! in_array($builtinCode, $allowed, true)) {
+                $allowed[] = $builtinCode;
+            }
+        }
+
+        return array_values(array_unique($allowed));
     }
 }
 

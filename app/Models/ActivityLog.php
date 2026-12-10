@@ -92,6 +92,7 @@ class ActivityLog extends Model
             'RESTORE_USER' => 'Mengaktifkan Kembali Pengguna',
             'UPDATE_PROFILE' => 'Memperbarui Informasi Profil',
             'UPDATE_PASSWORD' => 'Memperbarui Kata Sandi',
+            'RESET_PASSWORD' => 'Mengatur Ulang Kata Sandi',
             'UPDATE_PERMISSIONS' => 'Memperbarui Matriks Hak Akses',
             'ASSIGN_PJS' => 'Menetapkan Peran PJS',
             'REVOKE_PJS' => 'Mencabut Penugasan PJS',

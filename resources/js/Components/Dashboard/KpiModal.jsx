@@ -143,7 +143,7 @@ export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = 
                             <TextInput
                                 id="target_value"
                                 type="number"
-                                step="0.1"
+                                step="any"
                                 min="0"
                                 value={data.target_value}
                                 className="mt-1 block w-full"
@@ -157,7 +157,7 @@ export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = 
                             <TextInput
                                 id="realization_value"
                                 type="number"
-                                step="0.1"
+                                step="any"
                                 min="0"
                                 value={data.realization_value}
                                 className="mt-1 block w-full"

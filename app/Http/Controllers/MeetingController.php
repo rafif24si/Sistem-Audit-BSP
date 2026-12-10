@@ -356,7 +356,9 @@ class MeetingController extends Controller
             MeetingMailService::dispatchMeetingEmails($meeting, 'invitation');
         }
 
-        $dateInfo = $meeting->meeting_date_start . ($meeting->meeting_date_end ? " s/d {$meeting->meeting_date_end}" : '');
+        $startDateText = $meeting->meeting_date_start?->format('Y-m-d') ?? '-';
+        $endDateText = $meeting->meeting_date_end?->format('Y-m-d');
+        $dateInfo = $startDateText . ($endDateText ? " s/d {$endDateText}" : '');
         ActivityLogger::log(
             'CREATE_MEETING',
             "Menjadwalkan rapat: {$meeting->title} ({$meeting->meeting_type}) pada {$dateInfo} (Antrean email: {$recipientCount} peserta)"
@@ -374,6 +376,10 @@ class MeetingController extends Controller
         $user = Auth::user();
         if (! $user?->hasPermission('update_meeting') || ! $meeting->canBeAccessedBy($user)) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui jadwal rapat ini.');
+        }
+
+        if ($meeting->is_past_archive) {
+            abort(403, 'Akses Ditolak: Arsip rapat lampau berstatus Selesai permanen dan hanya dapat diperbarui melalui halaman E-Notulen.');
         }
 
         $data = $request->validated();
@@ -575,6 +581,10 @@ class MeetingController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui status rapat ini.');
         }
 
+        if ($meeting->is_past_archive) {
+            abort(403, 'Akses Ditolak: Arsip rapat lampau berstatus Selesai permanen dan hanya dapat diperbarui melalui halaman E-Notulen.');
+        }
+
         $validated = $request->validate([
             'status' => ['required', 'in:Terjadwal,Selesai,Dibatalkan'],
         ]);
@@ -747,6 +757,14 @@ class MeetingController extends Controller
         $meeting = $attendance->meeting;
         if (! $meeting || $meeting->trashed() || in_array($meeting->status, ['Dibatalkan', 'Selesai'], true)) {
             abort(404, 'Tautan konfirmasi kehadiran sudah tidak berlaku karena rapat telah dibatalkan, selesai, atau dihapus.');
+        }
+
+        // Hindari duplikasi update, notifikasi, dan audit log saat redirect PRG dari saveRsvpReason()
+        if (session()->has('reason_saved') && $attendance->status === $status) {
+            return view('meetings.rsvp_confirmation', [
+                'attendance' => $attendance,
+                'meeting' => $meeting,
+            ]);
         }
 
         $updatePayload = [

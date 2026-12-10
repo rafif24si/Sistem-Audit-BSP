@@ -11,6 +11,10 @@ class MeetingRequest extends FormRequest
     {
         $meeting = $this->route('meeting');
         if ($meeting instanceof \App\Models\Meeting) {
+            if ($meeting->is_past_archive) {
+                return false;
+            }
+
             $user = $this->user();
 
             return (bool) ($user?->hasPermission('update_meeting') && $meeting->canBeAccessedBy($user));

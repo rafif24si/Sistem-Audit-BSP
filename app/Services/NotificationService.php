@@ -23,8 +23,18 @@ class NotificationService
 
         // 1. Pending Approvals for Outgoing Letters
         if ($canApproveLetter) {
-            $pendingLetters = Letter::where('direction', 'outgoing')
-                ->where('approval_status', 'pending_approval')
+            $pendingLettersQuery = Letter::where('direction', 'outgoing')
+                ->where('approval_status', 'pending_approval');
+
+            if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+                if ($user->department_id) {
+                    $pendingLettersQuery->where('recipient_department_id', $user->department_id);
+                } else {
+                    $pendingLettersQuery->whereRaw('1 = 0');
+                }
+            }
+
+            $pendingLetters = $pendingLettersQuery
                 ->latest()
                 ->take(5)
                 ->get();
@@ -50,13 +60,27 @@ class NotificationService
 
         // 2. Pending Dispositions for Incoming / CC Letters
         if ($canCreateDisposition && $user->hasPermission('read_disposition')) {
-            $pendingDispositions = Letter::whereIn('direction', ['incoming', 'cc'])
-                ->doesntHave('dispositions')
+            $pendingDispositionsQuery = Letter::whereIn('direction', ['incoming', 'cc'])
+                ->doesntHave('dispositions');
+
+            if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+                if ($user->department_id) {
+                    $pendingDispositionsQuery->where('recipient_department_id', $user->department_id);
+                } else {
+                    $pendingDispositionsQuery->whereRaw('1 = 0');
+                }
+            }
+
+            $pendingDispositions = $pendingDispositionsQuery
                 ->latest()
                 ->take(5)
                 ->get();
 
             foreach ($pendingDispositions as $letter) {
+                $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
+                if (! $user->hasPermission($readPerm)) {
+                    continue;
+                }
                 if (! self::hasNotification($user, 'letter_disposition', (string) $letter->id)) {
                     $user->notify(new GeneralSystemNotification([
                         'title' => 'Disposisi Surat Masuk / Tembusan',
@@ -383,7 +407,7 @@ class NotificationService
                         continue;
                     }
                     if (! self::hasNotification($auditee, 'letter_received', (string) $letter->id)) {
-                        $isFollowup = in_array($letter->followup_status, ['pending', 'in_progress']);
+                        $isFollowup = $letter->scope === 'external' && in_array($letter->followup_status, ['pending', 'in_progress'], true);
                         $auditee->notify(new GeneralSystemNotification([
                             'title' => $isFollowup ? 'Tindak Lanjut Surat Eksternal' : 'Surat Resmi Diterima',
                             'message' => $isFollowup

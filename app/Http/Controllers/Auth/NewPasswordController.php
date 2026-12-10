@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\ActivityLogger;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,12 @@ class NewPasswordController extends Controller
                 ])->save();
 
                 event(new PasswordReset($user));
+
+                ActivityLogger::log(
+                    'RESET_PASSWORD',
+                    "Mengatur ulang kata sandi akun {$user->name} ({$user->email}) melalui tautan pemulihan.",
+                    $user->id
+                );
             }
         );
 

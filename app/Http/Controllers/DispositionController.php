@@ -217,6 +217,16 @@ class DispositionController extends Controller
         }
 
         $data = $request->validated();
+        $letter = Letter::findOrFail($data['letter_id']);
+
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+            $isOwnDept = $letter->recipient_department_id && (int) $letter->recipient_department_id === (int) $user->department_id;
+            $isAllowedOutgoing = $letter->direction !== 'outgoing' || $letter->approval_status === 'approved';
+            if (! $isOwnDept || ! $isAllowedOutgoing) {
+                abort(403, 'Akses Ditolak: Anda hanya berhak mendisposisikan surat sah milik departemen Anda sendiri.');
+            }
+        }
+
         $recipientIds = $this->extractRecipientIds($data);
         unset($data['recipient_ids']);
 
@@ -237,7 +247,6 @@ class DispositionController extends Controller
         // Kirim notifikasi lonceng ke seluruh penerima disposisi
         NotificationService::notifyDispositionRecipients($disposition, $recipientIds);
 
-        $letter = Letter::find($data['letter_id']);
         $recipientNames = User::whereIn('id', $recipientIds)->pluck('name')->implode(', ');
 
         ActivityLogger::log(

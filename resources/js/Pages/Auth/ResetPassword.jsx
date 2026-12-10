@@ -27,6 +27,8 @@ export default function ResetPassword({ token, email }) {
             <Head title="Atur Ulang Kata Sandi" />
 
             <form onSubmit={submit}>
+                <InputError message={errors.token} className="mb-3" />
+
                 <div>
                     <InputLabel htmlFor="email" value="Alamat Email" />
 

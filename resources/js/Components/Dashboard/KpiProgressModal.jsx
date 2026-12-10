@@ -78,7 +78,7 @@ export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
                             <TextInput
                                 id="realization_value"
                                 type="number"
-                                step="0.1"
+                                step="any"
                                 min="0"
                                 value={data.realization_value}
                                 className="mt-1 block w-full text-base font-semibold text-gray-900"

@@ -23,30 +23,19 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
         return masterRoles[code] || PJS_FALLBACK_LABELS[code] || code.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     };
 
-    const excludedPjsCodes = new Set([
-        'super_admin',
-        'auditee',
-        'auditor',
-        'manager_spi',
-        'komisaris',
-        'komite_audit',
-        'manager',
-        ...departmentScopedRoleCodes,
-    ]);
+    const pjsOptions = Object.entries(activePjsRoles).map(([code, label]) => ({ code, label }));
+    const firstActivePjsCode = pjsOptions[0]?.code || '';
 
-    const pjsOptions = [
-        { code: 'komisaris', label: activePjsRoles.komisaris || masterRoles.komisaris || 'Komisaris' },
-        { code: 'komite_audit', label: activePjsRoles.komite_audit || masterRoles.komite_audit || 'Komite Audit' },
-        { code: 'manager', label: activePjsRoles.manager || masterRoles.manager || 'Manager' },
-        ...Object.entries(activePjsRoles)
-            .filter(([code]) => !excludedPjsCodes.has(code))
-            .map(([code, label]) => ({ code, label })),
-    ];
-
-    const normalizedInitialRole = user?.pjs_role === 'manager_spi' ? 'manager' : (user?.pjs_role || 'komisaris');
+    const resolveInitialPjsRole = (u) => {
+        const raw = u?.pjs_role === 'manager_spi' ? 'manager' : u?.pjs_role;
+        if (raw && pjsOptions.some((opt) => opt.code === raw)) {
+            return raw;
+        }
+        return firstActivePjsCode;
+    };
 
     const { data, setData, post, processing, errors, clearErrors } = useForm({
-        pjs_role: normalizedInitialRole,
+        pjs_role: resolveInitialPjsRole(user),
         pjs_start_date: user?.pjs_start_date ? user.pjs_start_date.substring(0, 10) : getTodayLocalDate(),
         pjs_end_date: user?.pjs_end_date ? user.pjs_end_date.substring(0, 10) : '',
     });
@@ -55,12 +44,12 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
         clearErrors();
         if (user) {
             setData({
-                pjs_role: user.pjs_role === 'manager_spi' ? 'manager' : (user.pjs_role || 'komisaris'),
+                pjs_role: resolveInitialPjsRole(user),
                 pjs_start_date: user.pjs_start_date ? user.pjs_start_date.substring(0, 10) : getTodayLocalDate(),
                 pjs_end_date: user.pjs_end_date ? user.pjs_end_date.substring(0, 10) : '',
             });
         }
-    }, [user]);
+    }, [user, firstActivePjsCode]);
 
     const today = getTodayLocalDate();
     const hasPjsAssignment = Boolean(user?.is_pjs && user?.pjs_role);
@@ -150,11 +139,15 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
                             onChange={(e) => setData('pjs_role', e.target.value)}
                             className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-xs font-semibold"
                         >
-                            {pjsOptions.map((opt) => (
-                                <option key={opt.code} value={opt.code}>
-                                    {opt.label}
-                                </option>
-                            ))}
+                            {pjsOptions.length === 0 ? (
+                                <option value="">Tidak ada peran PJS aktif tersedia</option>
+                            ) : (
+                                pjsOptions.map((opt) => (
+                                    <option key={opt.code} value={opt.code}>
+                                        {opt.label}
+                                    </option>
+                                ))
+                            )}
                         </select>
                         <InputError message={errors.pjs_role} className="mt-1" />
                     </div>
@@ -204,7 +197,7 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRol
                     <div className="ms-auto">
                         <button
                             type="submit"
-                            disabled={processing}
+                            disabled={processing || pjsOptions.length === 0 || !data.pjs_role}
                             className="inline-flex items-center rounded-lg bg-[#194f2b] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#123b20] transition disabled:opacity-75"
                         >
                             <UserCheck className="h-4 w-4 me-1.5" />

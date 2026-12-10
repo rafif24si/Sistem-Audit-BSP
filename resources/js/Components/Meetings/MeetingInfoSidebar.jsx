@@ -39,10 +39,15 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                             <MapPin className="h-4 w-4 me-2 text-emerald-600 shrink-0 mt-0.5" />
                         )}
                         <div>
-                            <div className="font-semibold text-gray-800">
-                                {meeting.is_past_archive
-                                    ? 'Arsip Rapat Lampau'
-                                    : `Mode: ${meeting.meeting_mode || 'Offline'} • ${meeting.platform || (meeting.meeting_mode === 'Online' ? 'Zoom' : 'Tatap Muka')}`}
+                            <div className="font-semibold text-gray-800 flex flex-wrap items-center gap-1.5">
+                                <span>
+                                    Mode: {meeting.meeting_mode || 'Offline'} &bull; {meeting.platform || (meeting.meeting_mode === 'Online' ? 'Zoom' : 'Tatap Muka')}
+                                </span>
+                                {meeting.is_past_archive && (
+                                    <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+                                        Arsip Rapat Lampau
+                                    </span>
+                                )}
                             </div>
                             <div className="text-gray-500 mt-0.5 break-all">
                                 {meeting.meeting_mode === 'Online' && meeting.location?.startsWith('http') ? (

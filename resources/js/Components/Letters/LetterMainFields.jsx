@@ -57,7 +57,7 @@ export default function LetterMainFields({
                             ['DT', 'DT - Permintaan Data'], ['KF', 'KF - Konfirmasi'],
                             ['TL', 'TL - Tindak Lanjut'], ['KS', 'KS - Konsultasi'],
                             ['KP', 'KP - Korespondensi Eksternal'], ['UM', 'UM - Umum'],
-                            ['LHA', 'LHA - Laporan Hasil Audit'],
+                            ['LHA', 'LHA - Laporan Hasil Audit'], ['LAP', 'LAP - Laporan'],
                         ].map(([code, label]) => (
                             <option key={code} value={code}>{label}</option>
                         ))}
