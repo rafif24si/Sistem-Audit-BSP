@@ -1,12 +1,12 @@
 # Technical Architecture (Laravel + Laragon + Inertia React)
 
 ## 1. Tech Stack Resmi (Terkunci)
-- **Local Environment:** Laragon (PHP 8.2+, MySQL 8.0, Apache/Nginx, Node.js).
-- **Backend Framework:** Laravel 11 / 12.
+- **Local Environment:** Laragon (PHP 8.3+, MySQL 8.0, Apache/Nginx, Node.js).
+- **Backend Framework:** Laravel 13 (`^13.17`).
 - **Frontend Bridge:** Inertia.js (`@inertiajs/react`).
-- **UI Library:** React.js + Tailwind CSS + Lucide React (Ikon) + Library Visualisasi Grafik/Chart (Recharts / Chart.js).
-- **PDF Generator:** `barryvdh/laravel-dompdf` (Untuk cetak E-Notulen, Lembar Disposisi Resmi, dan Report Summary KPI).
-- **Autentikasi:** Laravel Breeze (Inertia React stack) + Kustomisasi Captcha Login + Relasi Join `users` ke `employees`.
+- **UI Library:** React.js + Tailwind CSS v3 + Lucide React (Ikon) + Komponen Grafik SVG/CSS Kustom.
+- **PDF Generator:** `barryvdh/laravel-dompdf` (`^3.1`, untuk cetak E-Notulen, Lembar Disposisi Resmi, Report Summary KPI, dan E-Book Panduan Sistem).
+- **Autentikasi:** Stack Inertia React + Verifikasi **Cloudflare Turnstile** (`@marsidev/react-turnstile`) + Relasi Join 2 Arah `users` $\leftrightarrow$ `employees`.
 
 ## 2. Struktur Direktori Utama
 - `app/Models/`: Model Eloquent dengan trait `SoftDeletes` dan relasi antar tabel (termasuk `User` belongsTo `Employee`, `Employee` belongsTo `Department`, `Disposition` hasMany `DispositionRecipient`, dan `Meeting` hasMany `MeetingAttendance`).
@@ -23,16 +23,17 @@
   - `Letters/` (Surat Internal, Surat Eksternal, Surat Tembusan & Follow-Up, Auto-Numbering)
   - `Dispositions/` (Lembar Disposisi Digital Multi-Tujuan, Cetak PDF, & Tindak Lanjut)
   - `Meetings/` (`Index.jsx` untuk menu **Manajemen Rapat** & penjadwalan/RSVP, `MinutesIndex.jsx` untuk menu **E-Notulen & Risalah** + Arsip Rapat Lampau, dan `Show.jsx` untuk halaman detail Hybrid E-Notulen)
-  - `Guide/` (`Index.jsx`: halaman E-Book Panduan Sistem Interaktif berbasis data terstruktur `resources/js/Data/ebookGuideData.js` & komponen modular `Components/Guide/`)
+  - `Guide/` (`Index.jsx`: halaman E-Book Panduan Sistem Interaktif berbasis data JSON `resources/js/Data/ebookGuideData.json` & wrapper `ebookGuideData.js` + komponen modular `Components/Guide/`, lengkap dengan ekspor PDF `GET /panduan/pdf` via `GuideController@downloadPdf`)
   - `MasterData/` (Pengelolaan 10 Data Master: Peran, Departemen, Pegawai, Tipe Dokumen, Instruksi Disposisi, Jenis/Ruang/Platform Rapat, Kategori/Periode KPI)
-- `resources/js/Components/`: Komponen UI modular (`StatusBadge`, `Modal`, `Pagination`, `FileUploader`, `ChartWidgets`), komponen rapat/notulen (`PastMeetingArchiveModal.jsx`, `ExecutiveNotulenForm.jsx`, `ExecutiveNotulenView.jsx`), serta sub-direktori `Common/` sebagai pusat **Reusable Components**:
+- `resources/js/Components/`: Komponen UI modular (`StatusBadge`, `Pagination`, `PasswordInput`, `Toast`, `Topbar`, `Sidebar`), komponen grafik Dashboard (`Dashboard/LetterMovementChart.jsx`, `Dashboard/DepartmentDistributionChart.jsx`, `Dashboard/DashboardSummaryCards.jsx`), komponen rapat/notulen (`PastMeetingArchiveModal.jsx`, `ExecutiveNotulenForm.jsx`, `ExecutiveNotulenView.jsx`), serta sub-direktori `Common/` sebagai pusat **Reusable Components**:
   - `Common/FilterBar.jsx`: Bilah pencarian dan filter terstandarisasi yang dilengkapi tombol **Reset Filter** instan dalam sekali klik.
   - `Common/ActionButtons.jsx`: Komponen seragam untuk tombol aksi tabel (Detail/View, Edit, Hapus, Unduh).
   - `Common/DataTable.jsx`: Pembungkus tabel standar (header, empty state, dan integrasi pagination).
-- `resources/views/pdf/`: Template Blade khusus cetak PDF:
+- `resources/views/pdf/`: Template Blade khusus cetak PDF (4 template):
   - `notulen.blade.php` (E-Notulen Rapat Ber-Kop Komisaris)
   - `disposition.blade.php` (Lembar Disposisi Resmi Ber-Kop Komisaris)
   - `kpi_summary.blade.php` (Report Summary KPI Ber-Kop Komisaris)
+  - `guide.blade.php` (E-Book Panduan Penggunaan Sistem Ber-Kop Komisaris)
 - `resources/views/meetings/`: Halaman respons publik konfirmasi kehadiran (`rsvp_confirmation.blade.php`).
 
 ## 3. Pola Alur Data, RSVP Email, Hybrid E-Notulen & Keamanan File

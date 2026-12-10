@@ -270,6 +270,18 @@ class DispositionController extends Controller
         }
 
         $data = $request->validated();
+
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+            $targetLetterId = $data['letter_id'] ?? $disposition->letter_id;
+            $targetLetter = Letter::findOrFail($targetLetterId);
+            $isOwnDept = $targetLetter->recipient_department_id
+                && (int) $targetLetter->recipient_department_id === (int) $user->department_id;
+            $isAllowedOutgoing = $targetLetter->direction !== 'outgoing' || $targetLetter->approval_status === 'approved';
+            if (! $isOwnDept || ! $isAllowedOutgoing) {
+                abort(403, 'Akses Ditolak: Anda hanya berhak menautkan disposisi ke surat sah milik departemen Anda sendiri.');
+            }
+        }
+
         $recipientIds = $this->extractRecipientIds($data);
         unset($data['recipient_ids']);
 

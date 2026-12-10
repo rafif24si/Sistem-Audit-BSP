@@ -150,7 +150,11 @@ class UserController extends Controller
                 ->withErrors(['role' => 'Anda tidak dapat menurunkan peran Super Admin pada akun Anda sendiri.']);
         }
 
-        $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
+        if ($request->exists('employee_id')) {
+            $data['employee_id'] = ! empty($data['employee_id']) ? (int) $data['employee_id'] : null;
+        } else {
+            $data['employee_id'] = $user->employee_id;
+        }
 
         if ($request->exists('department_id')) {
             $data['department_id'] = ! empty($data['department_id']) ? (int) $data['department_id'] : null;

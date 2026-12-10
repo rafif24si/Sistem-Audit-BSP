@@ -3,10 +3,18 @@ import StatusBadge from '@/Components/StatusBadge';
 import MeetingAttendanceList from '@/Components/Meetings/MeetingAttendanceList';
 import MeetingDetailFilesSection from '@/Components/Meetings/MeetingDetailFilesSection';
 import { formatDate, formatTime } from '@/Utils/dateHelper';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) {
+    const auth = usePage().props.auth || {};
     if (!isOpen || !meeting) return null;
+
+    const isSuperAdmin = auth.user?.role === 'super_admin';
+    const perms = auth.permissions || [];
+    const canReadMeeting = isSuperAdmin || perms.includes('read_meeting');
+    const canReadMinutes = isSuperAdmin || perms.includes('read_minutes');
+    const canOpenDetail = canReadMeeting || canReadMinutes;
+    const detailRouteName = meeting.is_past_archive || !canReadMeeting ? 'minutes.show' : 'meetings.show';
 
     const inviteesList = Array.isArray(meeting.invitees) ? meeting.invitees : [];
     const isOnline = meeting.meeting_mode === 'Online';
@@ -182,13 +190,15 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
 
                 {/* Footer Modal */}
                 <div className="flex items-center justify-between px-6 py-3.5 bg-gray-50 border-t border-gray-100">
-                    <Link
-                        href={route(meeting.is_past_archive ? 'minutes.show' : 'meetings.show', meeting.id)}
-                        className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-[#194f2b] rounded-lg hover:bg-[#123b20] transition shadow-2xs"
-                    >
-                        <FileText className="h-3.5 w-3.5 me-1.5" />
-                        Buka Halaman E-Notulen
-                    </Link>
+                    {canOpenDetail ? (
+                        <Link
+                            href={route(detailRouteName, meeting.id)}
+                            className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-[#194f2b] rounded-lg hover:bg-[#123b20] transition shadow-2xs"
+                        >
+                            <FileText className="h-3.5 w-3.5 me-1.5" />
+                            Buka Halaman E-Notulen
+                        </Link>
+                    ) : <span />}
 
                     <button
                         type="button"

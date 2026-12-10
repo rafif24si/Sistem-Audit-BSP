@@ -223,7 +223,7 @@ class KpiController extends Controller
 
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
-            $safeTitle = Str::slug($data['title']);
+            $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'kpi';
             $ext = $file->getClientOriginalExtension();
             $fileName = "kpi_{$safeTitle}_" . time() . ".{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');
@@ -263,7 +263,7 @@ class KpiController extends Controller
 
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
-            $safeTitle = Str::slug($data['title']);
+            $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'kpi';
             $ext = $file->getClientOriginalExtension();
             $fileName = "kpi_{$safeTitle}_" . time() . ".{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');
@@ -298,7 +298,7 @@ class KpiController extends Controller
         }
 
         $validated = $request->validate([
-            'realization_value' => ['required', 'numeric', 'min:0'],
+            'realization_value' => ['required', 'numeric', 'min:0', 'max:999999.99'],
             'status' => [
                 'required',
                 Rule::in(['Tercapai', 'Dalam Proses', 'Perlu Perhatian', 'Belum Tercapai']),
@@ -309,6 +309,7 @@ class KpiController extends Controller
             'realization_value.required' => 'Nilai realisasi capaian wajib diisi.',
             'realization_value.numeric' => 'Nilai realisasi harus berupa angka yang valid.',
             'realization_value.min' => 'Nilai realisasi tidak boleh negatif.',
+            'realization_value.max' => 'Nilai realisasi capaian maksimal 999.999,99.',
             'status.required' => 'Status ketercapaian wajib dipilih.',
             'status.in' => 'Status ketercapaian tidak valid.',
             'notes.max' => 'Catatan evaluasi maksimal 1.000 karakter.',
@@ -333,7 +334,7 @@ class KpiController extends Controller
 
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
-            $safeTitle = Str::slug($kpi->title);
+            $safeTitle = Str::limit(Str::slug($kpi->title), 80, '') ?: 'kpi';
             $ext = $file->getClientOriginalExtension();
             $fileName = "kpi_bukti_{$safeTitle}_" . time() . ".{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');

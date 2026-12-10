@@ -9,11 +9,11 @@ Platform web internal berbasis dashboard untuk mendigitalisasi dan memusatkan ta
 - **Lembar Disposisi Digital Multi-Tujuan:** Pendelegasian instruksi pimpinan ke banyak penerima sekaligus (*multi-recipient*), sifat surat resmi (`Biasa`, `Segera`, `Rahasia`), notifikasi real-time, serta cetak **PDF Lembar Disposisi Resmi**.
 - **Manajemen Rapat, RSVP Kehadiran & E-Notulen:** Penjadwalan rapat Offline/Online, pengiriman email undangan otomatis beserta **lampiran dokumen fisik**, konfirmasi kehadiran **RSVP (Hadir/Tidak Hadir)** satu klik dari email, serta pencatatan E-Notulen 6 poin dengan ekspor **PDF Resmi Ber-Kop Komisaris**.
 - **Target & Capaian Kinerja (KPI):** Pengelolaan indikator kinerja KPI Komisaris yang dinamis beserta pembaruan progres, unggah bukti (*evidence*), dan cetak **PDF Report Summary**.
-- **Keamanan & Tata Kelola Korporat:** Autentikasi berbasis Captcha, relasi *Single Source of Truth* antara `users` dan `employees`, Matriks Hak Akses (RBAC), delegasi PJS berbasis tanggal, 10 Data Master terpusat, serta Audit Trail komparasi nilai lama vs baru.
+- **Keamanan & Tata Kelola Korporat:** Autentikasi berbasis **Cloudflare Turnstile**, relasi *Single Source of Truth* 2 arah antara `users` dan `employees`, Matriks Hak Akses (RBAC 9 Modul termasuk `read_activity_log`), delegasi PJS berbasis tanggal, 10 Data Master terpusat, E-Book Panduan Sistem (`/panduan` & PDF), serta Audit Trail komparasi nilai lama vs baru.
 
 ## Tech Stack
-- **Backend:** Laravel 11/12 (PHP 8.2+), MySQL 8.0, `barryvdh/laravel-dompdf`
-- **Frontend:** Inertia.js, React.js, Tailwind CSS, Lucide React
+- **Backend:** Laravel 13 (PHP 8.3+), MySQL 8.0, `barryvdh/laravel-dompdf`
+- **Frontend:** Inertia.js, React.js, Tailwind CSS v3, Lucide React
 - **Environment:** Laragon / Vite
 
 ## Dokumentasi Proyek
@@ -22,7 +22,7 @@ Seluruh spesifikasi teknis dan panduan tersimpan di direktori `docs/`:
 - `docs/02_ARCHITECTURE.md` — Arsitektur Teknis & Standar Reusable Components
 - `docs/03_DATABASE.md` — Skema Database & Relasi Tabel
 - `docs/04_UI_DESIGN.md` — Pedoman Desain UI/UX & Badge Status
-- `docs/05_ROADMAP.md` — Implementation Roadmap (Fase 1–19)
+- `docs/05_ROADMAP.md` — Implementation Roadmap (Fase 1–21)
 - `docs/06_USER_MANUAL.md` — Panduan Pengguna Lengkap
 
 ## Instalasi Lokal (Laragon)
@@ -34,3 +34,4 @@ php artisan key:generate
 php artisan migrate --seed
 npm run build
 php artisan serve
+```

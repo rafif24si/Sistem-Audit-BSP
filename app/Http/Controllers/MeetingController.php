@@ -7,8 +7,6 @@ use App\Http\Requests\MeetingRequest;
 use App\Http\Requests\MeetingRsvpReasonRequest;
 use App\Http\Requests\MeetingRsvpRequest;
 use App\Http\Requests\PastMeetingArchiveRequest;
-use App\Mail\MeetingInvitationMail;
-use App\Mail\MeetingUpdatedMail;
 use App\Models\Employee;
 use App\Models\Meeting;
 use App\Models\MeetingAttendance;
@@ -24,8 +22,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -335,7 +331,7 @@ class MeetingController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $safeTitle = Str::slug($data['title']);
+            $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'rapat';
             $ext = $file->getClientOriginalExtension();
             $fileName = "rapat_{$safeTitle}_" . time() . ".{$ext}";
 
@@ -394,7 +390,7 @@ class MeetingController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $safeTitle = Str::slug($data['title']);
+            $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'rapat';
             $ext = $file->getClientOriginalExtension();
             $fileName = "rapat_{$safeTitle}_" . time() . ".{$ext}";
 
@@ -1019,6 +1015,7 @@ class MeetingController extends Controller
         $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $cleanBase = trim((string) preg_replace('/[^A-Za-z0-9._\-\s()]+/', '', $rawBase));
         $cleanBase = preg_replace('/\s+/', '_', $cleanBase) ?: 'Dokumen_Notulen';
+        $cleanBase = Str::limit($cleanBase, 80, '') ?: 'Dokumen_Notulen';
         $safeFileName = "{$cleanBase}.{$ext}";
         $subDir = 'meetings/minutes/' . uniqid('arc_');
 

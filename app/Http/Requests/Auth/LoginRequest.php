@@ -63,7 +63,7 @@ class LoginRequest extends FormRequest
                 return;
             }
 
-            $secret = config('services.turnstile.secret') ?: env('TURNSTILE_SECRET_KEY');
+            $secret = config('services.turnstile.secret');
 
             try {
                 $httpClient = app()->isLocal() ? Http::withoutVerifying() : Http::asForm();

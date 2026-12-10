@@ -17,9 +17,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Seed Departemen
+        // 1. Seed seluruh Data Master & Hak Akses inti secara idempoten
         $this->call([
             DepartmentSeeder::class,
+            PermissionSeeder::class,
+            MeetingPlatformSeeder::class,
+            KpiPeriodSeeder::class,
+            DocumentTypeSeeder::class,
+            EmployeeSeeder::class,
         ]);
 
         $komisarisDept = Department::where('code', 'KOMISARIS')->first()
@@ -59,10 +64,13 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($defaultUsers as $userData) {
-            User::updateOrCreate(
+            $user = User::updateOrCreate(
                 ['email' => $userData['email']],
                 $userData
             );
+            if ($user->permissions()->count() === 0) {
+                $user->syncDefaultRolePermissions();
+            }
         }
 
         // 3. Seed data demo pendukung

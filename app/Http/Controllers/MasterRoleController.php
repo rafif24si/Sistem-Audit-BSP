@@ -78,11 +78,14 @@ class MasterRoleController extends Controller
                 $data['code'] = $trashedByName->code;
                 $trashedByCode = $trashedByName;
             } else {
-                $baseCode = Str::slug($data['name'], '_');
-                $code = $baseCode ?: 'role';
+                $rawSlug = Str::slug($data['name'], '_') ?: 'role';
+                $baseCode = rtrim(Str::limit($rawSlug, 50, ''), '_') ?: 'role';
+                $code = $baseCode;
                 $counter = 1;
                 while (MasterRole::where('code', $code)->whereNull('deleted_at')->exists()) {
-                    $code = "{$baseCode}_{$counter}";
+                    $suffix = "_{$counter}";
+                    $trimmedBase = rtrim(Str::limit($rawSlug, max(1, 50 - strlen($suffix)), ''), '_') ?: 'role';
+                    $code = "{$trimmedBase}{$suffix}";
                     $counter++;
                 }
                 $data['code'] = $code;

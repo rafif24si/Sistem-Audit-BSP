@@ -7,7 +7,7 @@
 - **Solusi:** Membangun platform terpusat berbasis web untuk mengintegrasikan Kontrol Dokumen (Persuratan, Disposisi Multi-Tujuan, Arsip SOP), Manajemen Rapat (Jadwal & RSVP Kehadiran), Repositori E-Notulen & Risalah (Hybrid Upload File & Ketik Manual), serta Pemantauan Target Kinerja (KPI) dalam satu ekosistem yang aman dan terlacak.
 
 ## 2. Peran Pengguna (User Roles & Hak Akses)
-1. **Super Admin (Super Administrator Komisaris / Sekretariat & IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua data master (Peran, Departemen, Pegawai, Jenis Rapat, Ruangan Rapat, Platform Rapat, Periode KPI, Tipe Dokumen, Instruksi Disposisi), dan memantau Log Aktivitas.
+1. **Super Admin (Super Administrator Komisaris / Sekretariat & IT):** Memiliki akses penuh dan mutlak ke seluruh modul dan data. Satu-satunya peran yang berhak membuat/mendaftarkan akun pengguna baru, mengelola semua 10 data master (Peran, Departemen, Pegawai, Tipe Dokumen, Jenis Rapat, Ruangan Rapat, Platform Rapat, Kategori KPI, Periode KPI, Instruksi Disposisi), mengatur Matriks CRUD & PJS, dan memantau Log Aktivitas.
 2. **Pimpinan / Komisaris & Komite Audit (Level Manajerial):** Melihat statistik dashboard, membuat jadwal rapat, menerbitkan instruksi disposisi multi-tujuan pada surat masuk/tembusan, mencatat/mengunggah arsip E-Notulen, dan memberikan persetujuan (*approval*) pada surat keluar atau laporan.
 3. **Staf Sekretariat Komisaris / Pelaksana:** Menginput konsep surat keluar, mencatat surat masuk & tembusan, mencatat/mengunggah E-Notulen hasil rapat (termasuk arsip rapat lampau), menindaklanjuti instruksi disposisi, dan mengakses dokumen terkendali.
 4. **Unit Kerja / Departemen Terkait (PIC Departemen, termasuk SPI, Finance, OPS, dll.):** Hanya dapat melihat surat/undangan yang ditujukan ke departemennya, melihat notulen rapat terkait secara *read-only* jika diundang, dan mengunggah dokumen tindak lanjut (*follow-up*).
@@ -18,7 +18,7 @@
   - **Matriks CRUD:** Menggunakan tampilan matriks tabel (Modul vs Create/Read/Update/Delete) untuk memetakan hak akses spesifik per pengguna.
   - **Proteksi Data Master:** Akses terhadap "Pengaturan Data Master" adalah wewenang mutlak Super Admin. Opsi Data Master **tidak dimunculkan** dalam Matriks CRUD untuk peran lain demi mencegah modifikasi ilegal.
   - **PJS (Penanggung Jawab Sementara):** Fitur untuk mendelegasikan wewenang manajerial (misal: Approval Surat, Disposisi) kepada staf dalam rentang waktu tertentu (Start Date - End Date) tanpa mengubah role permanennya.
-- **Dokumen Master SOP (`/documents`):** Hanya `super_admin` yang boleh Tambah, Ubah, dan Hapus (CRUD). Peran lainnya HANYA boleh melihat daftar dan mengunduh dokumen (*Read & Download Only*; tombol CRUD wajib disembunyikan dan diblokir di backend).
+- **Dokumen Master SOP (`/documents`):** Secara *default*, CRUD dimiliki `super_admin` dan dapat didelegasikan secara granular per aksi (`read_sop`, `create_sop`, `update_sop`, `delete_sop`) melalui Matriks CRUD di `/permissions`. Dokumen berklasifikasi `Rahasia`/`Sangat Rahasia` diproteksi ketat pada endpoint unduhan privat.
 - **Surat Internal & Eksternal (`/letters`):**
   - **Definisi Lingkup Surat:**
     - **Surat Internal:** Seluruh surat masuk, keluar, maupun **surat tembusan** di dalam lingkungan perusahaan (antar-divisi/departemen/direksi) yang ditujukan, ditembuskan, atau berasal dari Komisaris.
@@ -37,7 +37,7 @@
 ### Modul 1: Autentikasi, Kelola Pengguna, Dashboard, & Navigasi (UI/UX)
 - **Identitas Sistem & Sapaan Dashboard:** Seluruh judul, sidebar, topbar, dan sapaan dashboard menggunakan identitas **Komisaris PT Bumi Siak Pusako** (contoh sapaan: *"Selamat Datang, Super Administrator Komisaris"*).
 - **Login & Validasi Akun:**
-  - Form Login diamankan dengan Captcha.
+  - Form Login diamankan dengan verifikasi **Cloudflare Turnstile**.
   - **Validasi Akun Nonaktif:** Sistem akan memblokir proses login jika akun pengguna berstatus dinonaktifkan (*soft deleted*), dan mengembalikan pesan error yang sesuai.
 - **Manajemen Pengguna, Visualisasi & Relasi Pegawai:** Super Admin dapat mengelola akun (`/users`). Tabel akun pengguna (`users`) difokuskan murni untuk kredensial login (username/email dan password) serta terhubung (relasi/join) ke tabel Master Pegawai (`employees`). Ketika pengguna login, sistem melakukan query join ke tabel pegawai untuk memanggil profil nama, departemen, dan jabatannya secara otomatis. Pengguna yang dinonaktifkan tetap tampil di tabel demi menjaga riwayat data, namun diberikan penanda visual yang jelas (baris/teks berwarna merah atau redup).
 - **Antarmuka & Navigasi Cerdas:**
@@ -57,11 +57,12 @@
   - **Master Tipe Dokumen**
   - **Master Instruksi Disposisi**
 - **Dashboard Utama (Visualisasi Statistik & Grafik):**
-  - Halaman dashboard utama difokuskan sepenuhnya untuk menampilkan ringkasan statistik serta grafik dan visualisasi data (*chart*) yang representatif (*pie chart*, *donut chart*, diagram batang), sedangkan pengelolaan Target KPI dipisahkan menjadi menu mandiri di Sidebar.
-  - Menampilkan statistik pergerakan surat masuk, keluar, dan tembusan berdasarkan tanggal atau bulan.
+  - Halaman dashboard utama difokuskan pada **8 kartu ringkasan statistik** (Total Persuratan, Surat Masuk, Surat Keluar, Surat Tembusan, Disposisi Aktif, Dokumen Master, Jadwal Rapat, dan E-Notulen) serta visualisasi grafik pergerakan dan distribusi surat per departemen (SVG/CSS interaktif), sedangkan pengelolaan Target KPI dipisahkan menjadi menu mandiri di Sidebar (`/kpis`).
+  - Menampilkan statistik pergerakan surat masuk, keluar, dan tembusan berdasarkan tanggal aktual surat (`letter_date`).
   - Menampilkan distribusi surat per departemen/divisi lengkap dengan *tooltip* jumlah dan persentase.
-  - Dilengkapi filter interaktif berdasarkan bulan, tahun, atau departemen.
-- **Log Aktivitas & Audit Trail Canggih:** Merekam setiap mutasi data (Siapa, Apa, Kapan) dengan modal komparasi *Old vs New*, *Null Handling*, dan humanisasi nama aksi.
+  - Dilengkapi filter interaktif berdasarkan bulan, tahun, atau departemen (terkunci pada departemen sendiri bagi peran `department_only`).
+- **E-Book Panduan Sistem Interaktif (`/panduan` & `/panduan/pdf`):** Panduan *in-app* 10 Bab yang dapat diakses dari ikon buku di Topbar oleh seluruh pengguna terautentikasi (Bab Pengaturan Sistem khusus `super_admin`) beserta ekspor PDF resmi via DomPDF.
+- **Log Aktivitas & Audit Trail Canggih:** Merekam setiap mutasi data (Siapa, Apa, Kapan) dengan modal komparasi *Old vs New*, *Null Handling*, humanisasi nama aksi, dan dapat diberikan ke pengguna tertentu melalui izin `read_activity_log` pada Matriks CRUD 9 Modul.
 
 ### Modul 2: Dokumen Kontrol & Persuratan
 1. **Penomoran Surat Otomatis (Auto-Numbering):**
@@ -105,8 +106,8 @@ Secara antarmuka (UI), modul ini dipisahkan menjadi **2 menu di Sidebar** agar a
    - **Halaman E-Notulen Hybrid (`Pages/Meetings/Show.jsx`):**
      - Mendukung dua metode pencatatan secara terpisah maupun berdampingan setelah status rapat `Selesai`:
        - **Panel File Notulen Fisik:** Unggah, ganti, atau unduh file scan notulen (`GET /meetings/{meeting}/minutes-attachment`) dari *private storage* terproteksi.
-       - **Panel Ketik Manual 6 Poin Terstruktur:** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Komisaris, (6) Keputusan Rapat.
-     - **Unduh PDF Resmi Ber-Kop Surat Komisaris:** Tersedia untuk notulen yang diketik manual (Kop "KOMISARIS PT. BUMI SIAK PUSAKO", Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda Komisaris & Direktur).
+       - **Panel Ketik Manual 6 Poin Terstruktur + Kustomisasi Judul & Poin Tambahan (VII dst.):** (1) Peserta Rapat, (2) Dasar Pelaksanaan Rapat, (3) Pembukaan, (4) Arahan Direktur, GM dan Paparan Manajer, (5) Tanggapan dan Arahan Komisaris, (6) Keputusan Rapat / Tindak Lanjut — judul Poin I–VI dapat disesuaikan (`minutes_point_titles`) dan dapat ditambah poin dinamis VII, VIII, dst. (`additional_minutes_points`).
+     - **Unduh PDF Resmi Ber-Kop Surat Komisaris:** Tersedia untuk notulen yang diketik manual (Kop "KOMISARIS PT BUMI SIAK PUSAKO", Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan ganda dinamis Komisaris & Direktur).
 
 ### Modul 4: Target & Capaian Kinerja (KPI Komisaris)
 - **Menu Mandiri:** Ditempatkan sebagai menu tersendiri di *Sidebar* agar pengelolaan Key Performance Indicator (KPI) Komisaris dan Komite Audit lebih terfokus.

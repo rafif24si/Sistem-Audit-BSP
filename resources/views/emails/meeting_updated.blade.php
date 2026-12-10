@@ -395,7 +395,7 @@
             <strong>PT BUMI SIAK PUSAKO</strong> &bull; Badan Usaha Milik Daerah (BUMD)<br>
             Pengelola Wilayah Kerja Coastal Plain Pekanbaru (WK CPP)<br>
             Gedung Surya Dumai Lt. 4, 6 & 8, Jl. Jend. Sudirman No. 395, Pekanbaru, Riau 28116<br>
-            Telp: (62-761) 855-764 &bull; Email: helpdesk@bsp.co.id &bull; Website: ptbsp.id<br>
+            Telp: (62-761) 855-764 &bull; Email: helpdesk@bsp.co.id &bull; Website: https://www.bsp.co.id<br>
             <span style="font-size: 10px; color: #94a3b8; display: block; margin-top: 8px;">
                 Email ini dibuat dan dikirim secara otomatis oleh Sistem Integrasi Komisaris PT Bumi Siak Pusako. Mohon tidak membalas langsung ke alamat ini.
             </span>

@@ -60,7 +60,7 @@
                     @endif
                 </td>
                 <td width="68%" align="center" valign="middle" style="width: 68%; text-align: center; vertical-align: middle;">
-                    <span style="font-size: 14pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">KOMISARIS PT. BUMI SIAK PUSAKO</span>
+                    <span style="font-size: 14pt; font-weight: bold; white-space: nowrap; color: #000000; letter-spacing: 0.2px;">KOMISARIS PT BUMI SIAK PUSAKO</span>
                     <div style="font-size: 9.5pt; font-weight: normal; line-height: 1.35; margin-top: 3px; color: #000000;">
                         Gedung Surya Dumai Lt. 6 Jalan Jendral Sudirman No. 395<br>
                         Pekanbaru 28116 – INDONESIA<br>
@@ -110,7 +110,7 @@
                 <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
                 <td width="77%" align="left" valign="top" style="width: 77%; vertical-align: top;">
                     @if($meeting->start_time)
-                        {{ substr($meeting->start_time, 0, 5) }} Wib s.d {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' Wib' : 'Selesai' }}
+                        {{ substr($meeting->start_time, 0, 5) }} WIB s.d {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' WIB' : 'Selesai' }}
                     @else
                         Sesuai Arsip Pelaksanaan
                     @endif
@@ -221,12 +221,13 @@
         </div>
 
         <!-- POIN TAMBAHAN DINAMIS (VII, VIII, dst.) -->
-        @foreach(($meeting->additional_minutes_points ?? []) as $extraIndex => $extraPoint)
+        @php $extraCounter = 7; @endphp
+        @foreach(($meeting->additional_minutes_points ?? []) as $extraPoint)
             @if(!empty($extraPoint['title']) || !empty($extraPoint['content']))
             <div style="margin-bottom: 12px;">
                 <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none; margin-bottom: 3px;">
                     <tr>
-                        <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">{{ \App\Models\Meeting::toRoman(7 + $extraIndex) }}.</td>
+                        <td width="30" align="left" valign="top" style="width: 30px; font-weight: bold; vertical-align: top; line-height: 1.5;">{{ \App\Models\Meeting::toRoman($extraCounter++) }}.</td>
                         <td align="left" valign="top" style="font-weight: bold; vertical-align: top; line-height: 1.5;">{{ $extraPoint['title'] ?? 'Pembahasan Tambahan' }}</td>
                     </tr>
                 </table>

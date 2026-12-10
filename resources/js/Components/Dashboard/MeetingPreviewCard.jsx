@@ -1,8 +1,14 @@
 import StatusBadge from '@/Components/StatusBadge';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { Calendar, MapPin } from 'lucide-react';
 
 export default function MeetingPreviewCard({ upcomingMeetings = [], totalUpcoming = null }) {
+    const auth = usePage().props.auth || {};
+    const isSuperAdmin = auth.user?.role === 'super_admin';
+    const perms = auth.permissions || [];
+    const canReadMeeting = isSuperAdmin || perms.includes('read_meeting');
+    const canReadMinutes = isSuperAdmin || perms.includes('read_minutes');
+    const canOpenDetail = canReadMeeting || canReadMinutes;
     const formatDate = (dateStr) => {
         if (!dateStr) return '-';
         return new Date(dateStr).toLocaleDateString('id-ID', {
@@ -25,12 +31,14 @@ export default function MeetingPreviewCard({ upcomingMeetings = [], totalUpcomin
                         <Calendar className="w-4 h-4 text-[#194f2b]" />
                         <h3 className="font-bold text-gray-900 text-sm">Jadwal Rapat Terdekat</h3>
                     </div>
-                    <Link
-                        href={route('meetings.index')}
-                        className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
-                    >
-                        Semua ({totalUpcoming ?? upcomingMeetings.length})
-                    </Link>
+                    {canReadMeeting && (
+                        <Link
+                            href={route('meetings.index')}
+                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                        >
+                            Semua ({totalUpcoming ?? upcomingMeetings.length})
+                        </Link>
+                    )}
                 </div>
                 <div className="divide-y divide-gray-100 mt-2">
                     {upcomingMeetings.length > 0 ? (
@@ -60,12 +68,14 @@ export default function MeetingPreviewCard({ upcomingMeetings = [], totalUpcomin
                                         </span>
                                     </div>
                                 </div>
-                                <Link
-                                    href={route('meetings.show', m.id)}
-                                    className="shrink-0 text-xs font-semibold px-2.5 py-1.5 bg-[#194f2b] text-white rounded-md hover:bg-[#123b20] transition mt-1"
-                                >
-                                    Notulen
-                                </Link>
+                                {canOpenDetail && (
+                                    <Link
+                                        href={route(!canReadMeeting ? 'minutes.show' : 'meetings.show', m.id)}
+                                        className="shrink-0 text-xs font-semibold px-2.5 py-1.5 bg-[#194f2b] text-white rounded-md hover:bg-[#123b20] transition mt-1"
+                                    >
+                                        Notulen
+                                    </Link>
+                                )}
                             </div>
                         ))
                     ) : (

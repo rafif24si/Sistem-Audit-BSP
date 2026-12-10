@@ -104,7 +104,7 @@
                     @endif
                 </td>
                 <td width="68%" align="center" valign="middle" style="text-align: center;">
-                    <span style="font-size: 13.5pt; font-weight: bold; color: #000000;">KOMISARIS PT. BUMI SIAK PUSAKO</span>
+                    <span style="font-size: 13.5pt; font-weight: bold; color: #000000;">KOMISARIS PT BUMI SIAK PUSAKO</span>
                     <div style="font-size: 9pt; line-height: 1.35; margin-top: 3px; color: #000000;">
                         Gedung Surya Dumai Lt. 6 Jalan Jendral Sudirman No. 395<br>
                         Pekanbaru 28116 – INDONESIA<br>

@@ -10,7 +10,8 @@
 
 ## 2. Tabel `users` (Akun Kredensial Pengguna Sistem)
 - `id`: bigint unsigned, PK
-- `employee_id`: foreignId (`employees.id`), nullable (Relasi/Join ke tabel `employees` untuk menarik profil, departemen, dan jabatan secara otomatis saat login)
+- `employee_id`: foreignId (`employees.id`), nullable (Relasi 1-ke-1 ke tabel `employees` untuk sinkronisasi profil, departemen, dan jabatan secara otomatis)
+- `department_id`: foreignId (`departments.id`), nullable (Disinkronkan otomatis dengan `employees.department_id` saat tertaut)
 - `name`: varchar(255) (Nama akun/sinkron dengan nama pegawai)
 - `email`: varchar(255), unique (Kredensial login)
 - `role`: varchar(50), default: 'auditor' *(Merujuk pada kode master peran `master_roles.code`)*
@@ -25,7 +26,7 @@
 - `id`: bigint unsigned, PK
 - `document_number`: varchar(100), unique (Contoh: `QHSE-BSP/SOP/001`)
 - `title`: varchar(255)
-- `department_id`: foreignId (`departments.id`)
+- `department_id`: foreignId (`departments.id`), nullable
 - `document_type_id`: foreignId (`document_types.id`)
 - `version`: varchar(10), default: '01' (Otomatis naik: `01`, `02`, `03`)
 - `effective_date`: date (Tanggal berlaku / TMT)
@@ -77,6 +78,7 @@
 ## 6. Tabel `meetings` (Manajemen Rapat & Repositori E-Notulen Terpadu)
 - `id`: bigint unsigned, PK
 - `title`: varchar(255) (Perihal / Agenda Rapat)
+- `sub_agenda`: varchar(255), nullable (Rincian sub-topik agenda rapat)
 - `letter_number`: varchar(100), nullable (Nomor surat undangan / referensi notulen rapat)
 - `meeting_type`: varchar(255), default: 'Rapat Koordinasi' (Dinamis dari `meeting_types`)
 - `meeting_mode`: enum('Offline', 'Online'), default: 'Offline'
@@ -141,7 +143,7 @@
 - `timestamps` & `softDeletes`
 
 ## 10. Tabel Hak Akses Dinamis (`permissions` & `user_permissions`)
-- `permissions`: `id`, `name` (unique), `timestamps`
+- `permissions`: `id`, `name` (unique), `label` (varchar 100), `module` (varchar 50), `timestamps`
 - `user_permissions`: `user_id` (`users.id`), `permission_id` (`permissions.id`), `timestamps`
 
 ## 11. Tabel `meeting_platforms` (Data Master Platform Rapat Online)
@@ -154,7 +156,7 @@
 - `id`: bigint unsigned, PK
 - `name`: varchar(255)
 - `email`: varchar(255), unique
-- `department_id`: foreignId (`departments.id`)
+- `department_id`: foreignId (`departments.id`), nullable
 - `position`: varchar(255), nullable
 - `timestamps` & `softDeletes`
 
@@ -208,4 +210,29 @@
 - `decline_reason`: text, nullable (Alasan / keterangan berhalangan hadir atau informasi perwakilan)
 - `token`: varchar(64), unique (Token unik untuk tautan RSVP satu klik dari email)
 - `responded_at`: timestamp, nullable
+- `timestamps`
+
+## 19. Tabel `meeting_types` (Data Master Jenis Rapat)
+- `id`: bigint unsigned, PK
+- `name`: varchar(255), unique
+- `description`: text, nullable
+- `created_by`: foreignId (`users.id`), nullable
+- `updated_by`: foreignId (`users.id`), nullable
+- `timestamps` & `softDeletes`
+
+## 20. Tabel `kpi_categories` (Data Master Kategori KPI)
+- `id`: bigint unsigned, PK
+- `name`: varchar(255), unique
+- `description`: text, nullable
+- `is_active`: boolean, default: true
+- `created_by`: foreignId (`users.id`), nullable
+- `updated_by`: foreignId (`users.id`), nullable
+- `timestamps` & `softDeletes`
+
+## 21. Tabel `notifications` (Notifikasi Lonceng Sistem Laravel)
+- `id`: uuid, PK
+- `type`: varchar(255)
+- `notifiable_type`, `notifiable_id`: morphs (`users.id`)
+- `data`: text/json (Payload judul, pesan, URL target, `reference_type`, `reference_id`)
+- `read_at`: timestamp, nullable
 - `timestamps`

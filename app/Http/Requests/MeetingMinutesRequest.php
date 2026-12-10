@@ -16,8 +16,10 @@ class MeetingMinutesRequest extends FormRequest
         }
 
         $meeting = $this->route('meeting');
-        if ($meeting instanceof Meeting && $meeting->status !== 'Selesai') {
-            return false;
+        if ($meeting instanceof Meeting) {
+            if ($meeting->status !== 'Selesai' || ! $meeting->canBeAccessedBy($user)) {
+                return false;
+            }
         }
 
         return true;

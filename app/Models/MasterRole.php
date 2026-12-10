@@ -24,15 +24,13 @@ class MasterRole extends Model
         'order_index',
     ];
 
-    protected $casts = [
-        'is_system' => 'boolean',
-        'is_active' => 'boolean',
-        'order_index' => 'integer',
-    ];
-
-    public function isDepartmentScoped(): bool
+    protected function casts(): array
     {
-        return $this->access_scope === self::SCOPE_DEPARTMENT_ONLY;
+        return [
+            'is_system' => 'boolean',
+            'is_active' => 'boolean',
+            'order_index' => 'integer',
+        ];
     }
 
     /**

@@ -212,6 +212,9 @@
                     <div class="info-row">
                         <span class="info-label">Tanggal</span>:
                         {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('dddd, D MMMM Y') }}
+                        @if($meeting->meeting_date_end && !\Carbon\Carbon::parse($meeting->meeting_date_start)->isSameDay(\Carbon\Carbon::parse($meeting->meeting_date_end)))
+                            s.d. {{ \Carbon\Carbon::parse($meeting->meeting_date_end)->locale('id')->isoFormat('dddd, D MMMM Y') }}
+                        @endif
                     </div>
                     <div class="info-row">
                         <span class="info-label">Waktu</span>:

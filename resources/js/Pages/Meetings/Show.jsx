@@ -91,8 +91,9 @@ export default function Show({
     const hasFileAttachment = Boolean(meeting.minutes_attachment_path);
     const hasManualContent = hasManualMinutesContent(meeting);
     const isFileOnlyArchive = isPastArchive && hasFileAttachment && !hasManualContent;
+    const canReadMeeting = authUser?.role === 'super_admin' || authPermissions.includes('read_meeting');
     const isMinutesContext = url.startsWith('/minutes') || isPastArchive;
-    const backHref = isMinutesContext ? route('minutes.index') : route('meetings.index');
+    const backHref = isMinutesContext || !canReadMeeting ? route('minutes.index') : route('meetings.index');
 
     const sectionTitle = isFileOnlyArchive
         ? 'Arsip Dokumen File Notulen Rapat Lampau'

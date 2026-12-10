@@ -299,9 +299,20 @@ class NotificationService
         }
 
         $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
-        $managers = User::with('permissions:id,name')
+        $managers = User::with(['permissions:id,name', 'employee:id,department_id'])
             ->get()
-            ->filter(fn (User $u) => $u->hasPermission('approve_letter') && $u->hasPermission($readPerm));
+            ->filter(function (User $u) use ($readPerm, $letter) {
+                if (! $u->hasPermission('approve_letter') || ! $u->hasPermission($readPerm)) {
+                    return false;
+                }
+                if ($u->isDepartmentScoped() && ! $u->is_pjs_active) {
+                    return $letter->recipient_department_id !== null
+                        && $u->department_id !== null
+                        && (int) $u->department_id === (int) $letter->recipient_department_id;
+                }
+
+                return true;
+            });
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
@@ -325,9 +336,20 @@ class NotificationService
     public static function notifyResubmittedLetter(Letter $letter): void
     {
         $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
-        $managers = User::with('permissions:id,name')
+        $managers = User::with(['permissions:id,name', 'employee:id,department_id'])
             ->get()
-            ->filter(fn (User $u) => $u->hasPermission('approve_letter') && $u->hasPermission($readPerm));
+            ->filter(function (User $u) use ($readPerm, $letter) {
+                if (! $u->hasPermission('approve_letter') || ! $u->hasPermission($readPerm)) {
+                    return false;
+                }
+                if ($u->isDepartmentScoped() && ! $u->is_pjs_active) {
+                    return $letter->recipient_department_id !== null
+                        && $u->department_id !== null
+                        && (int) $u->department_id === (int) $letter->recipient_department_id;
+                }
+
+                return true;
+            });
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 

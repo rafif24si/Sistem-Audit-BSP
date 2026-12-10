@@ -1,12 +1,25 @@
+import { usePage } from '@inertiajs/react';
 import { X, FileText, Download, Calendar, User, Clock, AlertCircle, CheckCircle2, FileDown } from 'lucide-react';
 import StatusBadge from '@/Components/StatusBadge';
 import DispositionRecipientsList from '@/Components/Dispositions/DispositionRecipientsList';
 import { formatDate } from '@/Utils/dateHelper';
 
 export default function DispositionDetailModal({ isOpen, onClose, disposition = null }) {
+    const auth = usePage().props.auth || {};
     if (!isOpen || !disposition) return null;
 
     const letter = disposition.letter;
+    const authUser = auth.user;
+    const perms = auth.permissions || [];
+    const readPerm = letter?.scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
+    const hasLetterRead = authUser?.role === 'super_admin' || perms.includes(readPerm);
+    const isDeptScoped = Boolean(authUser?.is_department_scoped && !authUser?.is_pjs_active);
+    const isVisibleDeptLetter = !isDeptScoped || (
+        letter?.recipient_department_id != null &&
+        Number(letter.recipient_department_id) === Number(authUser?.department_id) &&
+        (['incoming', 'cc'].includes(letter.direction) || letter.approval_status === 'approved')
+    );
+    const canDownloadLetter = Boolean(letter?.file_path && hasLetterRead && isVisibleDeptLetter);
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
@@ -133,7 +146,7 @@ export default function DispositionDetailModal({ isOpen, onClose, disposition = 
                             </div>
                         </div>
 
-                        {letter?.file_path && (
+                        {canDownloadLetter && (
                             <div className="mt-3 flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
                                 <div className="flex items-center space-x-2 text-xs">
                                     <FileText className="h-4 w-4 text-emerald-700" />

@@ -1,7 +1,7 @@
 # Panduan Pengguna (User Manual)
 ## Sistem Integrasi Komisaris — PT Bumi Siak Pusako
 
-**Versi Dokumen:** 3.1 (Sinkron Hingga Fase 20 — Siap Demo & Operasional)  
+**Versi Dokumen:** 3.2 (Sinkron Hingga Fase 21 & Final Pre-Freeze — Siap Operasional)  
 **Unit Pemilik:** Sekretariat Komisaris & Komite Audit PT Bumi Siak Pusako  
 **Lingkup:** Panduan Operasional Lengkap untuk Super Administrator Komisaris, Pimpinan (Komisaris, Komite Audit, dan Manager), Staf Sekretariat, dan Unit Kerja / PIC Departemen
 
@@ -41,7 +41,8 @@ Manfaat utama sistem bagi jajaran Komisaris, Komite Audit, dan manajemen PT Bumi
 5. **Lembar Disposisi Digital** (`/dispositions`)
 6. **Manajemen Rapat** (`/meetings`)
 7. **E-Notulen & Risalah** (`/minutes`)
-8. **Pengaturan Sistem & Data Master** *(Khusus Super Admin)*: Kelola Pengguna, Hak Akses & PJS, 10 Data Master Terpusat, dan Log Aktivitas.
+8. **E-Book Panduan Sistem Interaktif** (`/panduan` & `/panduan/pdf`, dapat diakses dari ikon buku di Topbar oleh seluruh peran)
+9. **Pengaturan Sistem & Data Master** *(Khusus Super Admin)*: Kelola Pengguna, Hak Akses & PJS (Matriks CRUD 9 Modul), 10 Data Master Terpusat, dan Log Aktivitas *(dapat diberikan akses baca ke peran lain lewat izin `read_activity_log`)*.
 
 ### 1.3 Matriks Peran & Hak Akses (*Role-Based Access Control*)
 
@@ -54,7 +55,9 @@ Manfaat utama sistem bagi jajaran Komisaris, Komite Audit, dan manajemen PT Bumi
 | **Lembar Disposisi Multi-Tujuan** | Terbitkan, Ubah, Hapus, Cetak PDF | Terbitkan, Ubah, Hapus, Cetak PDF | Lihat, Cetak PDF & Tindak Lanjut | Lihat & Laporkan Tindak Lanjut Jika Dituju |
 | **Manajemen Rapat & RSVP** | Jadwalkan, Ubah, Hapus, Pantau RSVP | Jadwalkan, Ubah, Hapus, Pantau RSVP | Lihat Jadwal & Pantau RSVP | Hanya Lihat Jika Diundang |
 | **E-Notulen & Risalah (+ Arsip Lalu)** | Isi 6 Poin, Unggah File, Catat Arsip Lalu, Unduh PDF | Isi 6 Poin, Unggah File, Catat Arsip Lalu, Unduh PDF | Isi 6 Poin, Unggah File, Catat Arsip Lalu, Unduh PDF | Baca *(Read-Only)* & Unduh Jika Diundang |
-| **Kelola Pengguna, Hak Akses & PJS, Data Master, Log Aktivitas** | **Wewenang Mutlak** | Tidak Diizinkan | Tidak Diizinkan | Tidak Diizinkan |
+| **Kelola Pengguna, Hak Akses & PJS, 10 Data Master** | **Wewenang Mutlak** | Tidak Diizinkan | Tidak Diizinkan | Tidak Diizinkan |
+| **Log Aktivitas (Audit Trail)** | **Penuh** | Opsional *(via `read_activity_log`)* | Opsional *(via `read_activity_log`)* | Opsional *(via `read_activity_log`)* |
+| **E-Book Panduan Sistem (`/panduan`)** | **10 Bab Penuh + Unduh PDF** | 9 Bab Operasional + Unduh PDF | 9 Bab Operasional + Unduh PDF | 9 Bab Operasional + Unduh PDF |
 
 > **Catatan Fitur PJS (Penanggung Jawab Sementara):**  
 > Apabila Pimpinan sedang cuti atau dinas luar, Super Admin dapat mendelegasikan wewenang manajerial (*Approval Surat Keluar*, *Penerbitan Disposisi*, *Penjadwalan Rapat*, dan *Pengelolaan KPI*) kepada staf dalam rentang tanggal tertentu melalui menu **Hak Akses & PJS**. Hak PJS **gugur secara otomatis** begitu melewati tanggal selesai penugasan tanpa mengubah peran permanen staf tersebut.
@@ -88,7 +91,7 @@ Manfaat utama sistem bagi jajaran Komisaris, Komite Audit, dan manajemen PT Bumi
 ## 3. Modul Dashboard Analitik (`/dashboard`)
 
 Halaman utama **Dashboard Komisaris** menampilkan sapaan **"Selamat Datang, Super Administrator Komisaris"** (sesuai peran akun) dan difokuskan penuh pada ringkasan eksekutif dan visualisasi data interaktif:
-1. **Kartu Ringkasan Statistik (*Summary Cards*):** Menampilkan angka agregat secara *real-time* untuk Total Persuratan, Surat Masuk, Surat Keluar, Surat Tembusan, Disposisi Aktif, Dokumen Master, dan Jadwal Rapat.
+1. **8 Kartu Ringkasan Statistik (*Summary Cards*):** Menampilkan angka agregat secara *real-time* untuk Total Persuratan, Surat Masuk, Surat Keluar, Surat Tembusan, Disposisi Aktif, Dokumen Master, Jadwal Rapat, dan **E-Notulen**.
 2. **Grafik Pergerakan Surat (*Bar Chart*):** Tren bulanan volume surat masuk, keluar, dan tembusan sepanjang tahun yang dipilih.
 3. **Grafik Distribusi Surat per Departemen (*Donut / Pie Chart*):** Sebaran persuratan antar unit kerja PT BSP lengkap dengan *hover tooltip* jumlah dan persentase.
 4. **Filter Interaktif:** Saring seluruh grafik berdasarkan **Tahun**, **Bulan**, atau **Departemen**, lalu klik **Reset** untuk kembali ke tampilan *default*.
@@ -178,14 +181,14 @@ Menu ini mengumpulkan seluruh notulen rapat yang telah **`Selesai`** (baik hasil
 #### B. Mengisi & Mengunduh E-Notulen Hybrid (`Pages/Meetings/Show.jsx`)
 Pada halaman detail E-Notulen rapat berstatus `Selesai`, pengguna bebas menggunakan salah satu metode atau **keduanya sekaligus**:
 1. **Panel Dokumen File Notulen Fisik:** Unggah, ganti, atau klik **Unduh File Notulen** untuk mengunduh dokumen asli/scan dari *private storage* yang aman.
-2. **Panel Input Manual E-Notulen (6 Poin Terstruktur):** Isi Sub Agenda dan 6 poin formal:
+2. **Panel Input Manual E-Notulen (6 Poin Terstruktur + Kustomisasi Judul & Poin Tambahan VII dst.):** Isi Sub Agenda dan 6 poin formal (judul Poin I–VI dapat disesuaikan dan dapat menambah poin dinamis VII, VIII, dst.):
    - **I. Peserta Rapat**
    - **II. Dasar Pelaksanaan Rapat**
    - **III. Pembukaan**
    - **IV. Arahan Direktur, General Manager dan Paparan Manajer**
    - **V. Tanggapan dan Arahan Komisaris**
-   - **VI. Keputusan Rapat**
-3. Klik **Simpan E-Notulen**, lalu klik **Unduh PDF E-Notulen** untuk mencetak risalah resmi ber-Kop **KOMISARIS PT. BUMI SIAK PUSAKO** (Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan Komisaris & Direktur).
+   - **VI. Keputusan Rapat / Tindak Lanjut**
+3. Klik **Simpan E-Notulen**, lalu klik **Unduh PDF E-Notulen** untuk mencetak risalah resmi ber-Kop **KOMISARIS PT BUMI SIAK PUSAKO** (Logo SKK Migas kiri, Logo PT BSP kanan berulang tiap halaman, font Trebuchet MS, penomoran Romawi, dan blok tanda tangan dinamis Komisaris & Direktur).
 
 ---
 

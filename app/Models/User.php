@@ -269,14 +269,6 @@ class User extends Authenticatable
         return false;
     }
 
-    /**
-     * Fallback to default permissions by role.
-     */
-    public function hasRoleDefaultPermission(string $permission): bool
-    {
-        return in_array($permission, self::defaultPermissionsForRole((string) $this->role), true);
-    }
-
     public function getPositionAttribute(): ?string
     {
         return $this->employee?->position;

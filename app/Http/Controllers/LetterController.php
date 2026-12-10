@@ -409,7 +409,7 @@ class LetterController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $safeNumber = Str::slug($data['letter_number']) ?: 'draft-' . time();
+            $safeNumber = Str::limit(Str::slug($data['letter_number']), 80, '') ?: 'draft-' . time();
             $extension = $file->getClientOriginalExtension();
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "surat_{$safeNumber}_{$uniqueSuffix}." . $extension;
@@ -477,14 +477,7 @@ class LetterController extends Controller
 
         $data = $request->validated();
 
-        // Isolasi departemen untuk peran department_only agar tidak bisa mencatat surat untuk departemen lain
         if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
-            if (! $user->department_id) {
-                abort(403, 'Akses Ditolak: Akun Anda belum memiliki unit kerja/departemen yang ditetapkan.');
-            }
-            if (! empty($data['recipient_department_id']) && (int) $data['recipient_department_id'] !== (int) $user->department_id) {
-                abort(403, 'Akses Ditolak: Anda hanya berhak mencatat surat untuk departemen Anda sendiri.');
-            }
             $data['recipient_department_id'] = $user->department_id;
         }
         if (empty($data['letter_number'])) {
@@ -508,7 +501,7 @@ class LetterController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $safeNumber = Str::slug($data['letter_number']) ?: 'revisi-' . time();
+            $safeNumber = Str::limit(Str::slug($data['letter_number']), 80, '') ?: 'revisi-' . time();
             $extension = $file->getClientOriginalExtension();
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "surat_{$safeNumber}_{$uniqueSuffix}." . $extension;
@@ -517,11 +510,17 @@ class LetterController extends Controller
             $data['file_path'] = $path;
         }
 
-        // Jika surat keluar yang sebelumnya ditolak (rejected) diperbarui oleh Auditor/Admin,
-        // kembalikan statusnya ke 'pending_approval' agar Pimpinan dapat memeriksa dan menyetujui kembali.
+        // Jika surat keluar yang sebelumnya ditolak (rejected) diperbarui:
+        // - bila tetap 'outgoing', kembalikan ke 'pending_approval' agar Pimpinan meninjau ulang
+        // - bila diubah menjadi 'incoming'/'cc', tetapkan 'approved' agar tidak terjebak permanen
+        $nextDirection = $data['direction'] ?? $letter->direction;
         $wasRejected = ($letter->direction === 'outgoing' && $letter->approval_status === 'rejected');
-        if ($wasRejected) {
+        $resubmittedOutgoing = $wasRejected && $nextDirection === 'outgoing';
+        if ($resubmittedOutgoing) {
             $data['approval_status'] = 'pending_approval';
+        } elseif ($wasRejected && in_array($nextDirection, ['incoming', 'cc'], true)) {
+            $data['approval_status'] = 'approved';
+            $data['approved_by'] = $user->id;
         }
 
         $fieldsToTrack = [
@@ -537,7 +536,7 @@ class LetterController extends Controller
 
         if ($needsNewApproval) {
             NotificationService::notifyPendingLetterApproval($letter->fresh());
-        } elseif ($wasRejected) {
+        } elseif ($resubmittedOutgoing) {
             NotificationService::notifyResubmittedLetter($letter);
         }
 
@@ -648,17 +647,6 @@ class LetterController extends Controller
         }
 
         $data = $request->validated();
-
-        // Isolasi departemen untuk peran department_only agar tidak bisa mencatat surat untuk departemen lain
-        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
-            if (! $user->department_id) {
-                abort(403, 'Akses Ditolak: Akun Anda belum memiliki unit kerja/departemen yang ditetapkan.');
-            }
-            if (! empty($data['recipient_department_id']) && (int) $data['recipient_department_id'] !== (int) $user->department_id) {
-                abort(403, 'Akses Ditolak: Anda hanya berhak mencatat surat untuk departemen Anda sendiri.');
-            }
-            $data['recipient_department_id'] = $user->department_id;
-        }
         $letter->update($data);
 
         ActivityLogger::log(
@@ -730,13 +718,6 @@ class LetterController extends Controller
 
             if (! $isOwnDepartment || ! $isVisibleStatus) {
                 abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat ini.');
-            }
-        } elseif (in_array($letter->confidentiality, ['Rahasia', 'Sangat Rahasia'], true)) {
-            $hasSpecialRole = ! $user->isDepartmentScoped() || (bool) $user->is_pjs_active;
-            $isCreator = $user->id === $letter->created_by;
-
-            if (! $hasSpecialRole && ! $isCreator) {
-                abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh lampiran surat rahasia ini.');
             }
         }
 

@@ -12,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -182,23 +183,11 @@ class MasterDocumentController extends Controller
                 ->withInput();
         }
 
-        // Bebaskan nomor dokumen dari arsip soft-deleted agar tidak memicu tabrakan UNIQUE (SQL 1062)
-        $trashedConflict = MasterDocument::onlyTrashed()->where('document_number', $data['document_number'])->first();
-        if ($trashedConflict) {
-            $safeDeletedNumber = "{$trashedConflict->document_number}-del-{$trashedConflict->id}";
-            $delCounter = 2;
-            while (MasterDocument::withTrashed()->where('document_number', $safeDeletedNumber)->exists()) {
-                $safeDeletedNumber = "{$trashedConflict->document_number}-del-{$trashedConflict->id}-{$delCounter}";
-                $delCounter++;
-            }
-            $trashedConflict->update(['document_number' => $safeDeletedNumber]);
-        }
-
-        // Clean document code for filename
-        $safeCode = Str::slug($data['document_number']);
+        // Clean document code for filename (maks 80 char slug agar total path aman < varchar 255)
+        $safeCode = Str::limit(Str::slug($data['document_number']), 80, '') ?: 'doc';
         $docType = DocumentType::find($data['document_type_id']);
         $safeType = $docType ? strtolower($docType->code) : 'doc';
-        $safeVer = Str::slug($data['version']);
+        $safeVer = Str::limit(Str::slug($data['version']), 10, '') ?: '01';
         $extension = $file->getClientOriginalExtension();
         $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
         $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
@@ -208,32 +197,61 @@ class MasterDocumentController extends Controller
         $data['file_path'] = $path;
         $data['created_by'] = Auth::id();
 
-        // Auto Status Control: Jika dokumen baru TERKENDALI dan nomor dokumen sama, arsipkan versi lama dengan nomor unik
-        if ($data['control_status'] === 'TERKENDALI') {
-            $existing = MasterDocument::where('document_number', $data['document_number'])->first();
-            if ($existing) {
-                $baseArchived = "{$existing->document_number}-v{$existing->version}";
-                $archivedNumber = $baseArchived;
-                $suffix = 2;
-                while (MasterDocument::withTrashed()->where('document_number', $archivedNumber)->exists()) {
-                    $archivedNumber = "{$baseArchived}-{$suffix}";
-                    $suffix++;
+        $archivedLogInfo = null;
+        $document = DB::transaction(function () use ($data, &$archivedLogInfo) {
+            // Bebaskan nomor dokumen dari arsip soft-deleted agar tidak memicu tabrakan UNIQUE (SQL 1062)
+            $trashedConflict = MasterDocument::onlyTrashed()->where('document_number', $data['document_number'])->first();
+            if ($trashedConflict) {
+                $delSuffix = "-del-{$trashedConflict->id}";
+                $delBase = Str::limit($trashedConflict->document_number, max(1, 100 - strlen($delSuffix)), '');
+                $safeDeletedNumber = "{$delBase}{$delSuffix}";
+                $delCounter = 2;
+                while (MasterDocument::withTrashed()->where('document_number', $safeDeletedNumber)->exists()) {
+                    $extraSuffix = "{$delSuffix}-{$delCounter}";
+                    $delBase = Str::limit($trashedConflict->document_number, max(1, 100 - strlen($extraSuffix)), '');
+                    $safeDeletedNumber = "{$delBase}{$extraSuffix}";
+                    $delCounter++;
                 }
-
-                $existing->update([
-                    'document_number' => $archivedNumber,
-                    'control_status' => 'KADALUARSA',
-                    'expired_date' => Carbon::now()->addYears(3),
-                ]);
-
-                ActivityLogger::log(
-                    'ARCHIVE_SOP',
-                    "Dokumen versi {$existing->version} dialihkan statusnya menjadi KADALUARSA dengan nomor arsip {$archivedNumber}"
-                );
+                $trashedConflict->update(['document_number' => $safeDeletedNumber]);
             }
-        }
 
-        $document = MasterDocument::create($data);
+            // Auto Status Control: Jika dokumen baru TERKENDALI dan nomor dokumen sama, arsipkan versi lama dengan nomor unik (<= 100 char)
+            if ($data['control_status'] === 'TERKENDALI') {
+                $existing = MasterDocument::where('document_number', $data['document_number'])->first();
+                if ($existing) {
+                    $verSuffix = "-v{$existing->version}";
+                    $arcBase = Str::limit($existing->document_number, max(1, 100 - strlen($verSuffix)), '');
+                    $archivedNumber = "{$arcBase}{$verSuffix}";
+                    $suffix = 2;
+                    while (MasterDocument::withTrashed()->where('document_number', $archivedNumber)->exists()) {
+                        $extraSuffix = "{$verSuffix}-{$suffix}";
+                        $arcBase = Str::limit($existing->document_number, max(1, 100 - strlen($extraSuffix)), '');
+                        $archivedNumber = "{$arcBase}{$extraSuffix}";
+                        $suffix++;
+                    }
+
+                    $existing->update([
+                        'document_number' => $archivedNumber,
+                        'control_status' => 'KADALUARSA',
+                        'expired_date' => Carbon::today()->toDateString(),
+                    ]);
+
+                    $archivedLogInfo = [
+                        'version' => $existing->version,
+                        'archived_number' => $archivedNumber,
+                    ];
+                }
+            }
+
+            return MasterDocument::create($data);
+        });
+
+        if ($archivedLogInfo) {
+            ActivityLogger::log(
+                'ARCHIVE_SOP',
+                "Dokumen versi {$archivedLogInfo['version']} dialihkan statusnya menjadi KADALUARSA dengan nomor arsip {$archivedLogInfo['archived_number']}"
+            );
+        }
 
         ActivityLogger::log(
             'CREATE_MASTER_DOCUMENT',
@@ -260,10 +278,10 @@ class MasterDocumentController extends Controller
 
         if ($request->hasFile('file')) {
             $file = $request->file('file');
-            $safeCode = Str::slug($data['document_number']);
+            $safeCode = Str::limit(Str::slug($data['document_number']), 80, '') ?: 'doc';
             $docType = DocumentType::find($data['document_type_id'] ?? $document->document_type_id);
             $safeType = $docType ? strtolower($docType->code) : 'doc';
-            $safeVer = Str::slug($data['version']);
+            $safeVer = Str::limit(Str::slug($data['version']), 10, '') ?: '01';
             $extension = $file->getClientOriginalExtension();
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
