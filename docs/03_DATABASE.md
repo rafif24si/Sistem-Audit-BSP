@@ -63,7 +63,7 @@
 ## 5. Tabel `dispositions` (Lembar Disposisi Digital)
 - `id`: bigint unsigned, PK
 - `letter_id`: foreignId (`letters.id`), onDelete cascade
-- `from_user_id`: foreignId (`users.id`) (Pejabat pemberi disposisi / Komisaris / Komite Audit)
+- `from_user_id`: foreignId (`users.id`) (Pejabat pemberi disposisi: Komisaris, Komite Audit, atau Manager)
 - `to_user_id`: foreignId (`users.id`), nullable *(Dipertahankan untuk kompatibilitas mundur; penerima utama/multi-tujuan dikelola di tabel `disposition_recipients`)*
 - `urgency`: enum('Biasa', 'Segera', 'Rahasia'), default: 'Biasa' *(Revisi Fase 19: Mengganti `Kilat` menjadi `Rahasia`)*
 - `instruction`: varchar(100) (Mengambil dinamis dari `disposition_instructions`)

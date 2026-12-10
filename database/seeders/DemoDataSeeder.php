@@ -210,7 +210,7 @@ class DemoDataSeeder extends Seeder
         }
 
         // 3. Lembar Disposisi Digital
-        // Disposisi dari Manager SPI ke Lead Auditor untuk Surat SKK Migas
+        // Disposisi dari Pimpinan ke Staf Sekretariat untuk Surat SKK Migas
         if (!empty($createdLetters[0])) {
             Disposition::updateOrCreate(
                 ['letter_id' => $createdLetters[0]->id, 'to_user_id' => $leadAuditor->id],
@@ -226,7 +226,7 @@ class DemoDataSeeder extends Seeder
             );
         }
 
-        // Disposisi dari Manager SPI ke Auditor Keuangan untuk Permohonan Audit Operasi
+        // Disposisi dari Pimpinan ke Staf Sekretariat untuk Permohonan Audit Operasi
         if (!empty($createdLetters[2])) {
             Disposition::updateOrCreate(
                 ['letter_id' => $createdLetters[2]->id, 'to_user_id' => $auditorKeu->id],

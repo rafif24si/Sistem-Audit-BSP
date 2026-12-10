@@ -3,7 +3,7 @@
 
 **Versi Dokumen:** 3.1 (Sinkron Hingga Fase 20 — Siap Demo & Operasional)  
 **Unit Pemilik:** Sekretariat Komisaris & Komite Audit PT Bumi Siak Pusako  
-**Lingkup:** Panduan Operasional Lengkap untuk Super Administrator Komisaris, Pimpinan (Komisaris / Komite Audit), Staf Sekretariat, dan Unit Kerja / PIC Departemen
+**Lingkup:** Panduan Operasional Lengkap untuk Super Administrator Komisaris, Pimpinan (Komisaris, Komite Audit, dan Manager), Staf Sekretariat, dan Unit Kerja / PIC Departemen
 
 ---
 
@@ -45,7 +45,7 @@ Manfaat utama sistem bagi jajaran Komisaris, Komite Audit, dan manajemen PT Bumi
 
 ### 1.3 Matriks Peran & Hak Akses (*Role-Based Access Control*)
 
-| Modul / Fitur Utama | Super Administrator Komisaris | Pimpinan *(Komisaris / Komite Audit)* | Staf Sekretariat | PIC Departemen *(SPI, OPS, dll.)* |
+| Modul / Fitur Utama | Super Administrator Komisaris | Pimpinan *(Komisaris, Komite Audit, Manager)* | Staf Sekretariat | PIC Departemen *(SPI, OPS, dll.)* |
 | :--- | :---: | :---: | :---: | :---: |
 | **Dashboard Analitik** | Penuh | Penuh | Penuh | Terbatas Departemen |
 | **Target & Capaian KPI** | CRUD & Update Progres | CRUD & Update Progres | Baca & Unduh PDF | Baca & Unduh PDF |

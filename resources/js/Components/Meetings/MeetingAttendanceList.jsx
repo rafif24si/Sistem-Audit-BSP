@@ -46,7 +46,7 @@ export default function MeetingAttendanceList({
               }));
 
     const myAttendance = items.find((i) => i.isCurrentUser);
-    const canRespondInApp = Boolean(meetingId && myAttendance && meetingStatus !== 'Dibatalkan');
+    const canRespondInApp = Boolean(meetingId && myAttendance && meetingStatus === 'Terjadwal');
 
     const attendingCount = items.filter((i) => i.status === 'attending').length;
     const declinedCount = items.filter((i) => i.status === 'declined').length;

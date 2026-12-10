@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
                 'role' => 'super_admin',
                 'department_id' => $komisarisDept?->id,
             ],
-            // 2. Pimpinan Komisaris / Komite Audit
+            // 2. Komite Audit & Manager
             [
                 'name' => 'Bambang Irawan (Komite Audit)',
                 'email' => 'manager@bsp.com',

@@ -27,7 +27,7 @@ export default function DispositionTableRow({
         recipientsList.some((r) => Number(r.user_id) === Number(user?.id));
     const isSender = (user?.id === disp.from_user_id || user?.role === 'super_admin') && canManage;
     const allowEdit = isSender && canUpdate;
-    const allowDelete = (canDelete ?? canManage) && (user?.id === disp.from_user_id || user?.role === 'super_admin' || canManage);
+    const allowDelete = (canDelete ?? canManage) && (user?.id === disp.from_user_id || user?.role === 'super_admin');
     const allowComplete = canUpdate && (isRecipient || isSender);
 
     return (
