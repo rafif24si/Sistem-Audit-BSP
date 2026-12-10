@@ -11,6 +11,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -30,7 +31,7 @@ class UserController extends Controller
         $role = $request->input('role');
         $departmentId = $request->input('department_id');
 
-        $query = User::withTrashed()->with(['department', 'employee.department']);
+        $query = User::withTrashed()->with(['department', 'employee.department', 'masterRole']);
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -134,11 +135,6 @@ class UserController extends Controller
 
         if ($request->exists('department_id')) {
             $data['department_id'] = ! empty($data['department_id']) ? (int) $data['department_id'] : null;
-            if ($data['employee_id']) {
-                Employee::where('id', $data['employee_id'])->update([
-                    'department_id' => $data['department_id'],
-                ]);
-            }
         } elseif ($data['employee_id']) {
             $emp = Employee::find($data['employee_id']);
             $data['department_id'] = $emp?->department_id;
@@ -150,7 +146,23 @@ class UserController extends Controller
             unset($data['password']);
         }
 
-        $user->update($data);
+        DB::transaction(function () use ($user, $data, $request) {
+            $user->update($data);
+
+            // Single Source of Truth 2 arah: sinkronkan perubahan nama, email, & departemen ke Master Pegawai tertaut
+            if ($user->employee_id) {
+                $employeeSync = [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ];
+                if ($request->exists('department_id')) {
+                    $employeeSync['department_id'] = $data['department_id'];
+                }
+                Employee::withTrashed()
+                    ->where('id', $user->employee_id)
+                    ->update($employeeSync);
+            }
+        });
         $user->unsetRelation('masterRole');
 
         // Auto-revoke PJS apabila peran pengguna berubah ke super_admin atau peran terisolasi departemen (department_only / auditee)
@@ -227,14 +239,26 @@ class UserController extends Controller
         }
 
         $user = User::withTrashed()->findOrFail($id);
-        $user->restore();
+
+        $restoredEmployee = false;
+        DB::transaction(function () use ($user, &$restoredEmployee) {
+            $user->restore();
+
+            if ($user->employee_id) {
+                $trashedEmployee = Employee::onlyTrashed()->find($user->employee_id);
+                if ($trashedEmployee) {
+                    $trashedEmployee->restore();
+                    $restoredEmployee = true;
+                }
+            }
+        });
 
         ActivityLogger::log(
             'RESTORE_USER',
-            "Mengaktifkan kembali akun pengguna: {$user->name}"
+            "Mengaktifkan kembali akun pengguna: {$user->name}" . ($restoredEmployee ? ' (beserta data Master Pegawai tertaut)' : '')
         );
 
         return redirect()->back()
-            ->with('success', "Akun pengguna {$user->name} berhasil diaktifkan kembali.");
+            ->with('success', "Akun pengguna {$user->name} berhasil diaktifkan kembali" . ($restoredEmployee ? ' beserta data pegawainya.' : '.'));
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Employee;
 use App\Services\ActivityLogger;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,13 +37,25 @@ class ProfileController extends Controller
             'email' => $user->email,
         ];
 
-        $user->fill($request->validated());
+        DB::transaction(function () use ($user, $request) {
+            $user->fill($request->validated());
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
 
-        $user->save();
+            $user->save();
+
+            // Sinkronkan perubahan nama & email ke Master Pegawai tertaut (Single Source of Truth 2 arah)
+            if ($user->employee_id) {
+                Employee::withTrashed()
+                    ->where('id', $user->employee_id)
+                    ->update([
+                        'name' => $user->name,
+                        'email' => $user->email,
+                    ]);
+            }
+        });
 
         ActivityLogger::log(
             'UPDATE_PROFILE',

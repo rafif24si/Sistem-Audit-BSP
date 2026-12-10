@@ -27,7 +27,7 @@ class PermissionController extends Controller
         $search = $request->input('search');
         $selectedUserId = $request->input('user_id');
 
-        $usersQuery = User::with(['department', 'permissions:id,name', 'masterRole'])
+        $usersQuery = User::with(['department', 'employee.department', 'permissions:id,name', 'masterRole'])
             ->orderBy('name');
 
         if ($search) {
@@ -38,7 +38,7 @@ class PermissionController extends Controller
         }
 
         $users = $usersQuery->get([
-            'id', 'name', 'email', 'role', 'department_id',
+            'id', 'employee_id', 'name', 'email', 'role', 'department_id',
             'pjs_role', 'pjs_start_date', 'pjs_end_date', 'is_pjs', 'has_custom_permissions',
         ]);
 

@@ -25,15 +25,24 @@ class UserRequest extends FormRequest
             $roleRules[] = Rule::exists('master_roles', 'code')->where('is_active', true)->whereNull('deleted_at');
         }
 
+        $emailRules = [
+            'required',
+            'string',
+            'email',
+            'max:255',
+            Rule::unique('users', 'email')->ignore($userId),
+        ];
+
+        $linkedEmployeeId = ! empty($this->input('employee_id'))
+            ? (int) $this->input('employee_id')
+            : ($targetUser?->employee_id ? (int) $targetUser->employee_id : null);
+        if (! $isCreate && $linkedEmployeeId) {
+            $emailRules[] = Rule::unique('employees', 'email')->ignore($linkedEmployeeId);
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($userId),
-            ],
+            'email' => $emailRules,
             'password' => $isCreate
                 ? ['nullable', 'string']
                 : ['nullable', 'string', Password::defaults()],

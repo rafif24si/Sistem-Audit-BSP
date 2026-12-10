@@ -12,6 +12,7 @@ export default function MinutesIndex({
     meetings,
     meetingTypes = [],
     meetingRooms = [],
+    meetingPlatforms = [],
     availableYears = [],
     canCreateArchive = false,
     canDeleteArchive,
@@ -152,6 +153,7 @@ export default function MinutesIndex({
                 onClose={() => setIsArchiveModalOpen(false)}
                 meetingTypes={meetingTypes}
                 meetingRooms={meetingRooms}
+                meetingPlatforms={meetingPlatforms}
             />
 
             <MeetingDetailModal

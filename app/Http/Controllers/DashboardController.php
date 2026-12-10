@@ -28,7 +28,10 @@ class DashboardController extends Controller
             if ($isDepartmentScoped) {
                 if ($user->department_id) {
                     $query->where('recipient_department_id', $user->department_id)
-                        ->where('approval_status', 'approved');
+                        ->where(function ($q) {
+                            $q->whereIn('direction', ['incoming', 'cc'])
+                                ->orWhere('approval_status', 'approved');
+                        });
                 } else {
                     $query->whereRaw('1 = 0');
                 }

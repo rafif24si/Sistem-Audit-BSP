@@ -7,13 +7,16 @@ import ArchiveInputModeSection from '@/Components/Meetings/ArchiveInputModeSecti
 import ArchiveScheduleSection from '@/Components/Meetings/ArchiveScheduleSection';
 import { X, Archive, Info } from 'lucide-react';
 
-export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes = [], meetingRooms = [] }) {
+export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes = [], meetingRooms = [], meetingPlatforms = [] }) {
     const defaultType = meetingTypes[0]?.name || 'Rapat Komite Audit';
+    const defaultPlatform = meetingPlatforms[0]?.name || 'Zoom Meeting';
 
     const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         title: '',
         sub_agenda: '',
         letter_number: '',
+        meeting_mode: 'Offline',
+        platform: 'Tatap Muka',
         location: '',
         meeting_date_start: '',
         meeting_date_end: '',
@@ -29,7 +32,12 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
         if (isOpen) {
             clearErrors();
             reset();
-            setData('meeting_type', meetingTypes[0]?.name || 'Rapat Komite Audit');
+            setData((prev) => ({
+                ...prev,
+                meeting_type: meetingTypes[0]?.name || 'Rapat Komite Audit',
+                meeting_mode: 'Offline',
+                platform: 'Tatap Muka',
+            }));
         }
     }, [isOpen]);
 
@@ -127,7 +135,13 @@ export default function PastMeetingArchiveModal({ isOpen, onClose, meetingTypes 
                         </div>
                     </div>
 
-                    <ArchiveScheduleSection data={data} setData={setData} errors={errors} />
+                    <ArchiveScheduleSection
+                        data={data}
+                        setData={setData}
+                        errors={errors}
+                        meetingPlatforms={meetingPlatforms}
+                        defaultPlatform={defaultPlatform}
+                    />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>

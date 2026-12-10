@@ -26,6 +26,8 @@ class PastMeetingArchiveRequest extends FormRequest
             'start_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'end_time' => ['nullable', 'regex:/^\d{2}:\d{2}(:\d{2})?$/'],
             'meeting_type' => ['required', 'string', 'max:255'],
+            'meeting_mode' => ['nullable', Rule::in(['Offline', 'Online'])],
+            'platform' => ['nullable', 'string', 'max:255'],
             'confidentiality' => ['required', Rule::in(['Biasa', 'Terbatas', 'Rahasia'])],
             'input_mode' => ['required', Rule::in(['upload', 'manual'])],
             'minutes_attachment' => [

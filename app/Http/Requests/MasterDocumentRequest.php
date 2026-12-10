@@ -17,12 +17,17 @@ class MasterDocumentRequest extends FormRequest
     {
         $documentId = $this->route('master_document')?->id ?? $this->route('document')?->id;
 
+        $documentNumberRules = [
+            'required',
+            'string',
+            'max:100',
+        ];
+        if ($documentId) {
+            $documentNumberRules[] = Rule::unique('master_documents', 'document_number')->ignore($documentId);
+        }
+
         return [
-            'document_number' => [
-                'required',
-                'string',
-                'max:100',
-            ],
+            'document_number' => $documentNumberRules,
             'title' => ['required', 'string', 'max:255'],
             'department_id' => ['required', 'exists:departments,id'],
             'document_type_id' => ['required', 'exists:document_types,id'],
@@ -44,6 +49,7 @@ class MasterDocumentRequest extends FormRequest
     {
         return [
             'document_number.required' => 'Nomor dokumen wajib diisi.',
+            'document_number.unique' => 'Nomor dokumen sudah digunakan oleh dokumen lain.',
             'title.required' => 'Judul dokumen wajib diisi.',
             'department_id.required' => 'Departemen pemilik dokumen wajib dipilih.',
             'document_type_id.required' => 'Tipe dokumen master wajib dipilih.',

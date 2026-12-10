@@ -16,16 +16,23 @@ class ProfileUpdateRequest extends FormRequest
      */
     public function rules(): array
     {
+        $user = $this->user();
+        $emailRules = [
+            'required',
+            'string',
+            'lowercase',
+            'email',
+            'max:255',
+            Rule::unique(User::class)->ignore($user->id),
+        ];
+
+        if ($user?->employee_id) {
+            $emailRules[] = Rule::unique('employees', 'email')->ignore($user->employee_id);
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'lowercase',
-                'email',
-                'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
-            ],
+            'email' => $emailRules,
         ];
     }
 }

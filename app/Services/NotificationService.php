@@ -30,6 +30,10 @@ class NotificationService
                 ->get();
 
             foreach ($pendingLetters as $letter) {
+                $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
+                if (! $user->hasPermission($readPerm)) {
+                    continue;
+                }
                 if (! self::hasNotification($user, 'letter_approval', (string) $letter->id)) {
                     $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
                     $user->notify(new GeneralSystemNotification([
@@ -266,9 +270,10 @@ class NotificationService
             return;
         }
 
+        $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
         $managers = User::with('permissions:id,name')
             ->get()
-            ->filter(fn (User $u) => $u->hasPermission('approve_letter'));
+            ->filter(fn (User $u) => $u->hasPermission('approve_letter') && $u->hasPermission($readPerm));
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
@@ -291,9 +296,10 @@ class NotificationService
      */
     public static function notifyResubmittedLetter(Letter $letter): void
     {
+        $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
         $managers = User::with('permissions:id,name')
             ->get()
-            ->filter(fn (User $u) => $u->hasPermission('approve_letter'));
+            ->filter(fn (User $u) => $u->hasPermission('approve_letter') && $u->hasPermission($readPerm));
 
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
@@ -320,35 +326,36 @@ class NotificationService
     public static function notifyApprovalDecision(Letter $letter): void
     {
         $creator = $letter->creator;
-        if (! $creator) {
-            return;
-        }
-
+        $readPerm = $letter->scope === 'external' ? 'read_letters_external' : 'read_letters_internal';
         $url = $letter->scope === 'external' ? route('letters.external') : route('letters.internal');
 
         if ($letter->approval_status === 'rejected') {
-            $creator->notifications()
-                ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
-                ->where('data', 'like', '%"reference_type":"letter_revision"%')
-                ->delete();
+            if ($creator && $creator->hasPermission($readPerm)) {
+                $creator->notifications()
+                    ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
+                    ->where('data', 'like', '%"reference_type":"letter_revision"%')
+                    ->delete();
 
-            $creator->notify(new GeneralSystemNotification([
-                'title' => 'Surat Keluar Perlu Revisi',
-                'message' => "Surat {$letter->letter_number} ditolak/diminta revisi oleh Pimpinan" . ($letter->approval_notes ? ": \"{$letter->approval_notes}\"" : '.'),
-                'url' => $url,
-                'type' => 'approval',
-                'reference_type' => 'letter_revision',
-                'reference_id' => (string) $letter->id,
-            ]));
+                $creator->notify(new GeneralSystemNotification([
+                    'title' => 'Surat Keluar Perlu Revisi',
+                    'message' => "Surat {$letter->letter_number} ditolak/diminta revisi oleh Pimpinan" . ($letter->approval_notes ? ": \"{$letter->approval_notes}\"" : '.'),
+                    'url' => $url,
+                    'type' => 'approval',
+                    'reference_type' => 'letter_revision',
+                    'reference_id' => (string) $letter->id,
+                ]));
+            }
         } elseif ($letter->approval_status === 'approved') {
-            $creator->notify(new GeneralSystemNotification([
-                'title' => 'Surat Keluar Disetujui',
-                'message' => "Surat {$letter->letter_number} telah disetujui resmi oleh Pimpinan.",
-                'url' => $url,
-                'type' => 'approval',
-                'reference_type' => 'letter_approved',
-                'reference_id' => (string) $letter->id,
-            ]));
+            if ($creator && $creator->hasPermission($readPerm)) {
+                $creator->notify(new GeneralSystemNotification([
+                    'title' => 'Surat Keluar Disetujui',
+                    'message' => "Surat {$letter->letter_number} telah disetujui resmi oleh Pimpinan.",
+                    'url' => $url,
+                    'type' => 'approval',
+                    'reference_type' => 'letter_approved',
+                    'reference_id' => (string) $letter->id,
+                ]));
+            }
 
             if ($letter->recipient_department_id) {
                 $deptScopedCodes = MasterRole::where('access_scope', MasterRole::SCOPE_DEPARTMENT_ONLY)
@@ -357,7 +364,8 @@ class NotificationService
                     ->unique()
                     ->all();
 
-                $auditees = User::whereIn('role', $deptScopedCodes)
+                $auditees = User::with('permissions:id,name')
+                    ->whereIn('role', $deptScopedCodes)
                     ->where(function ($q) use ($letter) {
                         $q->where('department_id', $letter->recipient_department_id)
                             ->orWhereHas('employee', function ($eq) use ($letter) {
@@ -367,6 +375,9 @@ class NotificationService
                     ->get();
 
                 foreach ($auditees as $auditee) {
+                    if (! $auditee->hasPermission($readPerm)) {
+                        continue;
+                    }
                     if (! self::hasNotification($auditee, 'letter_received', (string) $letter->id)) {
                         $isFollowup = in_array($letter->followup_status, ['pending', 'in_progress']);
                         $auditee->notify(new GeneralSystemNotification([

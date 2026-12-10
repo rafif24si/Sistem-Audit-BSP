@@ -82,6 +82,13 @@ class KpiCategoryController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['name']) && $data['name'] !== $kpiCategory->name) {
+            if (KpiCategory::onlyTrashed()->where('name', $data['name'])->exists()) {
+                return back()->withErrors([
+                    'name' => "Nama kategori KPI '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         $kpiCategory->update($data);
 
         ActivityLogger::log(

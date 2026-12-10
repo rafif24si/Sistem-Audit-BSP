@@ -191,6 +191,7 @@ class MeetingController extends Controller
 
         $meetingTypes = MeetingType::orderBy('name')->get(['id', 'name']);
         $meetingRooms = MeetingRoom::orderBy('name')->get(['id', 'name']);
+        $meetingPlatforms = MeetingPlatform::where('is_active', true)->orderBy('name')->get(['id', 'name']);
 
         $yearQuery = Meeting::where('status', 'Selesai')
             ->accessibleBy($user)
@@ -212,6 +213,7 @@ class MeetingController extends Controller
             'meetings' => $meetings,
             'meetingTypes' => $meetingTypes,
             'meetingRooms' => $meetingRooms,
+            'meetingPlatforms' => $meetingPlatforms,
             'availableYears' => $availableYears,
             'canCreateArchive' => $canCreateArchive,
             'canDeleteArchive' => $canDeleteArchive,
@@ -243,13 +245,18 @@ class MeetingController extends Controller
             $minutesPath = $this->storeMinutesAttachmentFile($request->file('minutes_attachment'));
         }
 
+        $meetingMode = ($data['meeting_mode'] ?? 'Offline') === 'Online' ? 'Online' : 'Offline';
+        $platform = $meetingMode === 'Online'
+            ? (trim((string) ($data['platform'] ?? '')) ?: 'Zoom Meeting')
+            : 'Tatap Muka';
+
         $meeting = Meeting::create([
             'title' => $data['title'],
             'letter_number' => ! empty($data['letter_number']) ? trim((string) $data['letter_number']) : null,
             'sub_agenda' => ! empty($data['sub_agenda']) ? trim((string) $data['sub_agenda']) : null,
             'meeting_type' => $data['meeting_type'],
-            'meeting_mode' => 'Offline',
-            'platform' => null,
+            'meeting_mode' => $meetingMode,
+            'platform' => $platform,
             'meeting_date_start' => $data['meeting_date_start'],
             'meeting_date_end' => $data['meeting_date_end'] ?? null,
             'start_time' => ! empty($data['start_time']) ? substr((string) $data['start_time'], 0, 5) : null,
@@ -532,6 +539,15 @@ class MeetingController extends Controller
             $newValues
         );
 
+        if ($data['status'] === 'Dibatalkan') {
+            $cancelRedirect = $user->hasPermission('read_meeting')
+                ? redirect()->route('meetings.index')
+                : redirect()->back();
+
+            return $cancelRedirect
+                ->with('success', 'Status rapat berhasil diperbarui menjadi Dibatalkan.');
+        }
+
         $redirect = $user->hasPermission('read_minutes')
             ? redirect()->route('minutes.show', $meeting->id)
             : redirect()->back();
@@ -790,9 +806,9 @@ class MeetingController extends Controller
      */
     public function respondRsvpInApp(MeetingRsvpRequest $request, Meeting $meeting): RedirectResponse
     {
-        if ($meeting->status === 'Dibatalkan') {
+        if (in_array($meeting->status, ['Dibatalkan', 'Selesai'], true) || $meeting->is_past_archive) {
             return redirect()->back()
-                ->with('error', 'Konfirmasi kehadiran tidak dapat dilakukan karena agenda rapat telah dibatalkan.');
+                ->with('error', 'Konfirmasi kehadiran tidak dapat dilakukan karena agenda rapat telah dibatalkan, selesai, atau merupakan arsip lampau.');
         }
 
         $user = Auth::user();

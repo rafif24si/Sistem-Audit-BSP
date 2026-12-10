@@ -168,6 +168,32 @@ class MasterDocumentController extends Controller
             $data['version'] = $version;
         }
 
+        if (empty($data['expired_date']) && ! empty($data['effective_date'])) {
+            $data['expired_date'] = Carbon::parse($data['effective_date'])->addYears(3)->toDateString();
+        }
+        if (($data['control_status'] ?? null) === 'TERKENDALI' && ! empty($data['expired_date']) && $data['expired_date'] <= Carbon::today()->toDateString()) {
+            $data['control_status'] = 'KADALUARSA';
+        }
+
+        // Validasi konflik nomor dokumen aktif ketika status baru bukan TERKENDALI (tidak melakukan auto-archive versi lama)
+        if ($data['control_status'] !== 'TERKENDALI' && MasterDocument::where('document_number', $data['document_number'])->exists()) {
+            return back()
+                ->withErrors(['document_number' => "Nomor dokumen '{$data['document_number']}' sudah digunakan oleh dokumen aktif lain."])
+                ->withInput();
+        }
+
+        // Bebaskan nomor dokumen dari arsip soft-deleted agar tidak memicu tabrakan UNIQUE (SQL 1062)
+        $trashedConflict = MasterDocument::onlyTrashed()->where('document_number', $data['document_number'])->first();
+        if ($trashedConflict) {
+            $safeDeletedNumber = "{$trashedConflict->document_number}-del-{$trashedConflict->id}";
+            $delCounter = 2;
+            while (MasterDocument::withTrashed()->where('document_number', $safeDeletedNumber)->exists()) {
+                $safeDeletedNumber = "{$trashedConflict->document_number}-del-{$trashedConflict->id}-{$delCounter}";
+                $delCounter++;
+            }
+            $trashedConflict->update(['document_number' => $safeDeletedNumber]);
+        }
+
         // Clean document code for filename
         $safeCode = Str::slug($data['document_number']);
         $docType = DocumentType::find($data['document_type_id']);
@@ -182,18 +208,18 @@ class MasterDocumentController extends Controller
         $data['file_path'] = $path;
         $data['created_by'] = Auth::id();
 
-        if (empty($data['expired_date']) && ! empty($data['effective_date'])) {
-            $data['expired_date'] = Carbon::parse($data['effective_date'])->addYears(3)->toDateString();
-        }
-        if (($data['control_status'] ?? null) === 'TERKENDALI' && ! empty($data['expired_date']) && $data['expired_date'] <= Carbon::today()->toDateString()) {
-            $data['control_status'] = 'KADALUARSA';
-        }
-
-        // Auto Status Control: Jika dokumen baru TERKENDALI dan nomor dokumen sama, arsipkan versi lama
+        // Auto Status Control: Jika dokumen baru TERKENDALI dan nomor dokumen sama, arsipkan versi lama dengan nomor unik
         if ($data['control_status'] === 'TERKENDALI') {
             $existing = MasterDocument::where('document_number', $data['document_number'])->first();
             if ($existing) {
-                $archivedNumber = "{$existing->document_number}-v{$existing->version}";
+                $baseArchived = "{$existing->document_number}-v{$existing->version}";
+                $archivedNumber = $baseArchived;
+                $suffix = 2;
+                while (MasterDocument::withTrashed()->where('document_number', $archivedNumber)->exists()) {
+                    $archivedNumber = "{$baseArchived}-{$suffix}";
+                    $suffix++;
+                }
+
                 $existing->update([
                     'document_number' => $archivedNumber,
                     'control_status' => 'KADALUARSA',

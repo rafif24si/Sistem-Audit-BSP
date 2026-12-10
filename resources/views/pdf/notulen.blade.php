@@ -256,14 +256,22 @@
                 PT Bumi Siak Pusako
             </div>
 
+            @php
+                $displayKomisaris = !empty($komisarisName) && strcasecmp(trim($komisarisName), 'Komisaris') !== 0
+                    ? $komisarisName
+                    : '..........................................';
+                $displayDirector = !empty($directorName) && strcasecmp(trim($directorName), 'Direktur') !== 0
+                    ? $directorName
+                    : '..........................................';
+            @endphp
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none;">
                 <tr>
                     <td width="50%" align="center" valign="top" style="width: 50%; text-align: center; vertical-align: top; padding-top: 55px;">
-                        <span style="font-weight: bold; text-decoration: underline;">{{ $komisarisName ?? 'Komisaris' }}</span><br>
+                        <span style="font-weight: bold; text-decoration: underline;">{{ $displayKomisaris }}</span><br>
                         <span>Komisaris</span>
                     </td>
                     <td width="50%" align="center" valign="top" style="width: 50%; text-align: center; vertical-align: top; padding-top: 55px;">
-                        <span style="font-weight: bold; text-decoration: underline;">{{ $directorName ?? 'Direktur' }}</span><br>
+                        <span style="font-weight: bold; text-decoration: underline;">{{ $displayDirector }}</span><br>
                         <span>Direktur</span>
                     </td>
                 </tr>
