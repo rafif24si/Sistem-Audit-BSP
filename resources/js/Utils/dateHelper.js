@@ -1,5 +1,5 @@
 /**
- * Date and time formatting utility functions for SPI PT BSP system.
+ * Date and time formatting utility functions for Sistem Integrasi Komisaris PT Bumi Siak Pusako.
  */
 
 /**

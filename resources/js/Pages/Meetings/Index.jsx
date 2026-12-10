@@ -9,11 +9,11 @@ import MeetingTableRow from '@/Components/Meetings/MeetingTableRow';
 import { Plus, Calendar } from 'lucide-react';
 
 export default function Index({ meetings, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [], availableYears = [], canCreateMeeting, canUpdateMeeting, canDeleteMeeting, filters = {} }) {
-    const { user } = usePage().props.auth;
-    const defaultManage = ['super_admin', 'manager_spi'].includes(user?.role) || Boolean(user?.is_pjs_active);
-    const allowCreate = canCreateMeeting ?? defaultManage;
-    const allowUpdate = canUpdateMeeting ?? defaultManage;
-    const allowDelete = canDeleteMeeting ?? defaultManage;
+    const { user, permissions = [] } = usePage().props.auth;
+    const isSuperAdmin = user?.role === 'super_admin';
+    const allowCreate = canCreateMeeting ?? (isSuperAdmin || permissions.includes('create_meeting'));
+    const allowUpdate = canUpdateMeeting ?? (isSuperAdmin || permissions.includes('update_meeting'));
+    const allowDelete = canDeleteMeeting ?? (isSuperAdmin || permissions.includes('delete_meeting'));
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedMeeting, setSelectedMeeting] = useState(null);
     const [selectedDetailMeetingId, setSelectedDetailMeetingId] = useState(null);

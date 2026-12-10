@@ -1,9 +1,19 @@
-import { X, FileText, Download, Calendar, Building, Shield, CheckCircle2 } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
+import { X, FileText, Download, Calendar, Building, Shield, Lock } from 'lucide-react';
 import StatusBadge from '@/Components/StatusBadge';
 import { formatDate } from '@/Utils/dateHelper';
 
 export default function DocumentDetailModal({ isOpen, onClose, document = null }) {
+    const authUser = usePage().props.auth?.user;
+
     if (!isOpen || !document) return null;
+
+    const isRestrictedConfidential = ['Rahasia', 'Sangat Rahasia'].includes(document.confidentiality);
+    const isDeptScopedNonPjs = Boolean(authUser?.is_department_scoped) && !Boolean(authUser?.is_pjs_active);
+    const isOwnerDept = authUser?.department_id != null
+        && document.department_id != null
+        && Number(authUser.department_id) === Number(document.department_id);
+    const canDownloadDoc = !isRestrictedConfidential || !isDeptScopedNonPjs || isOwnerDept;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
@@ -85,18 +95,25 @@ export default function DocumentDetailModal({ isOpen, onClose, document = null }
 
                     {/* File Lampiran Dokumen */}
                     {document.file_path && (
-                        <div className="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div className="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 border border-slate-200 rounded-lg">
                             <div className="flex items-center space-x-2 text-xs">
                                 <FileText className="h-4 w-4 text-emerald-700" />
                                 <span className="font-medium text-gray-800">Berkas Dokumen Master</span>
                             </div>
-                            <a
-                                href={route('documents.download', document.id)}
-                                className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors shadow-2xs"
-                            >
-                                <Download className="h-3.5 w-3.5 me-1.5" />
-                                Unduh Dokumen
-                            </a>
+                            {canDownloadDoc ? (
+                                <a
+                                    href={route('documents.download', document.id)}
+                                    className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 rounded-lg hover:bg-emerald-800 transition-colors shadow-2xs"
+                                >
+                                    <Download className="h-3.5 w-3.5 me-1.5" />
+                                    Unduh Dokumen
+                                </a>
+                            ) : (
+                                <span className="inline-flex items-center px-2.5 py-1 text-[11px] font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg">
+                                    <Lock className="h-3.5 w-3.5 me-1.5 text-amber-600 shrink-0" />
+                                    Akses unduh dibatasi untuk dokumen rahasia unit kerja lain
+                                </span>
+                            )}
                         </div>
                     )}
                 </div>

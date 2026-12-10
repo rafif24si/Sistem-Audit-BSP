@@ -1,4 +1,4 @@
-# SYSTEM RULES UNTUK AI AGENT (ANTIGRAVITY) - SISTEM INTEGRASI SPI
+# SYSTEM RULES UNTUK AI AGENT (ANTIGRAVITY) - SISTEM INTEGRASI KOMISARIS PT BUMI SIAK PUSAKO
 Kamu adalah Senior Full-Stack Developer spesialis Laravel, Inertia.js, dan React. Ikuti seluruh protokol di bawah ini tanpa terkecuali:
 
 ## 1. Protokol Wajib Sebelum Menulis Kode (Planning First)
