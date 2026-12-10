@@ -18,7 +18,7 @@ export default function LetterModal({
 }) {
     const isEdit = !!letter;
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         _method: isEdit ? 'PUT' : 'POST',
         scope: defaultScope,
         direction: 'incoming',
@@ -39,6 +39,7 @@ export default function LetterModal({
     });
 
     useEffect(() => {
+        clearErrors();
         if (letter) {
             setData({
                 _method: 'PUT',
@@ -65,11 +66,20 @@ export default function LetterModal({
                 _method: 'POST',
                 scope: defaultScope,
                 direction: 'incoming',
+                agenda_number: '',
+                letter_number: '',
                 letter_type_code: 'ST',
-                confidentiality: 'Terbatas',
+                subject: '',
+                sender: '',
+                recipient: '',
                 recipient_department_id: '',
                 letter_date: new Date().toISOString().split('T')[0],
+                received_date: '',
+                confidentiality: 'Terbatas',
                 followup_status: defaultScope === 'external' ? 'pending' : 'not_required',
+                followup_notes: '',
+                followup_due_date: '',
+                file: null,
             });
         }
     }, [letter, isOpen, defaultScope]);
@@ -125,7 +135,7 @@ export default function LetterModal({
                         onAutoGenerateNumber={handleAutoGenerateNumber}
                     />
 
-                    <LetterFollowUpSection data={data} setData={setData} />
+                    <LetterFollowUpSection data={data} setData={setData} errors={errors} />
 
                     <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-3.5">
                         <InputLabel htmlFor="file" value="File Lampiran Surat (Maks. 10MB)" />

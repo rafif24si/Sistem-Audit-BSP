@@ -74,6 +74,10 @@ class User extends Authenticatable
      */
     public function getIsPjsActiveAttribute(): bool
     {
+        if ($this->role === 'super_admin' || $this->isDepartmentScoped()) {
+            return false;
+        }
+
         if (! $this->is_pjs || empty($this->pjs_role)) {
             return false;
         }
@@ -203,11 +207,9 @@ class User extends Authenticatable
             ->pluck('id')
             ->all();
 
-        if (! empty($ids)) {
-            $this->permissions()->sync($ids);
-            $this->forceFill(['has_custom_permissions' => true])->save();
-            $this->unsetRelation('permissions');
-        }
+        $this->permissions()->sync($ids);
+        $this->forceFill(['has_custom_permissions' => true])->save();
+        $this->unsetRelation('permissions');
     }
 
     /**
@@ -282,13 +284,17 @@ class User extends Authenticatable
 
     public function getDepartmentIdAttribute($value): ?int
     {
+        if (! empty($this->attributes['employee_id']) && $this->employee) {
+            return $this->employee->department_id !== null
+                ? (int) $this->employee->department_id
+                : null;
+        }
+
         if ($value !== null) {
             return (int) $value;
         }
 
-        return $this->employee?->department_id !== null
-            ? (int) $this->employee->department_id
-            : null;
+        return null;
     }
 
     public function masterRole(): BelongsTo

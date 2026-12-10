@@ -102,6 +102,12 @@ class KpiCategoryController extends Controller
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
         }
 
+        $kpiCount = \App\Models\Kpi::where('category', $kpiCategory->name)->count();
+        if ($kpiCount > 0) {
+            return redirect()->back()
+                ->with('error', "Kategori KPI '{$kpiCategory->name}' tidak dapat dihapus karena masih digunakan oleh {$kpiCount} data KPI aktif.");
+        }
+
         $name = $kpiCategory->name;
         $kpiCategory->delete();
 

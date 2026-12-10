@@ -59,7 +59,14 @@ class DispositionInstructionController extends Controller
         $data['is_active'] = $request->boolean('is_active', true);
         $data['order_index'] = $data['order_index'] ?? 0;
 
-        $instruction = DispositionInstruction::create($data);
+        $trashed = DispositionInstruction::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $instruction = $trashed;
+        } else {
+            $instruction = DispositionInstruction::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_DISPOSITION_INSTRUCTION',
@@ -80,6 +87,13 @@ class DispositionInstructionController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['name']) && $data['name'] !== $dispositionInstruction->name) {
+            if (DispositionInstruction::onlyTrashed()->where('name', $data['name'])->exists()) {
+                return back()->withErrors([
+                    'name' => "Nama instruksi '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         if ($request->has('is_active')) {
             $data['is_active'] = $request->boolean('is_active');
         }
@@ -103,6 +117,12 @@ class DispositionInstructionController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $dispCount = \App\Models\Disposition::where('instruction', $dispositionInstruction->name)->count();
+        if ($dispCount > 0) {
+            return redirect()->back()
+                ->with('error', "Instruksi disposisi '{$dispositionInstruction->name}' tidak dapat dihapus karena masih digunakan pada {$dispCount} lembar disposisi aktif.");
         }
 
         $name = $dispositionInstruction->name;

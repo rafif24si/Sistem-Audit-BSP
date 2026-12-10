@@ -24,8 +24,8 @@ class DocumentNumberService
 
     /**
      * Generate Outgoing Letter Number according to Komisaris PT BSP rules:
-     * - Standard Outgoing: [No.Urut]/DK-BSP/[Kode Jenis]/[Bulan Romawi]/[Tahun] (e.g., 001/DK-BSP/ST/X/2026)
-     * - Audit / Evaluation Report (LHA): [No.Urut]/LHA-DK/[Bulan Romawi]/[Tahun]
+     * - Standard Outgoing: [No.Urut]/KOM-BSP/[Kode Jenis]/[Bulan Romawi]/[Tahun] (e.g., 001/KOM-BSP/ST/X/2026)
+     * - Audit / Evaluation Report (LHA): [No.Urut]/LHA-KOM/[Bulan Romawi]/[Tahun]
      */
     public static function generateLetterNumber(string $letterTypeCode, ?Carbon $date = null): string
     {
@@ -43,8 +43,8 @@ class DocumentNumberService
         do {
             $sequence = str_pad($seq, 3, '0', STR_PAD_LEFT);
             $candidate = $isLha
-                ? "{$sequence}/LHA-DK/{$romanMonth}/{$year}"
-                : "{$sequence}/DK-BSP/{$code}/{$romanMonth}/{$year}";
+                ? "{$sequence}/LHA-KOM/{$romanMonth}/{$year}"
+                : "{$sequence}/KOM-BSP/{$code}/{$romanMonth}/{$year}";
             $seq++;
         } while (Letter::withTrashed()->where('letter_number', $candidate)->exists());
 
@@ -58,7 +58,7 @@ class DocumentNumberService
     public static function generateMasterDocumentNumber(int $departmentId, int|string $documentType): string
     {
         $department = Department::find($departmentId);
-        $deptCode = $department ? $department->code : 'DK';
+        $deptCode = $department ? $department->code : 'KOM';
 
         $docType = null;
         if (is_numeric($documentType)) {

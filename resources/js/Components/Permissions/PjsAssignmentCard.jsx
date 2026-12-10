@@ -12,7 +12,7 @@ const PJS_FALLBACK_LABELS = {
     manager_spi: 'Manager',
 };
 
-export default function PjsAssignmentCard({ user, masterRoles = {}, departmentScopedRoleCodes = [] }) {
+export default function PjsAssignmentCard({ user, masterRoles = {}, activePjsRoles = {}, departmentScopedRoleCodes = [] }) {
     const isSuperAdmin = user?.role === 'super_admin';
     const isDepartmentScoped = Boolean(user?.is_department_scoped || user?.role === 'auditee');
 
@@ -34,23 +34,24 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, departmentSc
     ]);
 
     const pjsOptions = [
-        { code: 'komisaris', label: masterRoles.komisaris || 'Komisaris' },
-        { code: 'komite_audit', label: masterRoles.komite_audit || 'Komite Audit' },
-        { code: 'manager', label: masterRoles.manager || 'Manager' },
-        ...Object.entries(masterRoles)
+        { code: 'komisaris', label: activePjsRoles.komisaris || masterRoles.komisaris || 'Komisaris' },
+        { code: 'komite_audit', label: activePjsRoles.komite_audit || masterRoles.komite_audit || 'Komite Audit' },
+        { code: 'manager', label: activePjsRoles.manager || masterRoles.manager || 'Manager' },
+        ...Object.entries(activePjsRoles)
             .filter(([code]) => !excludedPjsCodes.has(code))
             .map(([code, label]) => ({ code, label })),
     ];
 
     const normalizedInitialRole = user?.pjs_role === 'manager_spi' ? 'manager' : (user?.pjs_role || 'komisaris');
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, clearErrors } = useForm({
         pjs_role: normalizedInitialRole,
         pjs_start_date: user?.pjs_start_date ? user.pjs_start_date.substring(0, 10) : new Date().toISOString().split('T')[0],
         pjs_end_date: user?.pjs_end_date ? user.pjs_end_date.substring(0, 10) : '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (user) {
             setData({
                 pjs_role: user.pjs_role === 'manager_spi' ? 'manager' : (user.pjs_role || 'komisaris'),
@@ -61,9 +62,10 @@ export default function PjsAssignmentCard({ user, masterRoles = {}, departmentSc
     }, [user]);
 
     const today = new Date().toISOString().split('T')[0];
-    const isExpired = user?.pjs_end_date && today > user.pjs_end_date.substring(0, 10);
-    const isScheduled = user?.pjs_start_date && today < user.pjs_start_date.substring(0, 10);
-    const isActive = user?.pjs_role && !isExpired && !isScheduled;
+    const hasPjsAssignment = Boolean(user?.is_pjs && user?.pjs_role);
+    const isActive = Boolean(user?.is_pjs_active);
+    const isExpired = hasPjsAssignment && !isActive && Boolean(user?.pjs_end_date && today > user.pjs_end_date.substring(0, 10));
+    const isScheduled = hasPjsAssignment && !isActive && Boolean(user?.pjs_start_date && today < user.pjs_start_date.substring(0, 10));
 
     const handleAssignPjs = (e) => {
         e.preventDefault();

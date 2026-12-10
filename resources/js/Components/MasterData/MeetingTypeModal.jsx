@@ -8,12 +8,13 @@ import { X, Calendar } from 'lucide-react';
 export default function MeetingTypeModal({ isOpen, onClose, meetingType = null }) {
     const isEdit = !!meetingType;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         description: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (meetingType) {
             setData({
                 name: meetingType.name || '',

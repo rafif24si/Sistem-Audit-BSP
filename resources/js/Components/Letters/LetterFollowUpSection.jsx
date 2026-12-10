@@ -1,7 +1,8 @@
+import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 
-export default function LetterFollowUpSection({ data, setData }) {
+export default function LetterFollowUpSection({ data, setData, errors = {} }) {
     if (data.scope !== 'external') return null;
 
     return (
@@ -23,6 +24,7 @@ export default function LetterFollowUpSection({ data, setData }) {
                         <option value="completed">Selesai (Completed)</option>
                         <option value="not_required">Tidak Perlu</option>
                     </select>
+                    <InputError message={errors.followup_status} className="mt-1" />
                 </div>
                 <div>
                     <InputLabel htmlFor="followup_due_date" value="Tenggat Waktu Follow-Up" />
@@ -33,6 +35,7 @@ export default function LetterFollowUpSection({ data, setData }) {
                         className="mt-1 block w-full"
                         onChange={(e) => setData('followup_due_date', e.target.value)}
                     />
+                    <InputError message={errors.followup_due_date} className="mt-1" />
                 </div>
             </div>
         </div>

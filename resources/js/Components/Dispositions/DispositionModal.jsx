@@ -17,7 +17,7 @@ export default function DispositionModal({
     const isEdit = !!disposition;
     const defaultInstruction = dispositionInstructions[0]?.name || 'Untuk Ditindaklanjuti';
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         letter_id: incomingLetters[0]?.id || '',
         recipient_ids: [],
         urgency: 'Biasa',
@@ -27,6 +27,7 @@ export default function DispositionModal({
     });
 
     useEffect(() => {
+        clearErrors();
         const initialInstruction = dispositionInstructions[0]?.name || 'Untuk Ditindaklanjuti';
         if (disposition) {
             const existingRecipientIds =
@@ -127,7 +128,7 @@ export default function DispositionModal({
                         existingRecipients={disposition?.recipients || []}
                         selectedIds={data.recipient_ids}
                         onChange={(ids) => setData('recipient_ids', ids)}
-                        error={errors.recipient_ids || errors.to_user_id}
+                        error={errors.recipient_ids || errors.to_user_id || Object.entries(errors).find(([k]) => k.startsWith('recipient_ids.'))?.[1]}
                     />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

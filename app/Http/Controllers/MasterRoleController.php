@@ -9,6 +9,7 @@ use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -65,16 +66,34 @@ class MasterRoleController extends Controller
         $data['access_scope'] = $data['access_scope'] ?? MasterRole::SCOPE_INTERNAL;
         $data['is_system'] = false;
 
+        // Cek terlebih dahulu apakah ada peran terhapus (soft-deleted) dengan nama atau kode yang sama
+        $trashedByName = MasterRole::onlyTrashed()->where('name', $data['name'])->first();
+        $trashedByCode = ! empty($data['code'])
+            ? MasterRole::onlyTrashed()->where('code', $data['code'])->first()
+            : null;
+
         // Auto-generate kode unik peran (slug snake_case) jika tidak diisi manual
         if (empty($data['code'])) {
-            $baseCode = Str::slug($data['name'], '_');
-            $code = $baseCode ?: 'role';
-            $counter = 1;
-            while (MasterRole::where('code', $code)->whereNull('deleted_at')->exists()) {
-                $code = "{$baseCode}_{$counter}";
-                $counter++;
+            if ($trashedByName) {
+                $data['code'] = $trashedByName->code;
+                $trashedByCode = $trashedByName;
+            } else {
+                $baseCode = Str::slug($data['name'], '_');
+                $code = $baseCode ?: 'role';
+                $counter = 1;
+                while (MasterRole::where('code', $code)->whereNull('deleted_at')->exists()) {
+                    $code = "{$baseCode}_{$counter}";
+                    $counter++;
+                }
+                $data['code'] = $code;
+                $trashedByCode = MasterRole::onlyTrashed()->where('code', $data['code'])->first();
             }
-            $data['code'] = $code;
+        }
+
+        if ($trashedByName && $trashedByCode && $trashedByName->id !== $trashedByCode->id) {
+            return back()->withErrors([
+                'name' => 'Nama dan kode peran bertabrakan dengan dua arsip peran terhapus yang berbeda.',
+            ]);
         }
 
         // Auto-generate urutan tampilan di akhir
@@ -83,8 +102,8 @@ class MasterRoleController extends Controller
             $data['order_index'] = $maxOrder + 1;
         }
 
-        // Auto-restore jika sebelumnya dihapus secara soft-delete
-        $trashed = MasterRole::onlyTrashed()->where('code', $data['code'])->first();
+        // Auto-restore jika sebelumnya dihapus secara soft-delete (berdasarkan code atau name)
+        $trashed = $trashedByCode ?? $trashedByName;
         if ($trashed) {
             $trashed->restore();
             $trashed->update($data);
@@ -130,11 +149,50 @@ class MasterRoleController extends Controller
             $data['order_index'] = $masterRole->order_index;
         }
 
+        $oldCode = $masterRole->code;
+        $newCode = $data['code'] ?? $oldCode;
+
+        if ($newCode !== $oldCode && MasterRole::onlyTrashed()->where('code', $newCode)->exists()) {
+            return back()->withErrors([
+                'code' => "Kode peran '{$newCode}' sudah tercatat dalam arsip data master yang dihapus.",
+            ]);
+        }
+
+        if (isset($data['name']) && $data['name'] !== $masterRole->name && MasterRole::onlyTrashed()->where('name', $data['name'])->exists()) {
+            return back()->withErrors([
+                'name' => "Nama peran '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+            ]);
+        }
+
         $fieldsToTrack = ['code', 'name', 'description', 'access_scope', 'is_active', 'order_index'];
         $oldValues = $masterRole->only($fieldsToTrack);
 
-        $masterRole->update($data);
-        $newValues = $masterRole->only($fieldsToTrack);
+        DB::transaction(function () use ($masterRole, $data, $oldCode, $newCode) {
+            $masterRole->update($data);
+
+            // Cascade update users.role dan users.pjs_role bila kode peran non-sistem berubah
+            if (! $masterRole->is_system && $oldCode !== $newCode) {
+                User::withTrashed()->where('role', $oldCode)->update(['role' => $newCode]);
+                User::withTrashed()->where('pjs_role', $oldCode)->update(['pjs_role' => $newCode]);
+            }
+
+            // Auto-revoke PJS pada seluruh user pemegang peran ini bila lingkup diubah menjadi department_only
+            if ($masterRole->access_scope === MasterRole::SCOPE_DEPARTMENT_ONLY) {
+                User::withTrashed()
+                    ->where('role', $masterRole->code)
+                    ->where(function ($q) {
+                        $q->where('is_pjs', true)->orWhereNotNull('pjs_role');
+                    })
+                    ->update([
+                        'is_pjs' => false,
+                        'pjs_role' => null,
+                        'pjs_start_date' => null,
+                        'pjs_end_date' => null,
+                    ]);
+            }
+        });
+
+        $newValues = $masterRole->fresh()->only($fieldsToTrack);
 
         ActivityLogger::logChange(
             'UPDATE_MASTER_ROLE',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import KpiModal from '@/Components/Dashboard/KpiModal';
 import KpiProgressModal from '@/Components/Dashboard/KpiProgressModal';
@@ -7,6 +7,8 @@ import KpiReportSummaryModal from '@/Components/Dashboard/KpiReportSummaryModal'
 import { Target, Plus, Award, TrendingUp, AlertCircle, CheckCircle2, Download, BarChart3 } from 'lucide-react';
 
 export default function KpiSection({ kpis = [], canManage = false, canCreate, canEdit, canDelete, kpiCategories = [], kpiPeriods = [], selectedPeriodId = null }) {
+    const authUser = usePage().props.auth?.user;
+    const canDownloadEvidence = !authUser?.is_department_scoped || Boolean(authUser?.is_pjs_active);
     const allowCreate = canCreate ?? canManage;
     const allowEdit = canEdit ?? canManage;
     const allowDelete = canDelete ?? canManage;
@@ -164,13 +166,17 @@ export default function KpiSection({ kpis = [], canManage = false, canCreate, ca
 
                                     <div className="flex items-center justify-between pt-1">
                                         {kpi.evidence_path ? (
-                                            <a
-                                                href={route('kpis.evidence', kpi.id)}
-                                                className="inline-flex items-center text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline"
-                                                title="Unduh Berkas Bukti Capaian"
-                                            >
-                                                <Download className="h-3.5 w-3.5 me-1" /> Unduh Bukti
-                                            </a>
+                                            canDownloadEvidence ? (
+                                                <a
+                                                    href={route('kpis.evidence', kpi.id)}
+                                                    className="inline-flex items-center text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline"
+                                                    title="Unduh Berkas Bukti Capaian"
+                                                >
+                                                    <Download className="h-3.5 w-3.5 me-1" /> Unduh Bukti
+                                                </a>
+                                            ) : (
+                                                <span className="text-[11px] text-gray-400 italic">Bukti tersimpan (Internal)</span>
+                                            )
                                         ) : (
                                             <span className="text-[11px] text-gray-400 italic">Belum ada bukti</span>
                                         )}

@@ -19,7 +19,7 @@ class PastMeetingArchiveRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'letter_number' => ['nullable', 'string', 'max:100'],
-            'sub_agenda' => ['nullable', 'string', 'max:500'],
+            'sub_agenda' => ['nullable', 'string', 'max:255'],
             'location' => ['nullable', 'string', 'max:255'],
             'meeting_date_start' => ['required', 'date'],
             'meeting_date_end' => ['nullable', 'date', 'after_or_equal:meeting_date_start'],

@@ -11,11 +11,15 @@ import { X, Calendar } from 'lucide-react';
 export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers = [], employees = [], meetingTypes = [], meetingRooms = [], meetingPlatforms = [] }) {
     const isEdit = !!meeting;
     const defaultPlatform = meetingPlatforms[0]?.name || 'Zoom Meeting';
+    const defaultMeetingType = meetingTypes[0]?.name || '';
+    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat Pedada LT.6';
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         _method: isEdit ? 'PUT' : 'POST',
         title: '',
-        meeting_type: 'Entry Meeting',
+        letter_number: '',
+        sub_agenda: '',
+        meeting_type: defaultMeetingType,
         meeting_mode: 'Offline',
         platform: 'Tatap Muka',
         meeting_date_start: new Date().toISOString().split('T')[0],
@@ -31,11 +35,14 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
     });
 
     useEffect(() => {
+        clearErrors();
         if (meeting) {
             setData({
                 _method: 'PUT',
                 title: meeting.title || '',
-                meeting_type: meeting.meeting_type || 'Entry Meeting',
+                letter_number: meeting.letter_number || '',
+                sub_agenda: meeting.sub_agenda || '',
+                meeting_type: meeting.meeting_type || defaultMeetingType,
                 meeting_mode: meeting.meeting_mode || 'Offline',
                 platform: meeting.platform || (meeting.meeting_mode === 'Online' ? defaultPlatform : 'Tatap Muka'),
                 meeting_date_start: meeting.meeting_date_start ? meeting.meeting_date_start.substring(0, 10) : '',
@@ -54,14 +61,16 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
             setData({
                 _method: 'POST',
                 title: '',
-                meeting_type: 'Entry Meeting',
+                letter_number: '',
+                sub_agenda: '',
+                meeting_type: defaultMeetingType,
                 meeting_mode: 'Offline',
                 platform: 'Tatap Muka',
                 meeting_date_start: new Date().toISOString().split('T')[0],
                 meeting_date_end: '',
                 start_time: '09:00',
                 end_time: '11:00',
-                location: meetingRooms[0]?.name || 'Ruang Rapat Komisaris Lt. 6',
+                location: defaultRoom,
                 invitees: [],
                 confidentiality: 'Terbatas',
                 status: 'Terjadwal',
@@ -73,7 +82,9 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
 
     if (!isOpen) return null;
 
-    const defaultRoom = meetingRooms[0]?.name || 'Ruang Rapat Komisaris Lt. 6';
+    const inviteeError = errors.invitees
+        || Object.entries(errors).find(([key]) => key.startsWith('invitees.'))?.[1];
+
     const handleModeChange = (newMode) => {
         if (newMode === 'Offline') {
             setData((prev) => ({
@@ -122,7 +133,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                             {isEdit ? 'Ubah Agenda Rapat' : 'Jadwalkan Agenda Rapat Baru'}
                         </h3>
                     </div>
-                    <button onClick={onClose} className="rounded-lg p-1 text-emerald-200 hover:bg-white/10">
+                    <button type="button" onClick={onClose} className="rounded-lg p-1 text-emerald-200 hover:bg-white/10">
                         <X className="h-5 w-5" />
                     </button>
                 </div>
@@ -130,38 +141,32 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                 <form onSubmit={submit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
                     <div>
                         <InputLabel htmlFor="title" value="Perihal / Agenda Rapat" />
-                        <TextInput
-                            id="title"
-                            value={data.title}
-                            placeholder="Contoh: Rapat Evaluasi Kinerja Triwulan Komisaris"
-                            className="mt-1 block w-full"
-                            onChange={(e) => setData('title', e.target.value)}
-                            required
-                        />
+                        <TextInput id="title" value={data.title} placeholder="Contoh: Rapat Evaluasi Kinerja Triwulan Komisaris" className="mt-1 block w-full" onChange={(e) => setData('title', e.target.value)} required />
                         <InputError message={errors.title} className="mt-1" />
                     </div>
 
-                    <div>
-                        <InputLabel htmlFor="meeting_type" value="Jenis Agenda Rapat" />
-                        <select
-                            id="meeting_type"
-                            value={data.meeting_type}
-                            onChange={(e) => setData('meeting_type', e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
-                        >
-                            {meetingTypes && meetingTypes.length > 0 ? (
-                                meetingTypes.map((mt) => (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <InputLabel htmlFor="letter_number" value="Nomor Surat Undangan (Opsional)" />
+                            <TextInput id="letter_number" value={data.letter_number} placeholder="Contoh: 012/KOM-BSP/UND/XII/2026" className="mt-1 block w-full" onChange={(e) => setData('letter_number', e.target.value)} />
+                            <InputError message={errors.letter_number} className="mt-1" />
+                        </div>
+                        <div>
+                            <InputLabel htmlFor="meeting_type" value="Jenis Agenda Rapat" />
+                            <select id="meeting_type" value={data.meeting_type} onChange={(e) => setData('meeting_type', e.target.value)} className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm" required>
+                                {meetingTypes.length === 0 && <option value="">-- Pilih Jenis Rapat --</option>}
+                                {meetingTypes.map((mt) => (
                                     <option key={mt.id || mt.name} value={mt.name}>{mt.name}</option>
-                                ))
-                            ) : (
-                                <>
-                                    <option value="Entry Meeting">Entry Meeting</option>
-                                    <option value="Exit Meeting">Exit Meeting</option>
-                                    <option value="Rapat Internal Komisaris">Rapat Internal Komisaris</option>
-                                    <option value="Rapat Pimpinan">Rapat Pimpinan</option>
-                                </>
-                            )}
-                        </select>
+                                ))}
+                            </select>
+                            <InputError message={errors.meeting_type} className="mt-1" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <InputLabel htmlFor="sub_agenda" value="Sub Agenda / Pokok Pembahasan Singkat (Opsional)" />
+                        <TextInput id="sub_agenda" value={data.sub_agenda} placeholder="Contoh: Paparan Capaian Operasional & Tindak Lanjut Komite Audit" className="mt-1 block w-full" onChange={(e) => setData('sub_agenda', e.target.value)} />
+                        <InputError message={errors.sub_agenda} className="mt-1" />
                     </div>
 
                     <MeetingModeLocationSection
@@ -184,7 +189,7 @@ export default function MeetingModal({ isOpen, onClose, meeting = null, allUsers
                         invitees={data.invitees}
                         addInvitee={addInvitee}
                         removeInvitee={removeInvitee}
-                        error={errors.invitees}
+                        error={inviteeError}
                     />
 
                     <div>

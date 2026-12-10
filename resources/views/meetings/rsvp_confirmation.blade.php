@@ -215,7 +215,11 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label">Waktu</span>:
-                        {{ substr($meeting->start_time, 0, 5) }} WIB s.d. {{ $meeting->end_time ? substr($meeting->end_time, 0, 5) . ' WIB' : 'Selesai' }}
+                        @if($meeting->start_time)
+                            {{ substr((string) $meeting->start_time, 0, 5) }} WIB s.d. {{ $meeting->end_time ? substr((string) $meeting->end_time, 0, 5) . ' WIB' : 'Selesai' }}
+                        @else
+                            Sesuai Jadwal Undangan
+                        @endif
                     </div>
                     <div class="info-row">
                         <span class="info-label">Lokasi / Mode</span>:

@@ -165,7 +165,7 @@
                     <th>Hari, Tanggal</th>
                     <td>
                         {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('dddd, D MMMM Y') }}
-                        @if($meeting->meeting_date_end && $meeting->meeting_date_end !== $meeting->meeting_date_start)
+                        @if($meeting->meeting_date_end && !\Carbon\Carbon::parse($meeting->meeting_date_start)->isSameDay(\Carbon\Carbon::parse($meeting->meeting_date_end)))
                             s.d. {{ \Carbon\Carbon::parse($meeting->meeting_date_end)->locale('id')->isoFormat('dddd, D MMMM Y') }}
                         @endif
                     </td>
@@ -173,11 +173,15 @@
                 <tr>
                     <th>Waktu Pelaksanaan</th>
                     <td>
-                        {{ substr($meeting->start_time, 0, 5) }} WIB
-                        @if($meeting->end_time)
-                            s.d. {{ substr($meeting->end_time, 0, 5) }} WIB
+                        @if($meeting->start_time)
+                            {{ substr((string) $meeting->start_time, 0, 5) }} WIB
+                            @if($meeting->end_time)
+                                s.d. {{ substr((string) $meeting->end_time, 0, 5) }} WIB
+                            @else
+                                s.d. Selesai
+                            @endif
                         @else
-                            s.d. Selesai
+                            Sesuai Jadwal Undangan
                         @endif
                     </td>
                 </tr>
@@ -197,7 +201,7 @@
                         {{ $meeting->meeting_mode === 'Online' ? 'Tautan / Link Rapat' : 'Lokasi / Ruangan' }}
                     </th>
                     <td>
-                        @if($meeting->meeting_mode === 'Online' && (str_starts_with($meeting->location, 'http://') || str_starts_with($meeting->location, 'https://')))
+                        @if($meeting->meeting_mode === 'Online' && is_string($meeting->location) && (str_starts_with($meeting->location, 'http://') || str_starts_with($meeting->location, 'https://')))
                             <div style="margin-bottom: 6px;">
                                 <a href="{{ $meeting->location }}" target="_blank" class="btn-link">
                                     Gabung ke {{ $meeting->platform }} &rarr;

@@ -6,17 +6,16 @@ import InputError from '@/Components/InputError';
 import { X, TrendingUp, UploadCloud, FileCheck, Download } from 'lucide-react';
 
 export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
-    if (!kpi || !isOpen) return null;
-
-    const { data, setData, post, processing, errors, reset } = useForm({
-        realization_value: kpi.realization_value ?? 0,
-        status: kpi.status || 'Dalam Proses',
-        notes: kpi.notes || '',
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
+        realization_value: kpi?.realization_value ?? 0,
+        status: kpi?.status || 'Dalam Proses',
+        notes: kpi?.notes || '',
         evidence: null,
     });
 
     useEffect(() => {
-        if (kpi) {
+        if (isOpen && kpi) {
+            clearErrors();
             setData({
                 realization_value: kpi.realization_value ?? 0,
                 status: kpi.status || 'Dalam Proses',
@@ -25,6 +24,8 @@ export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
             });
         }
     }, [kpi, isOpen]);
+
+    if (!kpi || !isOpen) return null;
 
     const submit = (e) => {
         e.preventDefault();
@@ -65,7 +66,7 @@ export default function KpiProgressModal({ isOpen, onClose, kpi = null }) {
                         <div className="flex items-center space-x-3 text-xs text-gray-600 pt-1">
                             <span>Target: <strong>{kpi.target_value} {kpi.unit}</strong></span>
                             <span>&bull;</span>
-                            <span>Periode: <strong>{kpi.period}</strong></span>
+                            <span>Periode: <strong>{kpi.kpi_period?.year ?? '-'}</strong></span>
                         </div>
                     </div>
 

@@ -8,10 +8,11 @@ import { X, Target } from 'lucide-react';
 export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = [], kpiPeriods = [] }) {
     const isEdit = !!kpi;
     const defaultPeriodId = kpiPeriods.find((p) => p.is_active)?.id || kpiPeriods[0]?.id || '';
+    const defaultCategory = kpiCategories[0]?.name || '';
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         title: '',
-        category: 'Operasional Audit',
+        category: defaultCategory,
         target_value: 100,
         realization_value: 0,
         unit: '%',
@@ -23,10 +24,11 @@ export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = 
     });
 
     useEffect(() => {
+        clearErrors();
         if (kpi) {
             setData({
                 title: kpi.title || '',
-                category: kpi.category || 'Operasional Audit',
+                category: kpi.category || defaultCategory,
                 target_value: kpi.target_value ?? 100,
                 realization_value: kpi.realization_value ?? 0,
                 unit: kpi.unit || '%',
@@ -38,7 +40,11 @@ export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = 
             });
         } else {
             reset();
-            setData('kpi_period_id', defaultPeriodId);
+            setData((prev) => ({
+                ...prev,
+                category: defaultCategory,
+                kpi_period_id: defaultPeriodId,
+            }));
         }
     }, [kpi, isOpen]);
 
@@ -106,12 +112,7 @@ export default function KpiModal({ isOpen, onClose, kpi = null, kpiCategories = 
                                         <option key={c.id || c.name} value={c.name}>{c.name}</option>
                                     ))
                                 ) : (
-                                    <>
-                                        <option value="Operasional Audit">Operasional Audit</option>
-                                        <option value="Kepatuhan & Tata Kelola">Kepatuhan & Tata Kelola</option>
-                                        <option value="Administrasi & Pelaporan">Administrasi & Pelaporan</option>
-                                        <option value="Pengembangan SDM">Pengembangan SDM</option>
-                                    </>
+                                    <option value="">-- Pilih Kategori KPI --</option>
                                 )}
                             </select>
                             <InputError message={errors.category} className="mt-1" />

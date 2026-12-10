@@ -100,7 +100,7 @@
                 <td width="3%" align="center" valign="top" style="width: 3%; text-align: center; vertical-align: top;">:</td>
                 <td width="77%" align="left" valign="top" style="width: 77%; vertical-align: top;">
                     {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('dddd, D MMMM Y') }}
-                    @if($meeting->meeting_date_end && $meeting->meeting_date_end !== $meeting->meeting_date_start)
+                    @if($meeting->meeting_date_end && !\Carbon\Carbon::parse($meeting->meeting_date_start)->isSameDay(\Carbon\Carbon::parse($meeting->meeting_date_end)))
                         &nbsp;s/d&nbsp;{{ \Carbon\Carbon::parse($meeting->meeting_date_end)->locale('id')->isoFormat('dddd, D MMMM Y') }}
                     @endif
                 </td>
@@ -240,7 +240,7 @@
         <!-- 5. PENUTUP -->
         <div style="margin-top: 15px; text-align: justify; line-height: 1.5;">
             <p style="margin-top: 0; margin-bottom: 8px; text-align: justify;">
-                Demikian risalah rapat ini dibuat untuk dipergunakan sebagai lampiran pada Notulen Rapat Agenda Rapat Kordinasi Direktur dan Komisaris Bulan {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('MMMM Y') }}.
+                Demikian risalah rapat ini dibuat untuk dipergunakan sebagai lampiran pada Notulen Rapat Agenda Rapat Koordinasi Direktur dan Komisaris Bulan {{ \Carbon\Carbon::parse($meeting->meeting_date_start)->locale('id')->isoFormat('MMMM Y') }}.
             </p>
             <div style="padding-left: 30px; margin-top: 0; margin-bottom: 8px; text-align: justify;">
                 Rapat ditutup dengan penegasan bahwa seluruh rencana strategis harus ditindaklanjuti secara terukur, taat tata kelola, dan dapat dipertanggungjawabkan. Risalah ini menjadi dasar pemantauan oleh Komisaris dan pelaksanaan oleh Direktur sesuai kewenangan masing masing.
@@ -259,11 +259,11 @@
             <table width="100%" border="0" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; border: none;">
                 <tr>
                     <td width="50%" align="center" valign="top" style="width: 50%; text-align: center; vertical-align: top; padding-top: 55px;">
-                        <span style="font-weight: bold; text-decoration: underline;">Heriyanto</span><br>
+                        <span style="font-weight: bold; text-decoration: underline;">{{ $komisarisName ?? 'Komisaris' }}</span><br>
                         <span>Komisaris</span>
                     </td>
                     <td width="50%" align="center" valign="top" style="width: 50%; text-align: center; vertical-align: top; padding-top: 55px;">
-                        <span style="font-weight: bold; text-decoration: underline;">Robi Junipa</span><br>
+                        <span style="font-weight: bold; text-decoration: underline;">{{ $directorName ?? 'Direktur' }}</span><br>
                         <span>Direktur</span>
                     </td>
                 </tr>

@@ -104,7 +104,7 @@ export default function Dashboard({
 
                 {/* Two-Column Section: Upcoming Meetings & Activity Log Feed */}
                 <div className={canReadActivityLog ? 'grid grid-cols-1 lg:grid-cols-2 gap-6' : 'grid grid-cols-1 gap-6'}>
-                    <MeetingPreviewCard upcomingMeetings={upcomingMeetings} />
+                    <MeetingPreviewCard upcomingMeetings={upcomingMeetings} totalUpcoming={stats?.upcoming_meetings} />
 
                     {/* Audit Trail Activity Feed */}
                     {canReadActivityLog && (

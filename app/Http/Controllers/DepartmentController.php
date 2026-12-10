@@ -53,7 +53,14 @@ class DepartmentController extends Controller
         }
 
         $data = $request->validated();
-        $department = Department::create($data);
+        $trashed = Department::onlyTrashed()->where('code', $data['code'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $department = $trashed;
+        } else {
+            $department = Department::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_DEPARTMENT',
@@ -74,6 +81,13 @@ class DepartmentController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['code']) && $data['code'] !== $department->code) {
+            if (Department::onlyTrashed()->where('code', $data['code'])->exists()) {
+                return back()->withErrors([
+                    'code' => "Kode departemen '{$data['code']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         $department->update($data);
 
         ActivityLogger::log(
@@ -92,6 +106,16 @@ class DepartmentController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $inUseUsers = \App\Models\User::where('department_id', $department->id)->count();
+        $inUseEmployees = \App\Models\Employee::where('department_id', $department->id)->count();
+        $inUseDocs = \App\Models\MasterDocument::where('department_id', $department->id)->count();
+        $inUseLetters = \App\Models\Letter::where('recipient_department_id', $department->id)->count();
+
+        if (($inUseUsers + $inUseEmployees + $inUseDocs + $inUseLetters) > 0) {
+            return redirect()->back()
+                ->with('error', "Departemen '{$department->code}' tidak dapat dihapus karena masih digunakan oleh data aktif (pengguna/pegawai/dokumen/surat).");
         }
 
         $code = $department->code;

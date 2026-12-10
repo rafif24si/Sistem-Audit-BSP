@@ -110,7 +110,7 @@ class ManagerKomisarisWorkflowTest extends TestCase
 
         $letter->refresh();
         $this->assertSame('approved', $letter->approval_status);
-        $this->assertMatchesRegularExpression('~^\d{3}/DK-BSP/KF/VII/2026$~', $letter->letter_number);
+        $this->assertMatchesRegularExpression('~^\d{3}/KOM-BSP/KF/VII/2026$~', $letter->letter_number);
 
         // Status terkunci: Auditor tidak bisa lagi mengedit atau menghapus, dan Pimpinan tidak bisa membatalkan statusnya
         $this->actingAs($auditor)->put(route('letters.update', $letter->id), [

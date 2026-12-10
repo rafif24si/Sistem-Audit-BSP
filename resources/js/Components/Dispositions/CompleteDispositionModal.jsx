@@ -1,23 +1,29 @@
 import { useEffect } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import InputLabel from '@/Components/InputLabel';
 import InputError from '@/Components/InputError';
 import { X, CheckSquare } from 'lucide-react';
 
 export default function CompleteDispositionModal({ isOpen, onClose, disposition }) {
-    const { data, setData, patch, processing, errors, reset } = useForm({
+    const currentUser = usePage().props.auth?.user;
+    const { data, setData, patch, processing, errors, reset, clearErrors } = useForm({
         status: 'in_progress',
         completion_notes: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (disposition) {
+            const myRecipientRow = Array.isArray(disposition.recipients)
+                ? disposition.recipients.find((r) => Number(r.user_id) === Number(currentUser?.id))
+                : null;
+
             setData({
-                status: disposition.status || 'in_progress',
-                completion_notes: disposition.completion_notes || '',
+                status: myRecipientRow?.status || disposition.status || 'in_progress',
+                completion_notes: myRecipientRow ? (myRecipientRow.completion_notes || '') : (disposition.completion_notes || ''),
             });
         }
-    }, [disposition, isOpen]);
+    }, [disposition, isOpen, currentUser?.id]);
 
     if (!isOpen || !disposition) return null;
 

@@ -42,6 +42,7 @@ export default function LetterMainFields({
                         <option value="outgoing">Surat Keluar</option>
                         <option value="cc">Surat Tembusan (CC)</option>
                     </select>
+                    <InputError message={errors.direction} className="mt-1" />
                 </div>
                 <div>
                     <InputLabel htmlFor="letter_type_code" value="Kode Jenis Surat" />
@@ -61,6 +62,7 @@ export default function LetterMainFields({
                             <option key={code} value={code}>{label}</option>
                         ))}
                     </select>
+                    <InputError message={errors.letter_type_code} className="mt-1" />
                 </div>
             </div>
 
@@ -82,10 +84,10 @@ export default function LetterMainFields({
                 <TextInput
                     id="letter_number"
                     value={data.letter_number}
-                    placeholder="Contoh: 001/DK-BSP/UM/X/2026"
+                    placeholder={data.direction === 'outgoing' ? 'Kosongkan untuk nomor DRAFT otomatis, atau klik Generate' : 'Contoh: 001/KOM-BSP/UM/X/2026'}
                     className="mt-1 block w-full font-mono text-sm"
                     onChange={(e) => setData('letter_number', e.target.value)}
-                    required
+                    required={data.direction !== 'outgoing'}
                 />
                 <InputError message={errors.letter_number} className="mt-1" />
             </div>
@@ -209,6 +211,7 @@ export default function LetterMainFields({
                         className="mt-1 block w-full"
                         onChange={(e) => setData('received_date', e.target.value)}
                     />
+                    <InputError message={errors.received_date} className="mt-1" />
                 </div>
                 <div>
                     <InputLabel htmlFor="confidentiality" value="Kerahasiaan" />
@@ -222,6 +225,7 @@ export default function LetterMainFields({
                             <option key={c} value={c}>{c}</option>
                         ))}
                     </select>
+                    <InputError message={errors.confidentiality} className="mt-1" />
                 </div>
             </div>
         </div>

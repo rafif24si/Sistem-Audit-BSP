@@ -15,8 +15,15 @@ class UserRequest extends FormRequest
 
     public function rules(): array
     {
-        $userId = $this->route('user')?->id;
+        $targetUser = $this->route('user');
+        $userId = $targetUser?->id;
         $isCreate = $this->isMethod('post');
+
+        $roleRules = ['required', 'string', 'max:50'];
+        $isKeepingCurrentRole = ! $isCreate && $targetUser && $this->input('role') === $targetUser->role;
+        if (! $isKeepingCurrentRole) {
+            $roleRules[] = Rule::exists('master_roles', 'code')->where('is_active', true)->whereNull('deleted_at');
+        }
 
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -30,12 +37,7 @@ class UserRequest extends FormRequest
             'password' => $isCreate
                 ? ['nullable', 'string']
                 : ['nullable', 'string', Password::defaults()],
-            'role' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::exists('master_roles', 'code')->where('is_active', true)->whereNull('deleted_at'),
-            ],
+            'role' => $roleRules,
             'employee_id' => ['nullable', 'exists:employees,id'],
             'department_id' => ['nullable', 'exists:departments,id'],
         ];
@@ -50,6 +52,7 @@ class UserRequest extends FormRequest
             'email.unique' => 'Email ini sudah terdaftar oleh pengguna lain.',
             'password.required' => 'Kata sandi wajib diisi untuk pengguna baru.',
             'role.required' => 'Peran (Role) pengguna wajib dipilih.',
+            'role.exists' => 'Peran yang dipilih tidak valid atau sudah dinonaktifkan.',
             'role.in' => 'Peran yang dipilih tidak valid.',
             'department_id.exists' => 'Departemen yang dipilih tidak terdaftar.',
         ];

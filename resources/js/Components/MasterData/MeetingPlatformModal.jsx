@@ -8,12 +8,13 @@ import { X, Video } from 'lucide-react';
 export default function MeetingPlatformModal({ isOpen, onClose, meetingPlatform = null }) {
     const isEdit = !!meetingPlatform;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         is_active: true,
     });
 
     useEffect(() => {
+        clearErrors();
         if (meetingPlatform) {
             setData({
                 name: meetingPlatform.name || '',

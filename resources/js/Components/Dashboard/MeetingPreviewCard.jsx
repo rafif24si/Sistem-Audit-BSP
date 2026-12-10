@@ -2,7 +2,7 @@ import StatusBadge from '@/Components/StatusBadge';
 import { Link } from '@inertiajs/react';
 import { Calendar, MapPin } from 'lucide-react';
 
-export default function MeetingPreviewCard({ upcomingMeetings = [] }) {
+export default function MeetingPreviewCard({ upcomingMeetings = [], totalUpcoming = null }) {
     const formatDate = (dateStr) => {
         if (!dateStr) return '-';
         return new Date(dateStr).toLocaleDateString('id-ID', {
@@ -29,7 +29,7 @@ export default function MeetingPreviewCard({ upcomingMeetings = [] }) {
                         href={route('meetings.index')}
                         className="text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                     >
-                        Semua ({upcomingMeetings.length})
+                        Semua ({totalUpcoming ?? upcomingMeetings.length})
                     </Link>
                 </div>
                 <div className="divide-y divide-gray-100 mt-2">

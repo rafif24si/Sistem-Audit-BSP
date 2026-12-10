@@ -68,7 +68,13 @@ class PermissionController extends Controller
                 'auditor' => User::defaultPermissionsForRole('auditor'),
                 'auditee' => User::defaultPermissionsForRole('auditee'),
             ],
-            'masterRoles' => MasterRole::pluck('name', 'code')->all(),
+            'masterRoles' => MasterRole::withTrashed()->pluck('name', 'code')->all(),
+            'activePjsRoles' => MasterRole::where('is_active', true)
+                ->where('access_scope', '!=', MasterRole::SCOPE_DEPARTMENT_ONLY)
+                ->whereNotIn('code', ['super_admin', 'auditee', 'auditor', 'manager_spi'])
+                ->orderBy('order_index')
+                ->pluck('name', 'code')
+                ->all(),
             'departmentScopedRoleCodes' => MasterRole::where('access_scope', MasterRole::SCOPE_DEPARTMENT_ONLY)
                 ->pluck('code')
                 ->push('auditee')

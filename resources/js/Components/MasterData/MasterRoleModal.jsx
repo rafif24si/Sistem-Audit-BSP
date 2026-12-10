@@ -9,13 +9,14 @@ export default function MasterRoleModal({ isOpen, onClose, role = null }) {
     const isEdit = !!role;
     const isSystem = !!role?.is_system;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         description: '',
         is_active: true,
     });
 
     useEffect(() => {
+        clearErrors();
         if (role) {
             setData({
                 name: role.name || '',
@@ -84,7 +85,7 @@ export default function MasterRoleModal({ isOpen, onClose, role = null }) {
                         <TextInput
                             id="name"
                             value={data.name}
-                            placeholder="Contoh: Auditor / Staf SPI, Staf Logistik, dsb."
+                            placeholder="Contoh: Komisaris, Komite Audit, Manager"
                             className="mt-1 block w-full"
                             onChange={(e) => setData('name', e.target.value)}
                             required

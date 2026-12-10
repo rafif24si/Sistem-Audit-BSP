@@ -56,7 +56,14 @@ class DocumentTypeController extends Controller
         $data['code'] = strtoupper(trim($data['code']));
         $data['is_active'] = $request->boolean('is_active', true);
 
-        $documentType = DocumentType::create($data);
+        $trashed = DocumentType::onlyTrashed()->where('code', $data['code'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $documentType = $trashed;
+        } else {
+            $documentType = DocumentType::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_DOCUMENT_TYPE',
@@ -78,6 +85,13 @@ class DocumentTypeController extends Controller
 
         $data = $request->validated();
         $data['code'] = strtoupper(trim($data['code']));
+        if ($data['code'] !== $documentType->code) {
+            if (DocumentType::onlyTrashed()->where('code', $data['code'])->exists()) {
+                return back()->withErrors([
+                    'code' => "Kode tipe dokumen '{$data['code']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         if ($request->has('is_active')) {
             $data['is_active'] = $request->boolean('is_active');
         }
@@ -100,6 +114,12 @@ class DocumentTypeController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $docCount = \App\Models\MasterDocument::where('document_type_id', $documentType->id)->count();
+        if ($docCount > 0) {
+            return redirect()->back()
+                ->with('error', "Tipe dokumen '{$documentType->code}' tidak dapat dihapus karena masih digunakan oleh {$docCount} dokumen master aktif.");
         }
 
         $code = $documentType->code;

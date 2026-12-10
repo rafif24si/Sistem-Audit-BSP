@@ -9,6 +9,13 @@ class MeetingRequest extends FormRequest
 {
     public function authorize(): bool
     {
+        $meeting = $this->route('meeting');
+        if ($meeting instanceof \App\Models\Meeting) {
+            $user = $this->user();
+
+            return (bool) ($user?->hasPermission('update_meeting') && $meeting->canBeAccessedBy($user));
+        }
+
         return true;
     }
 

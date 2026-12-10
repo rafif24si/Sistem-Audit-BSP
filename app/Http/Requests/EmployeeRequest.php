@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,17 +25,32 @@ class EmployeeRequest extends FormRequest
     {
         $employeeId = $this->route('employee')?->id ?? $this->route('employee');
 
+        $emailRules = [
+            'required',
+            'string',
+            'email',
+            'max:255',
+            Rule::unique('employees', 'email')
+                ->ignore($employeeId)
+                ->whereNull('deleted_at'),
+        ];
+
+        // Saat memperbarui pegawai yang tertaut akun pengguna, pastikan email tidak bentrok dengan akun pengguna lain
+        if ($employeeId) {
+            $linkedUserIds = User::withTrashed()
+                ->where('employee_id', $employeeId)
+                ->pluck('id')
+                ->all();
+
+            if (! empty($linkedUserIds)) {
+                $emailRules[] = Rule::unique('users', 'email')
+                    ->whereNotIn('id', $linkedUserIds);
+            }
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                Rule::unique('employees', 'email')
-                    ->ignore($employeeId)
-                    ->whereNull('deleted_at'),
-            ],
+            'email' => $emailRules,
             'department_id' => ['nullable', 'exists:departments,id'],
             'position' => ['nullable', 'string', 'max:255'],
         ];

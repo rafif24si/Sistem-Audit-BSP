@@ -7,7 +7,7 @@ import UserModal from '@/Components/Users/UserModal';
 import UserTableRow from '@/Components/Users/UserTableRow';
 import { Plus, Users as UsersIcon } from 'lucide-react';
 
-export default function Index({ users = { data: [] }, departments = [], employees = [], roles = [], filters = {} }) {
+export default function Index({ users = { data: [] }, departments = [], employees = [], roles = [], allRolesMap = {}, filters = {} }) {
     const currentUser = usePage().props.auth?.user || {};
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [selectedUser, setSelectedUser] = useState(null);
@@ -132,6 +132,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                         user={u}
                         currentUser={currentUser}
                         roles={roles}
+                        allRolesMap={allRolesMap}
                         onEdit={(user) => { setSelectedUser(user); setIsModalOpen(true); }}
                         onDelete={handleDelete}
                         onRestore={handleRestore}
@@ -146,6 +147,7 @@ export default function Index({ users = { data: [] }, departments = [], employee
                 departments={departments}
                 employees={employees}
                 roles={roles}
+                allRolesMap={allRolesMap}
             />
         </AuthenticatedLayout>
     );

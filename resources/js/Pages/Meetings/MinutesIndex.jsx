@@ -15,10 +15,12 @@ export default function MinutesIndex({
     availableYears = [],
     canCreateArchive = false,
     canDeleteArchive,
+    canDeleteScheduled,
     filters = {},
 }) {
-    const { user } = usePage().props.auth;
-    const canDelete = canDeleteArchive ?? (['super_admin', 'manager_spi'].includes(user?.role) || Boolean(user?.is_pjs_active));
+    const { user, permissions = [] } = usePage().props.auth;
+    const canDelete = canDeleteArchive ?? (user?.role === 'super_admin' || permissions.includes('delete_minutes'));
+    const allowDeleteScheduled = canDeleteScheduled ?? (user?.role === 'super_admin' || permissions.includes('delete_meeting'));
 
     const [isArchiveModalOpen, setIsArchiveModalOpen] = useState(false);
     const [selectedDetailId, setSelectedDetailId] = useState(null);
@@ -138,7 +140,7 @@ export default function MinutesIndex({
                     <MinutesTableRow
                         key={m.id}
                         meeting={m}
-                        canManage={canDelete}
+                        canManage={m.is_past_archive ? canDelete : allowDeleteScheduled}
                         onDetail={(item) => setSelectedDetailId(item.id)}
                         onDelete={handleDelete}
                     />

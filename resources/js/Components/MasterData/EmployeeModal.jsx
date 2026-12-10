@@ -8,7 +8,7 @@ import { X, UserCheck } from 'lucide-react';
 export default function EmployeeModal({ isOpen, onClose, employee = null, departments = [] }) {
     const isEdit = !!employee;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         email: '',
         department_id: '',
@@ -16,6 +16,7 @@ export default function EmployeeModal({ isOpen, onClose, employee = null, depart
     });
 
     useEffect(() => {
+        clearErrors();
         if (employee) {
             setData({
                 name: employee.name || '',

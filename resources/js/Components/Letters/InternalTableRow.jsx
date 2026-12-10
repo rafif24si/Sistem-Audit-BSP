@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import StatusBadge from '@/Components/StatusBadge';
 import ActionButtons from '@/Components/Common/ActionButtons';
 import { formatDate } from '@/Utils/dateHelper';
@@ -14,8 +15,10 @@ export default function InternalTableRow({
     onEdit,
     onDelete,
 }) {
-    const allowEdit = canEdit ?? canManage;
-    const allowDelete = canDelete ?? canManage;
+    const authUser = usePage().props.auth?.user;
+    const isLockedOutgoing = letter.direction === 'outgoing' && letter.approval_status === 'approved' && authUser?.role !== 'super_admin';
+    const allowEdit = (canEdit ?? canManage) && !isLockedOutgoing;
+    const allowDelete = (canDelete ?? canManage) && !isLockedOutgoing;
 
     return (
         <tr className="hover:bg-slate-50/80 transition-colors">

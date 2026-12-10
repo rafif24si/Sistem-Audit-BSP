@@ -5,12 +5,13 @@ import InputLabel from '@/Components/InputLabel';
 import { X, CheckCircle, XCircle, ShieldAlert } from 'lucide-react';
 
 export default function ApprovalModal({ isOpen, onClose, letter = null }) {
-    const { data, setData, patch, processing, errors, reset } = useForm({
+    const { data, setData, patch, processing, errors, reset, clearErrors } = useForm({
         approval_status: 'approved',
         approval_notes: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (letter) {
             setData({
                 approval_status: letter.approval_status === 'rejected' ? 'rejected' : 'approved',

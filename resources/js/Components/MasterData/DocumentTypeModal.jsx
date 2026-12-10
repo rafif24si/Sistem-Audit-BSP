@@ -8,13 +8,14 @@ import { X, Layers } from 'lucide-react';
 export default function DocumentTypeModal({ isOpen, onClose, documentType = null }) {
     const isEdit = !!documentType;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         code: '',
         name: '',
         is_active: true,
     });
 
     useEffect(() => {
+        clearErrors();
         if (documentType) {
             setData({
                 code: documentType.code || '',
@@ -79,7 +80,7 @@ export default function DocumentTypeModal({ isOpen, onClose, documentType = null
                             required
                         />
                         <p className="text-[11px] text-gray-500 mt-1">
-                            Kode ini digunakan dalam rumus baku penomoran otomatis dokumen (misal: SPI-BSP/SOP/001).
+                            Kode ini digunakan dalam rumus baku penomoran otomatis dokumen (misal: KOM-BSP/SOP/001).
                         </p>
                         <InputError message={errors.code} className="mt-1" />
                     </div>

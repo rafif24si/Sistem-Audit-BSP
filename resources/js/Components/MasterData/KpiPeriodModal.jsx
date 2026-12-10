@@ -8,12 +8,13 @@ import { X, CalendarRange } from 'lucide-react';
 export default function KpiPeriodModal({ isOpen, onClose, kpiPeriod = null }) {
     const isEdit = !!kpiPeriod;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         year: '',
         is_active: true,
     });
 
     useEffect(() => {
+        clearErrors();
         if (kpiPeriod) {
             setData({
                 year: kpiPeriod.year || '',

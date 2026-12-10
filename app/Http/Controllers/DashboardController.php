@@ -21,6 +21,19 @@ class DashboardController extends Controller
     public function index(Request $request): Response
     {
         $today = Carbon::today();
+        $user = $request->user();
+        $isDepartmentScoped = $user && $user->isDepartmentScoped() && ! $user->is_pjs_active;
+
+        $applyLetterScope = function ($query) use ($isDepartmentScoped, $user) {
+            if ($isDepartmentScoped) {
+                if ($user->department_id) {
+                    $query->where('recipient_department_id', $user->department_id)
+                        ->where('approval_status', 'approved');
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            }
+        };
 
         // 1. Dynamic Year & Filters
         $yearInput = $request->input('year');
@@ -28,7 +41,9 @@ class DashboardController extends Controller
         $departmentId = $request->input('department_id');
 
         // Tarik daftar tahun dinamis murni berdasarkan kolom tanggal surat aktual (letter_date)
-        $availableYears = Letter::whereNotNull('letter_date')
+        $yearsQuery = Letter::whereNotNull('letter_date');
+        $applyLetterScope($yearsQuery);
+        $availableYears = $yearsQuery
             ->selectRaw('DISTINCT YEAR(letter_date) as yr')
             ->orderByDesc('yr')
             ->pluck('yr')
@@ -47,12 +62,15 @@ class DashboardController extends Controller
         // Jika yearInput kosong, berarti "Semua Tahun" (null)
         $selectedYear = ($yearInput !== null && $yearInput !== '') ? (int) $yearInput : null;
         $selectedMonth = $monthInput ? (int) $monthInput : null;
-        $selectedDept = $departmentId ? (int) $departmentId : null;
+        $selectedDept = $isDepartmentScoped ? ($user->department_id ?: null) : ($departmentId ? (int) $departmentId : null);
 
-        $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
+        $departments = $isDepartmentScoped && $user->department_id
+            ? Department::where('id', $user->department_id)->orderBy('name')->get(['id', 'code', 'name'])
+            : Department::orderBy('name')->get(['id', 'code', 'name']);
 
         // 2. Base Query for Filtered Letters
         $filteredLetters = Letter::query();
+        $applyLetterScope($filteredLetters);
         if ($selectedYear) {
             $filteredLetters->whereYear('letter_date', $selectedYear);
         }
@@ -69,9 +87,16 @@ class DashboardController extends Controller
         $totalLetters = $totalIncoming + $totalOutgoing + $totalCc;
 
         // General System Stats
-        $user = $request->user();
         MasterDocument::syncRetentionStatuses();
-        $activeDispositions = Disposition::whereIn('status', ['pending', 'in_progress'])->count();
+        $dispositionStatsQuery = Disposition::whereHas('letter')
+            ->whereIn('status', ['pending', 'in_progress']);
+        if ($isDepartmentScoped) {
+            $dispositionStatsQuery->where(function ($q) use ($user) {
+                $q->where('to_user_id', $user->id)
+                    ->orWhereHas('recipients', fn ($rq) => $rq->where('user_id', $user->id));
+            });
+        }
+        $activeDispositions = $dispositionStatsQuery->count();
         $controlledDocuments = MasterDocument::where('control_status', 'TERKENDALI')->count();
         $upcomingMeetingsCount = Meeting::accessibleBy($user)
             ->where('status', 'Terjadwal')
@@ -83,6 +108,7 @@ class DashboardController extends Controller
 
         // 3. Monthly Movement Data (Jan - Des) for Selected Year or All Years
         $monthQuery = Letter::query();
+        $applyLetterScope($monthQuery);
         if ($selectedYear) {
             $monthQuery->whereYear('letter_date', $selectedYear);
         }
@@ -116,8 +142,10 @@ class DashboardController extends Controller
             ];
         }
 
-        // 4. Department Distribution Data
+        // 4. Department Distribution Data (konsisten hanya menghitung departemen aktif yang ditampilkan)
+        $activeDeptIds = $departments->pluck('id')->all();
         $deptQuery = Letter::query();
+        $applyLetterScope($deptQuery);
         if ($selectedYear) {
             $deptQuery->whereYear('letter_date', $selectedYear);
         }
@@ -125,11 +153,13 @@ class DashboardController extends Controller
             $deptQuery->whereMonth('letter_date', $selectedMonth);
         }
 
-        $deptAggregates = $deptQuery->whereNotNull('recipient_department_id')
-            ->selectRaw('recipient_department_id, COUNT(*) as count')
-            ->groupBy('recipient_department_id')
-            ->pluck('count', 'recipient_department_id')
-            ->toArray();
+        $deptAggregates = ! empty($activeDeptIds)
+            ? $deptQuery->whereIn('recipient_department_id', $activeDeptIds)
+                ->selectRaw('recipient_department_id, COUNT(*) as count')
+                ->groupBy('recipient_department_id')
+                ->pluck('count', 'recipient_department_id')
+                ->toArray()
+            : [];
 
         $totalDeptCount = array_sum($deptAggregates);
 

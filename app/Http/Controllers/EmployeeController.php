@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EmployeeRequest;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\User;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -62,7 +65,14 @@ class EmployeeController extends Controller
         }
 
         $data = $request->validated();
-        $employee = Employee::create($data);
+        $trashed = Employee::onlyTrashed()->where('email', $data['email'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $employee = $trashed;
+        } else {
+            $employee = Employee::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_EMPLOYEE',
@@ -83,7 +93,27 @@ class EmployeeController extends Controller
         }
 
         $data = $request->validated();
-        $employee->update($data);
+
+        if (isset($data['email']) && $data['email'] !== $employee->email) {
+            if (Employee::onlyTrashed()->where('email', $data['email'])->exists()) {
+                return back()->withErrors([
+                    'email' => "Alamat email '{$data['email']}' sudah tercatat dalam arsip pegawai yang dihapus.",
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($employee, $data) {
+            $employee->update($data);
+
+            // Single Source of Truth: sinkronkan perubahan nama, email, & departemen ke akun pengguna tertaut
+            User::withTrashed()
+                ->where('employee_id', $employee->id)
+                ->update([
+                    'name' => $employee->name,
+                    'email' => $employee->email,
+                    'department_id' => $employee->department_id,
+                ]);
+        });
 
         ActivityLogger::log(
             'UPDATE_EMPLOYEE',
@@ -103,8 +133,32 @@ class EmployeeController extends Controller
             abort(403, 'Akses Ditolak.');
         }
 
+        $linkedUsers = User::where('employee_id', $employee->id)->get();
+        if ($linkedUsers->contains(fn (User $u) => $u->id === Auth::id())) {
+            return redirect()->back()
+                ->with('error', 'Anda tidak dapat menghapus data pegawai yang tertaut dengan akun Anda yang sedang aktif.');
+        }
+
         $name = $employee->name;
-        $employee->delete();
+
+        DB::transaction(function () use ($employee, $linkedUsers) {
+            $employee->delete();
+
+            // Nonaktifkan (soft-delete) akun pengguna tertaut, cabut PJS, dan hapus sesi aktifnya
+            foreach ($linkedUsers as $linkedUser) {
+                $linkedUser->forceFill([
+                    'is_pjs' => false,
+                    'pjs_role' => null,
+                    'pjs_start_date' => null,
+                    'pjs_end_date' => null,
+                ])->save();
+                $linkedUser->delete();
+
+                if (Schema::hasTable('sessions')) {
+                    DB::table('sessions')->where('user_id', $linkedUser->id)->delete();
+                }
+            }
+        });
 
         ActivityLogger::log(
             'DELETE_EMPLOYEE',

@@ -78,7 +78,7 @@ export default function ExecutiveNotulenForm({ data, setData, errors, processing
                         type="text"
                         value={data.letter_number || ''}
                         onChange={(e) => setData('letter_number', e.target.value)}
-                        placeholder="Contoh: 012/DK-BSP/UND/XI/2024"
+                        placeholder="Contoh: 012/KOM-BSP/UND/XI/2024"
                         className="mt-1 w-full font-mono text-sm"
                     />
                     <InputError message={errors.letter_number} className="mt-1" />

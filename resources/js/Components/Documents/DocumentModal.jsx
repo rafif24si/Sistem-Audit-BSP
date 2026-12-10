@@ -8,7 +8,7 @@ import { X, Sparkles } from 'lucide-react';
 export default function DocumentModal({ isOpen, onClose, document = null, departments = [], documentTypes = [] }) {
     const isEdit = !!document;
 
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
         _method: isEdit ? 'PUT' : 'POST',
         document_number: '',
         title: '',
@@ -22,6 +22,7 @@ export default function DocumentModal({ isOpen, onClose, document = null, depart
     });
 
     useEffect(() => {
+        clearErrors();
         if (document) {
             setData({
                 _method: 'PUT',

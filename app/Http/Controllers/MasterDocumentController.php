@@ -174,7 +174,8 @@ class MasterDocumentController extends Controller
         $safeType = $docType ? strtolower($docType->code) : 'doc';
         $safeVer = Str::slug($data['version']);
         $extension = $file->getClientOriginalExtension();
-        $fileName = "{$safeCode}_{$safeType}_v{$safeVer}.{$extension}";
+        $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+        $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
 
         // Store file in private local disk
         $path = $file->storeAs('private/documents', $fileName, 'local');
@@ -238,7 +239,8 @@ class MasterDocumentController extends Controller
             $safeType = $docType ? strtolower($docType->code) : 'doc';
             $safeVer = Str::slug($data['version']);
             $extension = $file->getClientOriginalExtension();
-            $fileName = "{$safeCode}_{$safeType}_v{$safeVer}.{$extension}";
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
 
             $path = $file->storeAs('private/documents', $fileName, 'local');
             $data['file_path'] = $path;
@@ -316,7 +318,7 @@ class MasterDocumentController extends Controller
             }
         }
 
-        if (! Storage::disk('local')->exists($document->file_path)) {
+        if (empty($document->file_path) || ! Storage::disk('local')->exists($document->file_path)) {
             abort(404, 'File dokumen tidak ditemukan di penyimpanan server.');
         }
 

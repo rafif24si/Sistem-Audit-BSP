@@ -56,12 +56,14 @@ class UserController extends Controller
         $departments = Department::orderBy('name')->get(['id', 'code', 'name']);
         $employees = Employee::with('department')->orderBy('name')->get(['id', 'name', 'email', 'department_id', 'position']);
         $roles = MasterRole::where('is_active', true)->orderBy('order_index')->get(['id', 'code', 'name', 'description', 'is_system']);
+        $allRolesMap = MasterRole::withTrashed()->pluck('name', 'code')->all();
 
         return Inertia::render('Users/Index', [
             'users' => $users,
             'departments' => $departments,
             'employees' => $employees,
             'roles' => $roles,
+            'allRolesMap' => $allRolesMap,
             'filters' => [
                 'search' => $search,
                 'role' => $role,
@@ -149,6 +151,19 @@ class UserController extends Controller
         }
 
         $user->update($data);
+        $user->unsetRelation('masterRole');
+
+        // Auto-revoke PJS apabila peran pengguna berubah ke super_admin atau peran terisolasi departemen (department_only / auditee)
+        if ($user->role === 'super_admin' || $user->isDepartmentScoped()) {
+            if ($user->is_pjs || ! empty($user->pjs_role)) {
+                $user->forceFill([
+                    'is_pjs' => false,
+                    'pjs_role' => null,
+                    'pjs_start_date' => null,
+                    'pjs_end_date' => null,
+                ])->save();
+            }
+        }
 
         if ($oldValues['role'] !== $user->role) {
             $user->syncDefaultRolePermissions();

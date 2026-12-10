@@ -51,7 +51,14 @@ class MeetingRoomController extends Controller
 
         $data = $request->validated();
         $data['created_by'] = Auth::id();
-        $room = MeetingRoom::create($data);
+        $trashed = MeetingRoom::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $room = $trashed;
+        } else {
+            $room = MeetingRoom::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_MEETING_ROOM',
@@ -72,6 +79,13 @@ class MeetingRoomController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['name']) && $data['name'] !== $meetingRoom->name) {
+            if (MeetingRoom::onlyTrashed()->where('name', $data['name'])->exists()) {
+                return back()->withErrors([
+                    'name' => "Nama ruangan '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         $data['updated_by'] = Auth::id();
         $meetingRoom->update($data);
 
@@ -91,6 +105,12 @@ class MeetingRoomController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $meetingCount = \App\Models\Meeting::where('location', $meetingRoom->name)->count();
+        if ($meetingCount > 0) {
+            return redirect()->back()
+                ->with('error', "Ruangan rapat '{$meetingRoom->name}' tidak dapat dihapus karena masih digunakan pada {$meetingCount} data rapat aktif.");
         }
 
         $name = $meetingRoom->name;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm, usePage, Link, Head, router } from '@inertiajs/react';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import StatusBadge from '@/Components/StatusBadge';
@@ -14,37 +14,45 @@ import {
 import { ArrowLeft, FileDown, CheckCircle2, Lock } from 'lucide-react';
 
 export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
-    const { url } = usePage();
+    const { url, props } = usePage();
+    const authUser = props.auth?.user;
+    const authPermissions = props.auth?.permissions || [];
+    const canReadMinutes = authUser?.role === 'super_admin' || authPermissions.includes('read_minutes');
     const inviteesList = Array.isArray(meeting.invitees) ? meeting.invitees : [];
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
 
-    const initialPointTitles = {
-        ...DEFAULT_MINUTES_POINT_TITLES,
-        ...(meeting.minutes_point_titles || {}),
-    };
-
-    const { data, setData, post, processing, errors } = useForm({
+    const buildFormState = (m) => ({
         _method: 'PATCH',
-        letter_number: meeting.letter_number || '',
-        location: meeting.location || '',
-        start_time: meeting.start_time ? String(meeting.start_time).substring(0, 5) : '',
-        end_time: meeting.end_time ? String(meeting.end_time).substring(0, 5) : '',
-        sub_agenda: meeting.sub_agenda || '',
-        minutes_attendees: meeting.minutes_attendees || '',
-        minutes_basis: meeting.minutes_basis || '',
-        minutes_opening: meeting.minutes_opening || '',
-        minutes_directions: meeting.minutes_directions || meeting.discussion_points || '',
-        minutes_responses: meeting.minutes_responses || '',
-        minutes_decisions: meeting.minutes_decisions || meeting.decisions || '',
-        minutes_point_titles: initialPointTitles,
-        additional_minutes_points: Array.isArray(meeting.additional_minutes_points)
-            ? meeting.additional_minutes_points
+        letter_number: m.letter_number || '',
+        location: m.location || '',
+        start_time: m.start_time ? String(m.start_time).substring(0, 5) : '',
+        end_time: m.end_time ? String(m.end_time).substring(0, 5) : '',
+        sub_agenda: m.sub_agenda || '',
+        minutes_attendees: m.minutes_attendees || '',
+        minutes_basis: m.minutes_basis || '',
+        minutes_opening: m.minutes_opening || '',
+        minutes_directions: m.minutes_directions || m.discussion_points || '',
+        minutes_responses: m.minutes_responses || '',
+        minutes_decisions: m.minutes_decisions || m.decisions || '',
+        minutes_point_titles: {
+            ...DEFAULT_MINUTES_POINT_TITLES,
+            ...(m.minutes_point_titles || {}),
+        },
+        additional_minutes_points: Array.isArray(m.additional_minutes_points)
+            ? m.additional_minutes_points
             : [],
         sync_additional_points: true,
         minutes_attachment: null,
         remove_minutes_attachment: false,
-        status: 'Selesai',
+        status: m.status === 'Dibatalkan' ? 'Dibatalkan' : 'Selesai',
     });
+
+    const { data, setData, post, processing, errors, clearErrors } = useForm(buildFormState(meeting));
+
+    useEffect(() => {
+        clearErrors();
+        setData(buildFormState(meeting));
+    }, [meeting.id]);
 
     const submitMinutes = (e) => {
         if (e && e.preventDefault) e.preventDefault();
@@ -112,7 +120,7 @@ export default function Show({ meeting, canEditNotulen, canChangeStatus }) {
                         {isPastArchive && <StatusBadge status="past_archive" type="minutes_source" />}
                         <StatusBadge status={meeting.confidentiality} type="confidentiality" />
                         <StatusBadge status={meeting.status} type="meeting_status" />
-                        {isSelesai && !isFileOnlyArchive && (
+                        {canReadMinutes && isSelesai && !isFileOnlyArchive && (
                             hasManualContent ? (
                                 <a
                                     href={route('meetings.pdf', meeting.id)}

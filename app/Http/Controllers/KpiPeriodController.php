@@ -115,6 +115,12 @@ class KpiPeriodController extends Controller
             abort(403, 'Akses Ditolak.');
         }
 
+        $kpiCount = \App\Models\Kpi::where('kpi_period_id', $kpiPeriod->id)->count();
+        if ($kpiCount > 0) {
+            return redirect()->back()
+                ->with('error', "Periode KPI '{$kpiPeriod->year}' tidak dapat dihapus karena masih digunakan oleh {$kpiCount} data KPI aktif.");
+        }
+
         $year = $kpiPeriod->year;
         $kpiPeriod->delete();
 

@@ -58,7 +58,7 @@ class DispositionController extends Controller
             $query->whereYear('due_date', $year);
         }
 
-        if ($user->isDepartmentScoped() || $tab === 'received') {
+        if (($user->isDepartmentScoped() && ! $canCreateDisposition) || $tab === 'received') {
             $query->where(function ($q) use ($user) {
                 $q->where('to_user_id', $user->id)
                     ->orWhereHas('recipients', function ($rq) use ($user) {
@@ -68,11 +68,12 @@ class DispositionController extends Controller
         } elseif ($tab === 'given') {
             if ($user->role === 'super_admin') {
                 // Super Admin dapat melihat seluruh disposisi yang pernah diterbitkan
-            } elseif ($user->hasPermission('create_disposition') || $user->is_pjs_active) {
-                $query->where(function ($q) use ($user) {
+            } elseif ($user->is_pjs_active && ! empty($user->pjs_role)) {
+                $pjsRole = $user->pjs_role;
+                $query->where(function ($q) use ($user, $pjsRole) {
                     $q->where('from_user_id', $user->id)
-                        ->orWhereHas('sender', function ($sq) {
-                            $sq->withTrashed()->where('role', 'manager_spi');
+                        ->orWhereHas('sender', function ($sq) use ($pjsRole) {
+                            $sq->withTrashed()->where('role', $pjsRole);
                         });
                 });
             } else {
@@ -143,16 +144,17 @@ class DispositionController extends Controller
             ->values();
 
         $dispQuery = Disposition::with('letter');
-        if ($user->isDepartmentScoped() || $tab === 'received') {
+        if (($user->isDepartmentScoped() && ! $canCreateDisposition) || $tab === 'received') {
             $dispQuery->where(function ($q) use ($user) {
                 $q->where('to_user_id', $user->id)
                     ->orWhereHas('recipients', fn ($rq) => $rq->where('user_id', $user->id));
             });
         } elseif ($tab === 'given' && $user->role !== 'super_admin') {
-            if ($user->hasPermission('create_disposition') || $user->is_pjs_active) {
-                $dispQuery->where(function ($q) use ($user) {
+            if ($user->is_pjs_active && ! empty($user->pjs_role)) {
+                $pjsRole = $user->pjs_role;
+                $dispQuery->where(function ($q) use ($user, $pjsRole) {
                     $q->where('from_user_id', $user->id)
-                        ->orWhereHas('sender', fn ($sq) => $sq->withTrashed()->where('role', 'manager_spi'));
+                        ->orWhereHas('sender', fn ($sq) => $sq->withTrashed()->where('role', $pjsRole));
                 });
             } else {
                 $dispQuery->where('from_user_id', $user->id);
@@ -238,8 +240,9 @@ class DispositionController extends Controller
     public function update(DispositionRequest $request, Disposition $disposition): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasPermission('update_disposition') || (! $user->hasPermission('create_disposition') && $user->role !== 'super_admin')) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui instruksi disposisi.');
+        $isOwnerOrAdmin = $user && ((int) $disposition->from_user_id === (int) $user->id || $user->role === 'super_admin');
+        if (! $user?->hasPermission('update_disposition') || (! $user->hasPermission('create_disposition') && $user->role !== 'super_admin') || ! $isOwnerOrAdmin) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui instruksi disposisi ini.');
         }
 
         $data = $request->validated();
@@ -262,6 +265,19 @@ class DispositionController extends Controller
                 ['disposition_id' => $disposition->id, 'user_id' => $uid],
                 ['status' => 'pending']
             );
+        }
+
+        // Hitung ulang status agregat disposisi berdasarkan status aktual seluruh penerima tersisa
+        $remainingRecipients = $disposition->recipients()->get();
+        if ($remainingRecipients->count() > 0) {
+            $allCompleted = $remainingRecipients->every(fn ($r) => $r->status === 'completed');
+            $anyProgressed = $remainingRecipients->contains(fn ($r) => in_array($r->status, ['in_progress', 'completed'], true));
+            $aggregateStatus = $allCompleted ? 'completed' : ($anyProgressed ? 'in_progress' : 'pending');
+
+            $disposition->update([
+                'status' => $aggregateStatus,
+                'completed_at' => $allCompleted ? ($disposition->completed_at ?? Carbon::now()) : null,
+            ]);
         }
 
         // Notifikasi ulang penerima yang baru ditambahkan
@@ -289,10 +305,10 @@ class DispositionController extends Controller
         }
 
         $recipientRow = $disposition->recipients()->where('user_id', $user->id)->first();
-        $isAssigned = (bool) $recipientRow || $disposition->to_user_id === $user->id;
-        $isPrivileged = $user->hasPermission('create_disposition') || $user->role === 'super_admin';
+        $isAssigned = (bool) $recipientRow || (int) $disposition->to_user_id === (int) $user->id;
+        $isSenderOrAdmin = (int) $disposition->from_user_id === (int) $user->id || $user->role === 'super_admin';
 
-        if (! $isAssigned && ! $isPrivileged) {
+        if (! $isAssigned && ! $isSenderOrAdmin) {
             abort(403, 'Akses Ditolak: Anda hanya dapat menindaklanjuti lembar disposisi yang ditugaskan kepada Anda.');
         }
 
@@ -307,11 +323,12 @@ class DispositionController extends Controller
             ]);
         }
 
-        // Hitung status agregat lembar disposisi dari seluruh penerima
+        // Hitung status agregat lembar disposisi dari seluruh penerima:
+        // jika user merupakan salah satu penerima di tabel pivot, perbarui hanya status dirinya lalu agregasikan semua penerima
         $allRecipients = $disposition->recipients()->get();
-        if ($allRecipients->count() > 0 && ! $isPrivileged) {
+        if ($allRecipients->count() > 0 && ($recipientRow || ! $isSenderOrAdmin)) {
             $allCompleted = $allRecipients->every(fn ($r) => $r->status === 'completed');
-            $anyProgressed = $allRecipients->contains(fn ($r) => in_array($r->status, ['in_progress', 'completed']));
+            $anyProgressed = $allRecipients->contains(fn ($r) => in_array($r->status, ['in_progress', 'completed'], true));
             $aggregateStatus = $allCompleted ? 'completed' : ($anyProgressed ? 'in_progress' : 'pending');
 
             $disposition->update([
@@ -411,8 +428,9 @@ class DispositionController extends Controller
     public function destroy(Disposition $disposition): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasPermission('delete_disposition')) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus lembar disposisi.');
+        $isOwnerOrAdmin = $user && ((int) $disposition->from_user_id === (int) $user->id || $user->role === 'super_admin');
+        if (! $user?->hasPermission('delete_disposition') || ! $isOwnerOrAdmin) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus lembar disposisi ini.');
         }
 
         $letterNumber = $disposition->letter?->letter_number ?? 'Tanpa Nomor';

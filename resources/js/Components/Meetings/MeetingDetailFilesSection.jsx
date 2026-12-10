@@ -1,9 +1,12 @@
+import { usePage } from '@inertiajs/react';
 import { FileText, FileDown, Download } from 'lucide-react';
 import { hasManualMinutesContent } from '@/Components/Meetings/MinutesTableRow';
 
 export default function MeetingDetailFilesSection({ meeting }) {
-    const hasManual = meeting.status === 'Selesai' && hasManualMinutesContent(meeting);
-    const hasMinutesFile = Boolean(meeting.minutes_attachment_path);
+    const { user, permissions = [] } = usePage().props.auth || {};
+    const canReadMinutes = user?.role === 'super_admin' || permissions.includes('read_minutes');
+    const hasManual = canReadMinutes && meeting.status === 'Selesai' && hasManualMinutesContent(meeting);
+    const hasMinutesFile = canReadMinutes && meeting.status === 'Selesai' && Boolean(meeting.minutes_attachment_path);
     const hasMaterialFile = Boolean(meeting.attachment_path);
 
     const storedPath = meeting.minutes_attachment_path || '';

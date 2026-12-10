@@ -8,12 +8,13 @@ import { X, DoorClosed } from 'lucide-react';
 export default function MeetingRoomModal({ isOpen, onClose, meetingRoom = null }) {
     const isEdit = !!meetingRoom;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         capacity: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (meetingRoom) {
             setData({
                 name: meetingRoom.name || '',
@@ -70,7 +71,7 @@ export default function MeetingRoomModal({ isOpen, onClose, meetingRoom = null }
                         <TextInput
                             id="name"
                             value={data.name}
-                            placeholder="Contoh: Ruang Rapat SPI Lantai 3, Ruang Komite Lt. 6"
+                            placeholder="Contoh: Ruang Rapat Pedada LT.6, Ruang Rapat Pusaka LT.4, Ruang Rapat Zamrud LT.6"
                             className="mt-1 block w-full"
                             onChange={(e) => setData('name', e.target.value)}
                             required

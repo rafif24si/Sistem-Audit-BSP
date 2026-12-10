@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import {
     Bell,
     Mail,
@@ -33,12 +33,23 @@ export default function NotificationDropdown() {
         });
     };
 
-    const handleItemClick = (item) => {
+    const handleItemClick = async (e, item) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+            return;
+        }
+        e.preventDefault();
         setIsOpen(false);
+
         if (!item.read) {
-            router.post(route('notifications.mark-as-read', item.id), {}, {
-                preserveScroll: true,
-            });
+            try {
+                await window.axios.post(route('notifications.mark-as-read', item.id));
+            } catch {
+                // Tetap lanjutkan navigasi meskipun penandaan notifikasi gagal
+            }
+        }
+
+        if (item.url && item.url !== '#') {
+            router.visit(item.url);
         }
     };
 
@@ -121,10 +132,10 @@ export default function NotificationDropdown() {
                     <div className="max-h-80 overflow-y-auto divide-y divide-gray-100">
                         {notifications.items?.length > 0 ? (
                             notifications.items.map((item) => (
-                                <Link
+                                <a
                                     key={item.id}
                                     href={item.url}
-                                    onClick={() => handleItemClick(item)}
+                                    onClick={(e) => handleItemClick(e, item)}
                                     className={`flex items-start gap-3 p-3.5 transition ${
                                         !item.read
                                             ? 'bg-emerald-50/60 hover:bg-emerald-100/70 border-l-4 border-[#194f2b]'
@@ -145,7 +156,7 @@ export default function NotificationDropdown() {
                                             {item.message}
                                         </p>
                                     </div>
-                                </Link>
+                                </a>
                             ))
                         ) : (
                             <div className="py-8 text-center px-4">

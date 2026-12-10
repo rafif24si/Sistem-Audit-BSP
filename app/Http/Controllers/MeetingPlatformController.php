@@ -51,7 +51,14 @@ class MeetingPlatformController extends Controller
 
         $data = $request->validated();
         $data['is_active'] = $request->boolean('is_active', true);
-        $platform = MeetingPlatform::create($data);
+        $trashed = MeetingPlatform::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $platform = $trashed;
+        } else {
+            $platform = MeetingPlatform::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_MEETING_PLATFORM',
@@ -72,6 +79,13 @@ class MeetingPlatformController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['name']) && $data['name'] !== $meetingPlatform->name) {
+            if (MeetingPlatform::onlyTrashed()->where('name', $data['name'])->exists()) {
+                return back()->withErrors([
+                    'name' => "Nama platform '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         if ($request->has('is_active')) {
             $data['is_active'] = $request->boolean('is_active');
         }
@@ -93,6 +107,12 @@ class MeetingPlatformController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $meetingCount = \App\Models\Meeting::where('platform', $meetingPlatform->name)->count();
+        if ($meetingCount > 0) {
+            return redirect()->back()
+                ->with('error', "Platform rapat '{$meetingPlatform->name}' tidak dapat dihapus karena masih digunakan pada {$meetingCount} data rapat aktif.");
         }
 
         $name = $meetingPlatform->name;

@@ -9,9 +9,9 @@ import { Head, Link, useForm } from '@inertiajs/react';
 import { Lock, Mail } from 'lucide-react';
 import { Turnstile } from '@marsidev/react-turnstile';
 
-export default function Login({ status, canResetPassword }) {
+export default function Login({ status, canResetPassword, turnstileSiteKey }) {
     const turnstileRef = useRef(null);
-    const siteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || '3x00000000000000000000FF';
+    const siteKey = turnstileSiteKey || import.meta.env.VITE_TURNSTILE_SITE_KEY || '3x00000000000000000000FF';
 
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',

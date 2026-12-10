@@ -206,6 +206,7 @@ class MeetingController extends Controller
 
         $canCreateArchive = $user->hasPermission('create_minutes');
         $canDeleteArchive = $user->hasPermission('delete_minutes');
+        $canDeleteScheduled = $user->hasPermission('delete_meeting');
 
         return Inertia::render('Meetings/MinutesIndex', [
             'meetings' => $meetings,
@@ -214,6 +215,7 @@ class MeetingController extends Controller
             'availableYears' => $availableYears,
             'canCreateArchive' => $canCreateArchive,
             'canDeleteArchive' => $canDeleteArchive,
+            'canDeleteScheduled' => $canDeleteScheduled,
             'filters' => [
                 'search' => $search,
                 'year' => $year,
@@ -358,8 +360,8 @@ class MeetingController extends Controller
     public function update(MeetingRequest $request, Meeting $meeting): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasPermission('update_meeting')) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui jadwal rapat.');
+        if (! $user?->hasPermission('update_meeting') || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui jadwal rapat ini.');
         }
 
         $data = $request->validated();
@@ -428,8 +430,8 @@ class MeetingController extends Controller
     public function updateMinutes(MeetingMinutesRequest $request, Meeting $meeting): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasPermission('update_minutes')) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengisi atau memperbarui E-Notulen.');
+        if (! $user?->hasPermission('update_minutes') || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengisi atau memperbarui E-Notulen ini.');
         }
 
         if ($meeting->status !== 'Selesai') {
@@ -457,7 +459,10 @@ class MeetingController extends Controller
         ];
         $oldValues = $meeting->only($trackedFields);
         $data = $request->validated();
-        $data['status'] = 'Selesai';
+        $requestedStatus = $data['status'] ?? null;
+        $data['status'] = in_array($requestedStatus, ['Selesai', 'Dibatalkan'], true)
+            ? $requestedStatus
+            : 'Selesai';
 
         if (! $meeting->is_past_archive) {
             unset($data['start_time'], $data['end_time']);
@@ -541,8 +546,8 @@ class MeetingController extends Controller
     public function updateStatus(Request $request, Meeting $meeting): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasPermission('update_meeting')) {
-            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui status rapat.');
+        if (! $user?->hasPermission('update_meeting') || ! $meeting->canBeAccessedBy($user)) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui status rapat ini.');
         }
 
         $validated = $request->validate([
@@ -570,7 +575,7 @@ class MeetingController extends Controller
     {
         $user = Auth::user();
         $requiredPerm = $meeting->is_past_archive ? 'delete_minutes' : 'delete_meeting';
-        if (! $user?->hasPermission($requiredPerm)) {
+        if (! $user?->hasPermission($requiredPerm) || ! $meeting->canBeAccessedBy($user)) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk menghapus data ini.');
         }
 
@@ -653,6 +658,10 @@ class MeetingController extends Controller
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk mengunduh PDF notulen rapat ini.');
         }
 
+        if ($meeting->status !== 'Selesai') {
+            abort(403, 'Akses Ditolak: Cetak PDF E-Notulen hanya tersedia apabila status rapat telah Selesai.');
+        }
+
         $meeting->load(['creator.department']);
 
         $bspLogoPath = public_path('images/Logo_BSP_TOk-removebg-preview.png');
@@ -678,11 +687,16 @@ class MeetingController extends Controller
         }
         $fileName = "{$cleanTitle}.pdf";
 
+        $komisarisName = \App\Models\User::where('role', 'komisaris')->orderBy('id')->value('name') ?: 'Komisaris';
+        $directorName = \App\Models\User::where('role', 'direktur')->orderBy('id')->value('name') ?: 'Direktur';
+
         $pdf = Pdf::loadView('pdf.notulen', [
             'meeting' => $meeting,
             'bspLogoBase64' => $bspLogoBase64,
             'skkLogoBase64' => $skkLogoBase64,
             'logoBase64' => $bspLogoBase64, // fallback if referenced
+            'komisarisName' => $komisarisName,
+            'directorName' => $directorName,
         ])->setPaper('a4', 'portrait');
 
         return $pdf->download($fileName);
@@ -705,6 +719,11 @@ class MeetingController extends Controller
             ->where('token', $token)
             ->firstOrFail();
 
+        $meeting = $attendance->meeting;
+        if (! $meeting || $meeting->trashed() || in_array($meeting->status, ['Dibatalkan', 'Selesai'], true)) {
+            abort(404, 'Tautan konfirmasi kehadiran sudah tidak berlaku karena rapat telah dibatalkan, selesai, atau dihapus.');
+        }
+
         $updatePayload = [
             'status' => $status,
             'responded_at' => now(),
@@ -714,16 +733,13 @@ class MeetingController extends Controller
         }
         $attendance->update($updatePayload);
 
-        $meeting = $attendance->meeting;
-        if ($meeting) {
-            NotificationService::notifyMeetingRsvp($meeting, $attendance);
+        NotificationService::notifyMeetingRsvp($meeting, $attendance);
 
-            $statusText = $status === 'attending' ? 'HADIR' : 'TIDAK HADIR';
-            ActivityLogger::log(
-                'MEETING_RSVP',
-                "Konfirmasi RSVP ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}"
-            );
-        }
+        $statusText = $status === 'attending' ? 'HADIR' : 'TIDAK HADIR';
+        ActivityLogger::log(
+            'MEETING_RSVP',
+            "Konfirmasi RSVP ({$statusText}) oleh {$attendance->email} untuk rapat: {$meeting->title}"
+        );
 
         return view('meetings.rsvp_confirmation', [
             'attendance' => $attendance,
@@ -744,6 +760,11 @@ class MeetingController extends Controller
             ->where('token', $token)
             ->firstOrFail();
 
+        $meeting = $attendance->meeting;
+        if (! $meeting || $meeting->trashed() || in_array($meeting->status, ['Dibatalkan', 'Selesai'], true)) {
+            abort(404, 'Tautan konfirmasi kehadiran sudah tidak berlaku karena rapat telah dibatalkan, selesai, atau dihapus.');
+        }
+
         $reason = trim((string) $request->validated('decline_reason'));
 
         $attendance->update([
@@ -752,15 +773,12 @@ class MeetingController extends Controller
             'responded_at' => now(),
         ]);
 
-        $meeting = $attendance->meeting;
-        if ($meeting) {
-            NotificationService::notifyMeetingRsvp($meeting, $attendance);
+        NotificationService::notifyMeetingRsvp($meeting, $attendance);
 
-            ActivityLogger::log(
-                'MEETING_RSVP',
-                "Keterangan ketidakhadiran RSVP oleh {$attendance->email} untuk rapat '{$meeting->title}': {$reason}"
-            );
-        }
+        ActivityLogger::log(
+            'MEETING_RSVP',
+            "Keterangan ketidakhadiran RSVP oleh {$attendance->email} untuk rapat '{$meeting->title}': {$reason}"
+        );
 
         return redirect()
             ->route('meetings.rsvp', ['token' => $attendance->token, 'status' => 'declined'])

@@ -21,7 +21,7 @@ class DocumentTypeRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('document_types', 'code')->ignore($typeId),
+                Rule::unique('document_types', 'code')->ignore($typeId)->whereNull('deleted_at'),
             ],
             'name' => ['required', 'string', 'max:255'],
             'is_active' => ['nullable', 'boolean'],

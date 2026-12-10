@@ -6,10 +6,10 @@ import TextInput from '@/Components/TextInput';
 import EmployeeLinkSelector from '@/Components/Users/EmployeeLinkSelector';
 import { X, UserPlus, Shield } from 'lucide-react';
 
-export default function UserModal({ isOpen, onClose, user = null, departments = [], employees = [], roles = [] }) {
+export default function UserModal({ isOpen, onClose, user = null, departments = [], employees = [], roles = [], allRolesMap = {} }) {
     const isEdit = !!user;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         employee_id: '',
         name: '',
         email: '',
@@ -19,6 +19,7 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
     });
 
     useEffect(() => {
+        clearErrors();
         if (user) {
             const resolvedDeptId = user.department?.id ?? user.department_id ?? user.employee?.department_id ?? '';
             setData({
@@ -176,6 +177,11 @@ export default function UserModal({ isOpen, onClose, user = null, departments = 
                                 onChange={(e) => setData('role', e.target.value)}
                                 className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-600 focus:ring-emerald-600 sm:text-sm"
                             >
+                                {isEdit && user?.role && !roles.some((r) => r.code === user.role) && (
+                                    <option value={user.role}>
+                                        {allRolesMap[user.role] || user.role} (Nonaktif)
+                                    </option>
+                                )}
                                 {roles && roles.length > 0 ? (
                                     roles.map((r) => (
                                         <option key={r.id || r.code} value={r.code}>

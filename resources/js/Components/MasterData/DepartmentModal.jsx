@@ -8,12 +8,13 @@ import { X, Building2 } from 'lucide-react';
 export default function DepartmentModal({ isOpen, onClose, department = null }) {
     const isEdit = !!department;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         code: '',
         name: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (department) {
             setData({
                 code: department.code || '',

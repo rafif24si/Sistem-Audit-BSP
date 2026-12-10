@@ -5,7 +5,7 @@ import PermissionCrudMatrix from '@/Components/Permissions/PermissionCrudMatrix'
 import PjsAssignmentCard from '@/Components/Permissions/PjsAssignmentCard';
 import { ShieldCheck, Search, Users, User, Building, ArrowRight } from 'lucide-react';
 
-export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, departmentScopedRoleCodes = [], filters = {} }) {
+export default function Index({ users = [], selectedUser = null, permissions = [], rolePresets = {}, masterRoles = {}, activePjsRoles = {}, departmentScopedRoleCodes = [], filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
 
     const handleSelectUser = (user) => {
@@ -106,9 +106,15 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                                                 </div>
                                                 <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                                                     {getRoleBadge(u.role)}
-                                                    {u.is_pjs_active || u.pjs_role ? (
+                                                    {u.is_pjs_active ? (
                                                         <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                                             PJS Aktif
+                                                        </span>
+                                                    ) : (u.is_pjs && u.pjs_role) ? (
+                                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                                                            {u.pjs_start_date && new Date().toISOString().split('T')[0] < u.pjs_start_date.substring(0, 10)
+                                                                ? 'PJS Terjadwal'
+                                                                : 'PJS Kedaluwarsa'}
                                                         </span>
                                                     ) : null}
                                                 </div>
@@ -165,6 +171,7 @@ export default function Index({ users = [], selectedUser = null, permissions = [
                             <PjsAssignmentCard
                                 user={selectedUser}
                                 masterRoles={masterRoles}
+                                activePjsRoles={activePjsRoles}
                                 departmentScopedRoleCodes={departmentScopedRoleCodes}
                             />
 

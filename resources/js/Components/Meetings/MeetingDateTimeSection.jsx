@@ -70,6 +70,7 @@ export default function MeetingDateTimeSection({ data, setData, errors, isEdit =
                         <option value="Biasa">Biasa</option>
                         <option value="Rahasia">Rahasia</option>
                     </select>
+                    <InputError message={errors.confidentiality} className="mt-1" />
                     <p className="mt-1.5 text-xs text-gray-500 leading-relaxed">
                         {data.confidentiality === 'Biasa' && 'Terbuka. Dapat diakses oleh seluruh unit kerja / departemen termasuk PIC Departemen.'}
                         {data.confidentiality === 'Rahasia' && 'Akses mutlak hanya untuk Komisaris, Komite Audit, dan Staf Sekretariat / Auditor (dicetak dengan watermark RAHASIA; PIC Departemen tidak dapat mengakses).'}

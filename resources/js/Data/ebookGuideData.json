@@ -129,7 +129,7 @@
             },
             {
                 "term": "Kerahasiaan: Rahasia (Badge Oranye)",
-                "definition": "Dokumen sensitif yang disimpan di Private Storage terproteksi; hanya boleh diunduh oleh Super Admin, Komisaris, Komite Audit, Manager, Sekretariat, PJS aktif, atau PIC Departemen pemilik dokumen (unit lain otomatis ditolak 403)."
+                "definition": "Dokumen sensitif yang disimpan di Private Storage terproteksi; hanya boleh diunduh oleh Super Admin, Komisaris, Komite Audit, Manager, Sekretariat, dan PJS aktif (atau unit pemilik dokumen jika peran opsional terisolasi digunakan)."
             },
             {
                 "term": "Kerahasiaan: Sangat Rahasia (Badge Merah Tebal)",
@@ -174,7 +174,7 @@
             },
             {
                 "term": "Auto-Numbering Surat Keluar",
-                "definition": "Pemberian nomor resmi otomatis saat disetujui dengan rumus [Urut]/DK-BSP/[Kode]/[Bulan Romawi]/[Tahun] atau [Urut]/LHA-DK/[Bulan Romawi]/[Tahun] untuk LHA/LAP."
+                "definition": "Pemberian nomor resmi otomatis saat disetujui dengan rumus [Urut]/KOM-BSP/[Kode]/[Bulan Romawi]/[Tahun] atau [Urut]/LHA-KOM/[Bulan Romawi]/[Tahun] untuk LHA/LAP."
             },
             {
                 "term": "Siklus Approval & Kewajiban Lampiran",
@@ -213,8 +213,8 @@
         "purpose": "Mengelola korespondensi dari atau kepada pihak eksternal (seperti SKK Migas, BPK, Inspektorat, Pemda) termasuk surat tembusan serta memantau status tindak lanjutnya.",
         "workflow": [
             "Sekretariat mencatat Surat Eksternal (Masuk, Keluar, atau Tembusan) dengan mengisi nomor surat asli, instansi terkait, Unit Kerja Tujuan, dan lampiran PDF.",
-            "Jika surat memerlukan penyelesaian unit kerja, tentukan status Tindak Lanjut (Follow-Up) dan Tenggat Waktunya agar masuk ke daftar kerja PIC Departemen terkait.",
-            "PIC Departemen yang berwenang membuka surat eksternal khusus departemennya dan memperbarui progres Follow-Up dari Belum Tindak Lanjut hingga Selesai."
+            "Jika surat memerlukan tindak lanjut, tentukan status Tindak Lanjut (Follow-Up) dan Tenggat Waktunya agar terpantau oleh Sekretariat maupun unit kerja terkait.",
+            "Pengguna berwenang (Komisaris, Komite Audit, Manager, Sekretariat, atau peran unit kerja opsional bila diaktifkan) memperbarui progres Follow-Up dari Belum Tindak Lanjut hingga Selesai."
         ],
         "glossary": [
             {
@@ -226,8 +226,8 @@
                 "definition": "Penanda kewajiban aksi: Tidak Perlu, Belum Tindak Lanjut (Pending), Dalam Proses (In Progress), atau Selesai (Completed) beserta kolom Catatan & Tenggat Waktu."
             },
             {
-                "term": "Isolasi Akses PIC Departemen (Auditee)",
-                "definition": "Akun PIC Departemen hanya melihat surat yang memang ditujukan ke departemennya dan telah disetujui/berarah Masuk atau Tembusan; surat milik unit lain disembunyikan."
+                "term": "Isolasi Unit Kerja (Opsional)",
+                "definition": "Apabila suatu saat diaktifkan akun peran unit kerja terisolasi (PIC Departemen/Auditee), akun tersebut hanya melihat surat yang ditujukan ke departemennya sendiri; surat milik unit lain disembunyikan otomatis."
             },
             {
                 "term": "Filter Tahun & Arah Surat",
@@ -235,11 +235,11 @@
             },
             {
                 "term": "Kerahasiaan: Biasa, Terbatas, Rahasia & Sangat Rahasia",
-                "definition": "Mengatur sensitivitas berkas eksternal (mis. surat BPK/SKK Migas): Biasa untuk umum internal, Terbatas untuk unit terkait, serta Rahasia dan Sangat Rahasia di Private Storage yang membatasi pengunduhan lampiran hanya bagi otoritas Komisaris & PIC departemen tujuan."
+                "definition": "Mengatur sensitivitas berkas eksternal (mis. surat BPK/SKK Migas): Biasa untuk umum internal, Terbatas untuk unit terkait, serta Rahasia dan Sangat Rahasia di Private Storage yang membatasi pengunduhan lampiran hanya bagi otoritas internal Komisaris."
             }
         ],
         "outputs": [
-            "Riwayat tindak lanjut (Follow-Up) lengkap dengan catatan penyelesaian dari PIC Departemen.",
+            "Riwayat tindak lanjut (Follow-Up) lengkap dengan catatan penyelesaian serta tenggat waktunya.",
             "Notifikasi pemantauan batas waktu serta arsip PDF eksternal yang terlindungi sesuai kerahasiaan."
         ]
     },
@@ -328,7 +328,7 @@
             },
             {
                 "term": "Kerahasiaan Rapat (Biasa, Terbatas, Rahasia)",
-                "definition": "Biasa: terlihat oleh seluruh unit kerja termasuk PIC Departemen. Terbatas: khusus Komisaris, Komite Audit, Manager, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Komisaris, Komite Audit, Manager, Sekretariat & PJS (disembunyikan dari PIC Departemen lain)."
+                "definition": "Biasa: terlihat oleh seluruh pengguna internal berwenang. Terbatas: khusus Komisaris, Komite Audit, Manager, Sekretariat & peserta yang diundang saja. Rahasia: eksklusif internal Komisaris, Komite Audit, Manager, Sekretariat & PJS (disembunyikan dari peran unit kerja opsional bila ada)."
             }
         ],
         "outputs": [
@@ -471,7 +471,7 @@
         "faqs": [
             {
                 "question": "Mengapa tombol Tambah, Edit, atau Hapus tidak muncul di halaman saya?",
-                "answer": "Visibilitas tombol mengikuti izin RBAC akun Anda serta peran masing-masing. Misalnya PIC Departemen hanya memiliki akses lihat/unduh pada SOP atau hanya bisa mengisi Follow-Up pada surat eksternal unitnya."
+                "answer": "Visibilitas tombol mengikuti izin Matriks Hak Akses (RBAC) yang ditetapkan Super Admin untuk akun Anda (misalnya hanya dicentang izin Lihat tanpa Tambah/Edit/Hapus)."
             },
             {
                 "question": "Mengapa rapat yang baru dijadwalkan di Manajemen Rapat belum muncul di halaman E-Notulen?",

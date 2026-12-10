@@ -6,13 +6,14 @@ import InputError from '@/Components/InputError';
 import { X, CheckCircle } from 'lucide-react';
 
 export default function FollowUpModal({ isOpen, onClose, letter }) {
-    const { data, setData, patch, processing, errors, reset } = useForm({
+    const { data, setData, patch, processing, errors, reset, clearErrors } = useForm({
         followup_status: 'pending',
         followup_notes: '',
         followup_due_date: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (letter) {
             setData({
                 followup_status: letter.followup_status || 'pending',

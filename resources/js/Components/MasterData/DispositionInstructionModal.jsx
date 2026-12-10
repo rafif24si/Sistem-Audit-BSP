@@ -12,7 +12,7 @@ export default function DispositionInstructionModal({
 }) {
     const isEdit = !!instruction;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         description: '',
         order_index: 0,
@@ -20,6 +20,7 @@ export default function DispositionInstructionModal({
     });
 
     useEffect(() => {
+        clearErrors();
         if (instruction) {
             setData({
                 name: instruction.name || '',

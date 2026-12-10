@@ -53,7 +53,14 @@ class MeetingTypeController extends Controller
         }
 
         $data = $request->validated();
-        $type = MeetingType::create($data);
+        $trashed = MeetingType::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashed) {
+            $trashed->restore();
+            $trashed->update($data);
+            $type = $trashed;
+        } else {
+            $type = MeetingType::create($data);
+        }
 
         ActivityLogger::log(
             'CREATE_MEETING_TYPE',
@@ -74,6 +81,13 @@ class MeetingTypeController extends Controller
         }
 
         $data = $request->validated();
+        if (isset($data['name']) && $data['name'] !== $meetingType->name) {
+            if (MeetingType::onlyTrashed()->where('name', $data['name'])->exists()) {
+                return back()->withErrors([
+                    'name' => "Nama jenis rapat '{$data['name']}' sudah tercatat dalam arsip data master yang dihapus.",
+                ]);
+            }
+        }
         $meetingType->update($data);
 
         ActivityLogger::log(
@@ -92,6 +106,12 @@ class MeetingTypeController extends Controller
     {
         if (Auth::user()?->role !== 'super_admin') {
             abort(403, 'Akses Ditolak: Hanya Super Admin yang berhak menghapus data master.');
+        }
+
+        $meetingCount = \App\Models\Meeting::where('meeting_type', $meetingType->name)->count();
+        if ($meetingCount > 0) {
+            return redirect()->back()
+                ->with('error', "Jenis rapat '{$meetingType->name}' tidak dapat dihapus karena masih digunakan pada {$meetingCount} data rapat aktif.");
         }
 
         $name = $meetingType->name;

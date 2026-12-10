@@ -8,12 +8,13 @@ import { X, Target } from 'lucide-react';
 export default function KpiCategoryModal({ isOpen, onClose, kpiCategory = null }) {
     const isEdit = !!kpiCategory;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm({
+    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
         name: '',
         description: '',
     });
 
     useEffect(() => {
+        clearErrors();
         if (kpiCategory) {
             setData({
                 name: kpiCategory.name || '',

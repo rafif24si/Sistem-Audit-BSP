@@ -305,8 +305,25 @@ class LetterController extends Controller
      */
     public function generateNumber(Request $request): JsonResponse
     {
-        $typeCode = (string) $request->input('letter_type_code', 'ST');
-        $dateStr = $request->input('letter_date');
+        $user = Auth::user();
+        $canGenerate = $user && (
+            $user->hasPermission('create_letters_internal')
+            || $user->hasPermission('create_letters_external')
+            || $user->hasPermission('update_letters_internal')
+            || $user->hasPermission('update_letters_external')
+        );
+
+        if (! $canGenerate) {
+            abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk membuat nomor surat otomatis.');
+        }
+
+        $validated = $request->validate([
+            'letter_type_code' => ['nullable', 'string', 'max:20'],
+            'letter_date' => ['nullable', 'date'],
+        ]);
+
+        $typeCode = (string) ($validated['letter_type_code'] ?? 'ST');
+        $dateStr = $validated['letter_date'] ?? null;
         $date = $dateStr ? Carbon::parse($dateStr) : Carbon::now();
 
         $number = DocumentNumberService::generateLetterNumber($typeCode, $date);
@@ -381,17 +398,32 @@ class LetterController extends Controller
     public function update(LetterRequest $request, Letter $letter): RedirectResponse
     {
         $user = Auth::user();
-        $requiredPerm = $letter->scope === 'external'
+        $oldScopePerm = $letter->scope === 'external'
+            ? 'update_letters_external'
+            : 'update_letters_internal';
+        $newScope = $request->input('scope', $letter->scope);
+        $newScopePerm = $newScope === 'external'
             ? 'update_letters_external'
             : 'update_letters_internal';
 
         // RBAC: Permission-driven; department-scoped PIC with default update_letters_external only updates follow-up unless granted create_letters_external
-        $auditeeExternalMetaBlocked = $letter->scope === 'external'
+        $auditeeExternalMetaBlocked = ($letter->scope === 'external' || $newScope === 'external')
             && $user->isDepartmentScoped()
             && ! $user->hasPermission('create_letters_external');
 
-        if (! $user?->hasPermission($requiredPerm) || $auditeeExternalMetaBlocked) {
+        if (! $user?->hasPermission($oldScopePerm) || ! $user?->hasPermission($newScopePerm) || $auditeeExternalMetaBlocked) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui surat.');
+        }
+
+        // Isolasi departemen untuk peran department_only agar tidak bisa memodifikasi surat unit lain (anti-IDOR)
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+            if (! $letter->recipient_department_id || (int) $letter->recipient_department_id !== (int) $user->department_id) {
+                abort(403, 'Akses Ditolak: Anda hanya berhak memperbarui surat milik departemen Anda.');
+            }
+            $requestedDeptId = $request->input('recipient_department_id');
+            if ($requestedDeptId !== null && (int) $requestedDeptId !== (int) $user->department_id) {
+                abort(403, 'Akses Ditolak: Anda tidak berhak memindahkan surat ke departemen lain.');
+            }
         }
 
         // Penguncian surat keluar yang telah disahkan (Approved)
@@ -402,6 +434,21 @@ class LetterController extends Controller
         $data = $request->validated();
         if (empty($data['letter_number'])) {
             $data['letter_number'] = $letter->letter_number;
+        }
+
+        // Cegah bypass approval saat surat masuk/tembusan diubah menjadi surat keluar oleh non-approver
+        $switchedToOutgoing = $letter->direction !== 'outgoing' && ($data['direction'] ?? $letter->direction) === 'outgoing';
+        $needsNewApproval = false;
+        if ($switchedToOutgoing && ! $user->hasPermission('approve_letter') && $user->role !== 'super_admin') {
+            $data['approval_status'] = 'pending_approval';
+            $data['approved_by'] = null;
+            $data['approval_notes'] = null;
+            $currentNum = trim((string) ($data['letter_number'] ?? ''));
+            if ($currentNum === '' || ! preg_match('/^(DRAFT|KONSEP)/i', $currentNum)) {
+                $typeCode = strtoupper((string) ($data['letter_type_code'] ?? $letter->letter_type_code ?? 'UM'));
+                $data['letter_number'] = 'DRAFT-' . $typeCode . '-' . now()->format('YmdHis');
+            }
+            $needsNewApproval = true;
         }
 
         if ($request->hasFile('file')) {
@@ -432,7 +479,9 @@ class LetterController extends Controller
         $letter->update($data);
         $newValues = $letter->only($fieldsToTrack);
 
-        if ($wasRejected) {
+        if ($needsNewApproval) {
+            NotificationService::notifyPendingLetterApproval($letter->fresh());
+        } elseif ($wasRejected) {
             NotificationService::notifyResubmittedLetter($letter);
         }
 
@@ -478,7 +527,7 @@ class LetterController extends Controller
         // Auto-numbering resmi ketika surat keluar disetujui (approved) dan nomor masih kosong / berupa konsep draft
         if ($request->approval_status === 'approved' && $letter->direction === 'outgoing') {
             $currentNum = trim((string) $letter->letter_number);
-            if ($currentNum === '' || preg_match('/^(DRAFT|KONSEP)/i', $currentNum) || ! preg_match('~^\d{3}/(DK-BSP|LHA-DK|SPI|LHA-SPI)/~', $currentNum)) {
+            if ($currentNum === '' || preg_match('/^(DRAFT|KONSEP)/i', $currentNum) || ! preg_match('~^\d{3}/(KOM-BSP|LHA-KOM|DK-BSP|LHA-DK|SPI|LHA-SPI)/~', $currentNum)) {
                 $updatePayload['letter_number'] = DocumentNumberService::generateLetterNumber(
                     (string) ($letter->letter_type_code ?: 'UM'),
                     $letter->letter_date ? Carbon::parse($letter->letter_date) : Carbon::now()
@@ -488,8 +537,8 @@ class LetterController extends Controller
 
         $letter->update($updatePayload);
 
-        // Hapus notifikasi antrean approval pada Pimpinan yang telah merespon
-        $user->notifications()
+        // Hapus notifikasi antrean approval surat ini pada SELURUH akun approver agar tidak basi
+        \Illuminate\Support\Facades\DB::table('notifications')
             ->where('data', 'like', '%"reference_id":"' . $letter->id . '"%')
             ->where('data', 'like', '%"reference_type":"letter_approval"%')
             ->delete();
@@ -515,6 +564,14 @@ class LetterController extends Controller
 
         if (! $user?->hasPermission('update_letters_external')) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki izin untuk memperbarui tindak lanjut surat eksternal.');
+        }
+
+        if ($letter->scope !== 'external') {
+            abort(403, 'Akses Ditolak: Pembaruan tindak lanjut hanya berlaku untuk surat eksternal.');
+        }
+
+        if ($letter->approval_status !== 'approved') {
+            abort(403, 'Akses Ditolak: Surat belum disahkan sehingga belum dapat ditindaklanjuti.');
         }
 
         // Department-scoped PIC can ONLY update followup if letter is directed to their department
@@ -548,6 +605,12 @@ class LetterController extends Controller
 
         if (! $user?->hasPermission($requiredPerm)) {
             abort(403, 'Akses Ditolak: Anda tidak memiliki wewenang untuk menghapus surat.');
+        }
+
+        if ($user->isDepartmentScoped() && ! $user->is_pjs_active) {
+            if (! $letter->recipient_department_id || (int) $letter->recipient_department_id !== (int) $user->department_id) {
+                abort(403, 'Akses Ditolak: Anda hanya berhak menghapus surat milik departemen Anda.');
+            }
         }
 
         if ($letter->direction === 'outgoing' && $letter->approval_status === 'approved' && $user->role !== 'super_admin') {
