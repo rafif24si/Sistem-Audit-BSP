@@ -50,7 +50,7 @@ export default function MeetingInfoSidebar({ meeting, inviteesList }) {
                                 )}
                             </div>
                             <div className="text-gray-500 mt-0.5 break-all">
-                                {meeting.meeting_mode === 'Online' && meeting.location?.startsWith('http') ? (
+                                {meeting.meeting_mode === 'Online' && /^https?:\/\//i.test(meeting.location || '') ? (
                                     <a
                                         href={meeting.location}
                                         target="_blank"

@@ -186,9 +186,14 @@ class MasterDocumentController extends Controller
         // Clean document code for filename (maks 80 char slug agar total path aman < varchar 255)
         $safeCode = Str::limit(Str::slug($data['document_number']), 80, '') ?: 'doc';
         $docType = DocumentType::find($data['document_type_id']);
-        $safeType = $docType ? strtolower($docType->code) : 'doc';
+        $safeType = $docType ? (Str::slug($docType->code) ?: 'doc') : 'doc';
         $safeVer = Str::limit(Str::slug($data['version']), 10, '') ?: '01';
-        $extension = $file->getClientOriginalExtension();
+        $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+        $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+        $clientExt = strtolower((string) $file->getClientOriginalExtension());
+        $extension = in_array($mimeExt, $allowedExts, true)
+            ? $mimeExt
+            : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
         $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
         $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
 
@@ -280,9 +285,14 @@ class MasterDocumentController extends Controller
             $file = $request->file('file');
             $safeCode = Str::limit(Str::slug($data['document_number']), 80, '') ?: 'doc';
             $docType = DocumentType::find($data['document_type_id'] ?? $document->document_type_id);
-            $safeType = $docType ? strtolower($docType->code) : 'doc';
+            $safeType = $docType ? (Str::slug($docType->code) ?: 'doc') : 'doc';
             $safeVer = Str::limit(Str::slug($data['version']), 10, '') ?: '01';
-            $extension = $file->getClientOriginalExtension();
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $extension = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "{$safeCode}_{$safeType}_v{$safeVer}_{$uniqueSuffix}.{$extension}";
 

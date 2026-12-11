@@ -143,7 +143,7 @@ export default function MeetingDetailModal({ isOpen, onClose, meeting = null }) 
                                     <MapPin className="h-3.5 w-3.5 me-1.5 text-emerald-700 shrink-0 mt-0.5" />
                                 )}
                                 <span className="break-all">
-                                    {isOnline && meeting.location?.startsWith('http') ? (
+                                    {isOnline && /^https?:\/\//i.test(meeting.location || '') ? (
                                         <a
                                             href={meeting.location}
                                             target="_blank"

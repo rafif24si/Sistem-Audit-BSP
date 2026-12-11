@@ -224,8 +224,14 @@ class KpiController extends Controller
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
             $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'kpi';
-            $ext = $file->getClientOriginalExtension();
-            $fileName = "kpi_{$safeTitle}_" . time() . ".{$ext}";
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $ext = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "kpi_{$safeTitle}_{$uniqueSuffix}.{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');
             $data['evidence_path'] = $path;
         }
@@ -264,8 +270,14 @@ class KpiController extends Controller
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
             $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'kpi';
-            $ext = $file->getClientOriginalExtension();
-            $fileName = "kpi_{$safeTitle}_" . time() . ".{$ext}";
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $ext = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "kpi_{$safeTitle}_{$uniqueSuffix}.{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');
             $data['evidence_path'] = $path;
         }
@@ -335,8 +347,14 @@ class KpiController extends Controller
         if ($request->hasFile('evidence')) {
             $file = $request->file('evidence');
             $safeTitle = Str::limit(Str::slug($kpi->title), 80, '') ?: 'kpi';
-            $ext = $file->getClientOriginalExtension();
-            $fileName = "kpi_bukti_{$safeTitle}_" . time() . ".{$ext}";
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $ext = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "kpi_bukti_{$safeTitle}_{$uniqueSuffix}.{$ext}";
             $path = $file->storeAs('private/kpis', $fileName, 'local');
             $updateData['evidence_path'] = $path;
         }

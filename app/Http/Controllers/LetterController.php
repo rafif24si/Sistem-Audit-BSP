@@ -410,7 +410,12 @@ class LetterController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $safeNumber = Str::limit(Str::slug($data['letter_number']), 80, '') ?: 'draft-' . time();
-            $extension = $file->getClientOriginalExtension();
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $extension = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "surat_{$safeNumber}_{$uniqueSuffix}." . $extension;
 
@@ -502,7 +507,12 @@ class LetterController extends Controller
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $safeNumber = Str::limit(Str::slug($data['letter_number']), 80, '') ?: 'revisi-' . time();
-            $extension = $file->getClientOriginalExtension();
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $extension = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
             $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
             $fileName = "surat_{$safeNumber}_{$uniqueSuffix}." . $extension;
 

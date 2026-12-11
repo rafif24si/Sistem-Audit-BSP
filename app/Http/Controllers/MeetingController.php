@@ -332,8 +332,14 @@ class MeetingController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'rapat';
-            $ext = $file->getClientOriginalExtension();
-            $fileName = "rapat_{$safeTitle}_" . time() . ".{$ext}";
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $ext = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "rapat_{$safeTitle}_{$uniqueSuffix}.{$ext}";
 
             $path = $file->storeAs('private/meetings', $fileName, 'local');
             $data['attachment_path'] = $path;
@@ -391,8 +397,14 @@ class MeetingController extends Controller
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
             $safeTitle = Str::limit(Str::slug($data['title']), 80, '') ?: 'rapat';
-            $ext = $file->getClientOriginalExtension();
-            $fileName = "rapat_{$safeTitle}_" . time() . ".{$ext}";
+            $allowedExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'png'];
+            $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+            $clientExt = strtolower((string) $file->getClientOriginalExtension());
+            $ext = in_array($mimeExt, $allowedExts, true)
+                ? $mimeExt
+                : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
+            $uniqueSuffix = time() . '_' . Str::lower(Str::random(4));
+            $fileName = "rapat_{$safeTitle}_{$uniqueSuffix}.{$ext}";
 
             $path = $file->storeAs('private/meetings', $fileName, 'local');
             $data['attachment_path'] = $path;
@@ -1011,9 +1023,14 @@ class MeetingController extends Controller
      */
     private function storeMinutesAttachmentFile(UploadedFile $file): string
     {
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'pdf');
+        $allowedExts = ['pdf', 'doc', 'docx'];
+        $mimeExt = strtolower((string) ($file->extension() ?: $file->guessExtension() ?: ''));
+        $clientExt = strtolower((string) $file->getClientOriginalExtension());
+        $ext = in_array($mimeExt, $allowedExts, true)
+            ? $mimeExt
+            : (in_array($clientExt, $allowedExts, true) ? $clientExt : 'pdf');
         $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-        $cleanBase = trim((string) preg_replace('/[^A-Za-z0-9._\-\s()]+/', '', $rawBase));
+        $cleanBase = ltrim(trim((string) preg_replace('/[^A-Za-z0-9._\-\s()]+/', '', $rawBase)), '.');
         $cleanBase = preg_replace('/\s+/', '_', $cleanBase) ?: 'Dokumen_Notulen';
         $cleanBase = Str::limit($cleanBase, 80, '') ?: 'Dokumen_Notulen';
         $safeFileName = "{$cleanBase}.{$ext}";
